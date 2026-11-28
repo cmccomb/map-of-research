@@ -1,302 +1,284 @@
 {
   "schema_version": 1,
-  "prior_revision": "311f34de985869b7d88300443e176af99e8c945c",
-  "source_snapshot_sha256": "52ed24bb4c5f3389ae63852f21550dc1b7069fefb65ffde471b651bf515d0a2e",
-  "selected_ids_sha256": "c8bcb00529b33c520f5eeb55454795d9a4e8bed97437a04b3830b464adbf1d42",
-  "parent_map_sha256": "607dd1aef81a2426ac3f1451ed1c094b1ca54442dd35f3054b4dc0afe1184dae",
-  "candidate_map_content_sha256": "7e73206f4bd6491f3458b272a351f8cb82a4b38a9ae7696425cec95a595e3c81",
-  "new_work_ids_sha256": "4694912daea816852e2ddb3dfacdc28eb09db18b80640544bd9651c1aa82d3bd",
+  "prior_revision": "3efd69136884783b2315110c0aa3f1b174339612",
+  "source_snapshot_sha256": "d6ec310a56c3161a25567cdbd4ca49eda816719293fdadf2a532aa1fefdcdcb3",
+  "selected_ids_sha256": "7b0234a8a180774e178d0c074c61ae540d069e1ee1c82cf91bc656d7216fbfae",
+  "parent_map_sha256": "208b24a9c838ecfbf7a905c501480fce54fdfe722d2cdbc1a723745694cc62ec",
+  "candidate_map_content_sha256": "ac11327f599748d3252bd3b3f6a12d7d0b3fda9dabe0af4fd0f32819e9b14e00",
+  "new_work_ids_sha256": "6f2fcd06e300e7be3bd0a0a54daded222c3d38b3d956a658379ac2f13305308f",
   "reported_coauthor_source_sha256": "62ec2ab428b9042eae6833deafac8e2485594f6a2fcc91be2c6d2761e1eb3ebb",
   "decision": "freeze_retained_review_new",
-  "reviewed_at": "2026-11-18",
+  "reviewed_at": "2026-11-28",
   "new_points": [
     {
-      "work_id": "work-00efefb4ce92dd11459a7820853076e289d2dd2d018f699d38df696e718a8c32",
+      "work_id": "work-00ed8c5d9f27e87647685726c1b321feac176df075322987db37ba7cdf026535",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-0697b8c364d99838be0cc0cdea72b2819c9f71a5af6e314357715e01f771d885",
+      "work_id": "work-0bb3facb4bd0f95010c3338d0c45d7e1fb3ccac5694a351f2d04b3edac7427c4",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-10af66f4b998cdbb2bcc22d957550b760b21f23b47bc8e4f9bae4cd083e1c29d",
+      "work_id": "work-14bed80cd6dbe1b5ea2c084fb4fb1b30df074f291b6fd3c9d9bdc36d8afd0e40",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-14672b17755f003138d8932398a4db57511029d731e996ff472ebd37017803e3",
+      "work_id": "work-185c462a888aa65c63125d8e67b43202e85c8cbf3bcdc4cf681a34b88e22a493",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-1c748d9af6a6d56e69d5748d40738bd27376c0701424eef82538b9ec80db8927",
+      "work_id": "work-1cc55e9ccee0b4141edec9ec5caf3b5c007e182060ae1e88aff5d1d558504452",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-227d7d887284d283879f18e22de3ec684dd4267dcf320c18b32ae1ad08e3e433",
+      "work_id": "work-22f943f0b6e7c49a101e067436db512e5028994079ae6bd7206b9ab4dcf7c4f6",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-265ff40597b3baf48aa5b1314aee6d65ea4b43d0cb344873097fb9656e626d16",
+      "work_id": "work-2a721cdbee096d6e046c9bae6c8b547ebd43cb0260bc3ea24860bb60b3d32ad4",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-2878704f54ffc71aba19746c3c215f53eff1660820fb6459ef5fd0a54df5a72b",
+      "work_id": "work-2a76e60255d770bf91666a4d5b9e03cbb161e292f88cac3e4fbfc6ba8ab67e95",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-335ac406d9d0687745cd1188017830cf905327a0c4e4ea27953130c11202b92b",
+      "work_id": "work-2eeeb40dfc950cfe1df7f6ce7e90886e8222bdec142ef549e3b77cbc64577d74",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-34368d8bdb251657be8d07e6f46d463dd1825130dd3bdaec6b746a08018ff5e0",
+      "work_id": "work-302487859158f1ecb86ebdc2211407402db3951a6aa3ea001beb12b6c9d6357d",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-3ce0667037dad4d4fcade134396b27ecfab5fd20376c9bd3a1490e1dd7ad1d4f",
+      "work_id": "work-31a690711d1870aa24b86dff9e4157fd2e9e7eaf0f93fc15dd81ce40df44fca9",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-3f954f943f846364370f04b9821c049d1912b6b7bf2d3168c441d2fb77a82592",
+      "work_id": "work-34b562232750e350fc4ca4e87acba7cf49acfac1047f8d9d6674becb9433067b",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-44e2f2d9d1f7911aec696e9fe2d25797244d856edc66881c0663d36a8301fb87",
+      "work_id": "work-37ba6270eb9c8fdf4448120bfcc39396d80443823ae12ade8c7d849a39d20446",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-4a97e2aaffd7b62b37c94dca6a2f25c67b8a9d692727f95e53d99d77d6d5728c",
+      "work_id": "work-43a36dd26957dd9ae2711da831bab72a801bb3147ac283b2a012c900e0da46f4",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-53d67a5ea342d20f7de234606174aaa5b9929d693357d043f8d67d5308d91844",
+      "work_id": "work-575e7b05d9ba8552950b7dab1d03f4c544dcefd73b1d433a8d1363d2681763cd",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-54afcfcaee59a26f68076c4e5258ebb30732b8ef647fd0b01de43cf1ead7bcc1",
+      "work_id": "work-57a5bd0126b0a56305634d1379375a5fc9d711db08f3dc9ad1dc47ec9b8c0292",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-603edbe16379637b762329de1a2ec036640aceb97209a0c05e2a50b7adcbee9b",
+      "work_id": "work-5aeaf59efbb71ff85505c95015ac41f09264e4e51e06d4ae899c1666ec30ea42",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-64b6f0aca03387df8bc951fc6ba30663e1ebd29cde0ba8e4adc00a30dfe60611",
+      "work_id": "work-5f6b4977870a073f3fc298c058380691c1788e1d8fb5d8cf8efb1363a3b33183",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-6e16432f19488f251f349167cf6e892956314d916edbc752cb4ce139d10326d2",
+      "work_id": "work-6004d7452ef077afad2bb1f6e276b71f0a516106d6542675ac2b67f9d90fba07",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-6f657f56383ff02595cb87a8988204a7d932cd3b2bb5f525afb3258c6ae8a70d",
+      "work_id": "work-670e3e1e41a6f226d122af3f00e995a0433886da2c6244e9269d73ff65579df6",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-79b357cce0724268e6dea4181c3b27f42ad2d5715fda65864b6a4e14ee66aee1",
+      "work_id": "work-6e3039528d0c2d333e00f9a46d264c557c3f778f90ac4122a4e48b145188792c",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-7a35d23cd3ec252ca6023ac5673a48e4f93a06abe892de8fd8b7e720d5ac14e8",
+      "work_id": "work-70aba9e0611c2ee1ea90c85573cd88e6e204a080706f3715cdb67af1c096c50e",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-7ab00477d591e068fe3942d5c6acd2c44448bf4cade00414c7bc552c2cef9fd0",
+      "work_id": "work-78514f93733b049780f5db87603b1799fbc30360cef2213a44b1222a6bed7564",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-803696491e46ba56f4b9814a44a3ed996d47e0a768c9f29bb252d954968c8629",
+      "work_id": "work-793efefbdc138fb3a436d117fb113f5134f230790b8d7470ea356012a931f83b",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-8683259220134e7388c5b6105fb1875734098bfdeeded6f2eabb1653c7dc5bf5",
+      "work_id": "work-8663186da6012e69bdcf00431c9d59ef0a9efdc3d45e28d7b591ce2503db7d93",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-9220b56469f8d052d7ffbd48c2e9a34dfcb2a1c8db8b72d0c22a860040bde608",
+      "work_id": "work-89d34b9974b3782d34ec36a339f5f335aa290e626f92a56c8c751e3b98b00867",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-9365e16e7d725d8c23e812ac38d5124b2bde570ed6c985e9a634887e2560ac26",
+      "work_id": "work-93378080e271aac79b2ffc315bede4e8a8315e1d0c400a0d44a75fdf6c02dcc5",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-9b8ff40417804851df00abf11b0575ec452517cf5c67aab8cebd25a6b95dbe0d",
+      "work_id": "work-9c1494aea51dd5837e4370d239559e95d8a8a499b50c8b68ccdb04318e65dc8e",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-9da9e4d4727810e13d8e851b0126acf58b36d99dd9d817ca4aca226f0ddf6dd7",
+      "work_id": "work-9e3a0b922d100e283aaf67888c93b18254283a8d05033a5bafd7b32916788459",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-9de7fe1d16db1c439d01dd97117af17e93c7fb2dee681004841c5111814723ca",
+      "work_id": "work-a8c1e1c0ac0a7bfbb28e5e4902056a56db2c28ddc42154015c5e3c3ad93d8939",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-9e6589f073eeb0dd56e2d466a9c5771b4ec648b68454db9c27add76ac65b7bbc",
+      "work_id": "work-a9740ec1d2f49fb1f86967c97acd7e0876158a419a6254e9a007539fe80da1de",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-a4b7ece20b116a1a06459db7ea603e07409527d6ba1540543b8c08b74bd51c99",
+      "work_id": "work-aa875c0c5db5325f482a1b217c593aa06b2de3633e4c2014be905f406fb48905",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-ae6692206d8aa56baf72c332d0f15a1e13614bf219b8df6c154a4614ce9d3c62",
+      "work_id": "work-bc3ba71c7016623ae45a28873b65fce2aad370cb8b7f609922ced44d1f552807",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-c34d8b9a6d35a39715573fdfb9daba53db4b8c14cdefc515429315d568523185",
+      "work_id": "work-be7219ac3d8b3c259e4802ef24f808ebc6021109c1c8a121f17f524f98afe236",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-cbbbeb1c98f6517272715b2cc9169bdf25754e29f916835cdb81bcb11109a164",
+      "work_id": "work-c092cf6967ef905004e324bab5a5aaba094f4f289d9ea413c49688042d306bdc",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-d0919e02ad0f1618e7b5ae188ca6ceaa7b2021ca8ad6a22106a9494a4389d832",
+      "work_id": "work-c8427b76e32d38a67fe44f76e1f7c56da05b2dcc4a00cf6d46a3b8006d6b48d2",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-d4a9b329a8487ba2d380aa563a6b7a2be7a055f6656facd82a703167dfea3191",
+      "work_id": "work-cdbaaeeda45256db00222b451785a00e46870b000a4a7212f594fc7babf9e996",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-d75a6de8d53f5540647facb0aefb274bc9868bbae54c865a4893213859c9bbc4",
+      "work_id": "work-cfd78af1067265bcb3c120eb47272df9535d7eac441269a1c28464f997023771",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-d918242c2bb892e4b01ab379334bfb758b01a2645e7d0d6388c72c9f0042fbd4",
+      "work_id": "work-d09fe1947909ae9ffb8fbc4f27a5f262585b094d3118f4fa1767e5a1ce6e1b32",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-e96ad89b78315183c0c078ee27b631f84a6fbf83f5e91dba70282968d239f110",
+      "work_id": "work-d5261d4059ce21ba52f3d7989694003551edd7b40acf0340a226a96a3ab4fe1c",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-ea0294acda931fb8a7694b1f643bf3ecb0bf902e5970347bd860e29cccfa4dd5",
+      "work_id": "work-ddb98933e9da1f7ddbb6a86891c260a21e036d03a14157f92b40d948aa7fcd6c",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-ebfad9cc95fe2958d169045a49adc5bcc6baaa6c453252ab0216619cf0d2f546",
+      "work_id": "work-e05c4e46c09218e9fa6f277c869fce7e32e548709d97947b98441081369f89a6",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-ef180255af6dfd6a845bfcddb658c1af5fd14c13a07386c96ae0fb9a0c0af085",
+      "work_id": "work-e30a8deefdd4fd978e66be6ca4b6d777ce5710f7c5daa803936d912a9f2f1105",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-f0c1315789478e0946ecc23e07650c3b1c2db9d7c4f5c7e229e02fa474bdf532",
+      "work_id": "work-fab4b261e9381a3e348cc703f464259c18eccc3938ced29c219efa57f376be4d",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     },
     {
-      "work_id": "work-f1108d05df15097e83b488e20fd39975d3019ceaeaa6b59acd179089ba4baa18",
+      "work_id": "work-feee6e2da055f2251d76b03418651cab4732906fdd7d7f5fad848b9b1901163f",
       "decision": "hold_pending_placement",
       "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
-    },
-    {
-      "work_id": "work-f112043a6b5f88e21804886a37e9760efcf7ed0684e0678834f491b6052f2949",
-      "decision": "hold_pending_placement",
-      "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
-    },
-    {
-      "work_id": "work-f8cae3c4505349c11d82d8940f241c71a0af9e6edc26340dc277cf17527010f2",
-      "decision": "hold_pending_placement",
-      "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
-    },
-    {
-      "work_id": "work-fb418b99d4f6de8ef9588ec9c1486c283e3f02d209aa56c42b601645bee70f75",
-      "decision": "hold_pending_placement",
-      "coordinates": null,
-      "rationale": "Exact owner-linked William W. Cohen work; spatial placement remains pending while the current research map is retained."
+      "rationale": "Cohen's reviewed publication enters the pending catalog. Spatial placement requires a separate review."
     }
   ]
 }

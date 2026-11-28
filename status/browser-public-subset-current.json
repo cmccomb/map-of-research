@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "local_source_candidate_only",
   "base_source_status_commit": "dfa7602d70754551d92648abdf1e0e55aeeefd33",
-  "registry_producer_commit": "4ca24948d99ef0df63440248931937daaf76cdb6",
+  "registry_producer_commit": "25958621d21dbd47d601f0e1fe123f04e1120807",
   "profiles": [
     {
       "slug": "dan-deblasio",
@@ -3554,6 +3554,7 @@
         "8ys-38kAAAAJ:IfvCfoBprpQC",
         "8ys-38kAAAAJ:J-pR_7NvFogC",
         "8ys-38kAAAAJ:K3LRdlH-MEoC",
+        "8ys-38kAAAAJ:KgQn5aR88cEC",
         "8ys-38kAAAAJ:KxtntwgDAa4C",
         "8ys-38kAAAAJ:L8Ckcad2t8MC",
         "8ys-38kAAAAJ:LI9QrySNdTsC",
@@ -3570,7 +3571,6 @@
         "8ys-38kAAAAJ:QIV2ME_5wuYC",
         "8ys-38kAAAAJ:QYdC8u9Cj1oC",
         "8ys-38kAAAAJ:QobCCQ6YufAC",
-        "8ys-38kAAAAJ:QvnCfHfiBIkC",
         "8ys-38kAAAAJ:QzrXvYNrFw4C",
         "8ys-38kAAAAJ:RYcK_YlVTxYC",
         "8ys-38kAAAAJ:Ri6SYOTghG4C",
@@ -3580,8 +3580,6 @@
         "8ys-38kAAAAJ:TciIZjdTqZoC",
         "8ys-38kAAAAJ:Tiz5es2fbqcC",
         "8ys-38kAAAAJ:U4n9YNQMCAIC",
-        "8ys-38kAAAAJ:UX7E2m6xpKUC",
-        "8ys-38kAAAAJ:UwtWXOmdGqQC",
         "8ys-38kAAAAJ:UxriW0iASnsC",
         "8ys-38kAAAAJ:VL0QpB8kHFEC",
         "8ys-38kAAAAJ:VLnqNzywnoUC",
@@ -3599,9 +3597,11 @@
         "8ys-38kAAAAJ:a0OBvERweLwC",
         "8ys-38kAAAAJ:anf4URPfarAC",
         "8ys-38kAAAAJ:bFI3QPDXJZMC",
+        "8ys-38kAAAAJ:blZQ8lPX3m0C",
         "8ys-38kAAAAJ:bnK-pcrLprsC",
         "8ys-38kAAAAJ:cFHS6HbyZ2cC",
         "8ys-38kAAAAJ:cTdzRpWJKHEC",
+        "8ys-38kAAAAJ:d1QmopYJ1igC",
         "8ys-38kAAAAJ:dTyEYWd-f8wC",
         "8ys-38kAAAAJ:dfsIfKJdRG4C",
         "8ys-38kAAAAJ:eJXPG6dFmWUC",
@@ -3609,6 +3609,7 @@
         "8ys-38kAAAAJ:fPk4N6BV_jEC",
         "8ys-38kAAAAJ:fQNAKQ3IYiAC",
         "8ys-38kAAAAJ:g5m5HwL7SMYC",
+        "8ys-38kAAAAJ:gKLIUvgTho8C",
         "8ys-38kAAAAJ:geHnlv5EZngC",
         "8ys-38kAAAAJ:gyFZhc6YOh8C",
         "8ys-38kAAAAJ:hpaAfPMapO8C",
@@ -3623,7 +3624,6 @@
         "8ys-38kAAAAJ:ldfaerwXgEUC",
         "8ys-38kAAAAJ:lmc2jWPfTJgC",
         "8ys-38kAAAAJ:mCmIWee0OMYC",
-        "8ys-38kAAAAJ:mSnHxa73OtAC",
         "8ys-38kAAAAJ:nb7KW1ujOQ8C",
         "8ys-38kAAAAJ:ouq6-fJ2VSQC",
         "8ys-38kAAAAJ:p2g8aNsByqUC",
@@ -3663,14 +3663,14 @@
       "public_subset": {
         "observed_visible_rows": 544,
         "private_capture_sha256": "2685aedefac293ff80489ff32fe2b08f95fd3b9553ae11c24259a747ff23af82",
-        "private_review_sha256": "8260f8021bcc5f120cb209a84bd472b3bcd5a3a6337d682d1e86dc8aee86d08b",
-        "selected_ids_sha256": "0651586f672bb55123d422e370bc8cb33282a7cd2921bcd97d3596d501d9e012",
+        "private_review_sha256": "fa7068ba19cfca854a8a78de8b07af85075fbb6172bfa3a5ba9384db51e7c3b3",
+        "selected_ids_sha256": "50bfa88e8a46f8f232d3500e78136f213388b766cf4eab216b1780392a567195",
         "withheld_rows": 394,
         "withheld_hold_rows": 394,
         "withheld_excluded_rows": 0,
-        "withheld_ids_sha256": "45485bd56b99942a3588d71dc3ae9d791010c13472fb698f3bf50d511ba6e530"
+        "withheld_ids_sha256": "37e14c11ea9e290d66f7d9f8daa558c27e2f25eb46bb3308ce47675609f2d6f5"
       },
-      "cache_sha256": "fa7170bfbdc6c91f0cf4a33b7e881935e5207b9a54e797ab36a4ff10389985d2"
+      "cache_sha256": "3b3e863fcb3f8c0be5891b26b642f5b7160ca27dc0273a7f5afe13694ed08bc4"
     }
   ],
   "totals": {
@@ -3680,7 +3680,7 @@
     "withheld_excluded_rows": 393,
     "withheld_rows": 6964
   },
-  "selected_ids_sha256": "18b26df4079347e152a906a7350077414ebe6a9aaf0b9de8c2ba16f34f072598",
-  "withheld_ids_sha256": "7ff063cdb794c4b31b84b978be4e4f88bc7f35d027b38639cf1881b17325b844",
+  "selected_ids_sha256": "bf23afee073288963efc3835dd3aa8fdfcafa1b724badac99b8603e0c01e8bee",
+  "withheld_ids_sha256": "d755f76596f057133e60cbf86464a66e88585fc8dc086dd15f24290ea7f15ecb",
   "private_capture_files_or_html_copied": false
 }
