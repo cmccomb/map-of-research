@@ -733,29 +733,29 @@
     {
       "person_id": "person-williamwcohen-c58db582",
       "scholar_id": "8ys-38kAAAAJ",
-      "cache_sha256": "bada29f7b13ed8a9f1774d40ed753afc8a32a5f9f5a4c5d4762416bc94426183",
+      "cache_sha256": "3b3e863fcb3f8c0be5891b26b642f5b7160ca27dc0273a7f5afe13694ed08bc4",
       "private_capture_sha256": "2685aedefac293ff80489ff32fe2b08f95fd3b9553ae11c24259a747ff23af82",
-      "private_review_sha256": "b70687bb87857f7f59b67edb06bbd2920ddb3b5d933756376ccfabe6c557f7e1",
-      "selected_ids_sha256": "da4a29ac698b367862e329f57151f7bf2fb85c05c6cf9795ead3ee58bc7599c1",
-      "withheld_ids_sha256": "771c1af372f4497dfa4d2e8266ee90a3b1b0df7fa9b2bc8e2b8cd9bdb3ec93fe",
+      "private_review_sha256": "fa7068ba19cfca854a8a78de8b07af85075fbb6172bfa3a5ba9384db51e7c3b3",
+      "selected_ids_sha256": "50bfa88e8a46f8f232d3500e78136f213388b766cf4eab216b1780392a567195",
+      "withheld_ids_sha256": "37e14c11ea9e290d66f7d9f8daa558c27e2f25eb46bb3308ce47675609f2d6f5",
       "observed_visible_rows": 544,
-      "selected_rows": 100,
-      "withheld_rows": 444,
-      "withheld_hold_rows": 444,
+      "selected_rows": 150,
+      "withheld_rows": 394,
+      "withheld_hold_rows": 394,
       "withheld_excluded_rows": 0
     }
   ],
   "schema_version": 1,
-  "selected_ids_sha256": "fb93af21d8e37ccae5c0f7d849448a2b66fc6b2e60f5c8ea84de6f9315db993c",
-  "source_selection_manifest_sha256": "40908f6a5d4d9a05cc0c7d90bc91f80eaa5a6bccdb39914915b9dd114cdb33c5",
-  "source_snapshot_sha256": "52ed24bb4c5f3389ae63852f21550dc1b7069fefb65ffde471b651bf515d0a2e",
+  "selected_ids_sha256": "bf23afee073288963efc3835dd3aa8fdfcafa1b724badac99b8603e0c01e8bee",
+  "source_selection_manifest_sha256": "bc37ae4d066e8c98a2f7bedc49271c1bd37843d07af4437d82c55c4c1442c2b2",
+  "source_snapshot_sha256": "d6ec310a56c3161a25567cdbd4ca49eda816719293fdadf2a532aa1fefdcdcb3",
   "status": "private_full_capture_review_reconciled_to_public_subset",
   "totals": {
     "observed_visible_rows": 9578,
-    "selected_rows": 2564,
-    "withheld_hold_rows": 6621,
+    "selected_rows": 2614,
+    "withheld_hold_rows": 6571,
     "withheld_excluded_rows": 393,
-    "withheld_rows": 7014
+    "withheld_rows": 6964
   },
-  "withheld_ids_sha256": "3cb03bae5947e058c93a7976d604ae9568cf59dbeaaf30335c5694e4082670a0"
+  "withheld_ids_sha256": "d755f76596f057133e60cbf86464a66e88585fc8dc086dd15f24290ea7f15ecb"
 }
