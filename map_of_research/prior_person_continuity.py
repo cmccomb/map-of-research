@@ -2,7 +2,7 @@
 
 An additive snapshot may add selected observations and author bindings. It may
 not silently rewrite a published identity, home, membership, or source record.
-The one Hoda provenance correction needs a source-bound, exact-parent review.
+Reviewed metadata corrections require a source-bound, exact-parent review.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .io import sha256_file
+from .registry import Registry
 
 HODA_PERSON_ID = "person-hodaheidari-477d966d"
 HODA_PROVENANCE_CHANGES = {
@@ -31,6 +32,52 @@ HODA_PROVENANCE_CHANGES = {
         "https://www.cs.cmu.edu/~hheidari/CV_HodaHeidari.pdf",
     ),
     "primary_department_verified_at": ("2026-10-24", "2026-10-31"),
+}
+REGISTRY_METADATA_CHANGES = {
+    "person-amymelniczuk-4a0e22c6": {
+        "notes": (
+            "Added from an official CMU directory "
+            "on 2026-10-24; Scholar ID unresolved.",
+            "Assistant Teaching Professor of "
+            "Computer Science at CMU in Qatar. "
+            "HCII lists her as Qatar teaching "
+            "faculty.",
+        ),
+        "scholar_id": ("", "EMWnRw8AAAAJ"),
+        "scholar_id_source_url": ("", "https://hcii.cmu.edu/people/amy-melniczuk"),
+        "scholar_id_verified_at": ("", "2026-11-28"),
+    },
+    "person-davidmortensen-c9f495b2": {
+        "notes": (
+            "Added from an official CMU "
+            "directory on 2026-10-24; Scholar ID "
+            "unresolved.",
+            "Added from an official CMU "
+            "directory on 2026-10-24. Mortensen "
+            "set this Scholar ID in the "
+            "ChangeLing Lab site source together "
+            "with his ORCID.",
+        ),
+        "primary_academic_home_basis": ("single_included_membership", "reviewed"),
+        "primary_academic_home_source_url": (
+            "https://www.lti.cs.cmu.edu/people/faculty/index.html",
+            "https://lti.cs.cmu.edu/people/faculty/mortensen-david.html",
+        ),
+        "primary_academic_home_verified_at": ("2026-10-24", "2026-11-28"),
+        "scholar_id": ("", "2iS5aeoAAAAJ"),
+        "scholar_id_source_url": (
+            "",
+            "https://github.com/changelinglab/changelinglab.github.io/commit/83045dfb9318d212e48cd07ca3024511fecafc60",
+        ),
+        "scholar_id_verified_at": ("", "2026-11-28"),
+    },
+    "person-marijailic-28ba62d6": {
+        "scholar_id_source_url": (
+            "https://dblp.org/pid/28/1990",
+            "https://eesg.mit.edu/marija-ilic",
+        ),
+        "scholar_id_verified_at": ("2026-07-18", "2026-11-28"),
+    },
 }
 COUNT_FIELDS = (
     "publication_observation_count",
@@ -210,6 +257,44 @@ def _new_selected_profiles(
     return additions
 
 
+def _registry_review(
+    changes: Any, registry: Registry | None, prior: Mapping[str, Mapping[str, Any]]
+) -> dict[str, dict[str, tuple[str, str]]]:
+    if (
+        registry is None
+        or not isinstance(changes, dict)
+        or not changes
+        or not changes.keys() <= REGISTRY_METADATA_CHANGES.keys() & prior.keys()
+    ):
+        raise ValueError("Prior person review contains unreviewed registry identities")
+    allowed = {}
+    people = registry.people_by_id
+    for person_id in sorted(REGISTRY_METADATA_CHANGES.keys() & prior.keys()):
+        expected = REGISTRY_METADATA_CHANGES[person_id]
+        person = people.get(person_id)
+        if person is None:
+            raise ValueError("Prior person review is missing from the parsed registry")
+        actual = {
+            **vars(person),
+            **registry.primary_affiliation(person_id).published_fields(),
+        }
+        if person_id not in changes:
+            if any(
+                not _same(prior[person_id][field], actual[field]) for field in expected
+            ):
+                raise ValueError("Prior person review omits a parsed registry change")
+            continue
+        if changes[person_id] != {
+            field: {"before": old, "after": new}
+            for field, (old, new) in expected.items()
+        }:
+            raise ValueError("Prior person review differs from exact registry evidence")
+        if any(actual[field] != new for field, (_, new) in expected.items()):
+            raise ValueError("Prior person review differs from the parsed registry")
+        allowed[person_id] = expected
+    return allowed
+
+
 def _reviewed_changes(
     review_path: Path | None,
     *,
@@ -218,7 +303,9 @@ def _reviewed_changes(
     source_snapshot_sha256: str,
     producer_commit: str,
     producer_people_registry_sha256: str,
-) -> tuple[dict[str, tuple[Any, Any]], str | None]:
+    registry: Registry | None,
+    prior: Mapping[str, Mapping[str, Any]],
+) -> tuple[dict[str, dict[str, tuple[Any, Any]]], str | None]:
     if review_path is None:
         return {}, None
     try:
@@ -226,20 +313,29 @@ def _reviewed_changes(
         review = json.loads(raw)
     except (OSError, ValueError) as error:
         raise ValueError("Prior person review cannot be read") from error
+    registry_review = isinstance(review, dict) and review.get("schema_version") == 2
+    expected_fields = (
+        _REVIEW_FIELDS - {"person_id"} if registry_review else _REVIEW_FIELDS
+    )
     expected = {
-        "schema_version": 1,
-        "decision": "allow_exact_hoda_provenance",
+        "schema_version": 2 if registry_review else 1,
+        "decision": "allow_exact_registry_metadata"
+        if registry_review
+        else "allow_exact_hoda_provenance",
         "prior_revision": prior_revision,
         "parent_people_sha256": parent_people_sha256,
         "source_snapshot_sha256": source_snapshot_sha256,
         "producer_commit": producer_commit,
         "producer_people_registry_sha256": producer_people_registry_sha256,
-        "person_id": HODA_PERSON_ID,
     }
+    if not registry_review:
+        expected["person_id"] = HODA_PERSON_ID
     if (
         not isinstance(review, dict)
-        or set(review) != _REVIEW_FIELDS
+        or type(review.get("schema_version")) is not int
+        or set(review) != expected_fields
         or any(review.get(field) != value for field, value in expected.items())
+        or not _SHA40.fullmatch(prior_revision)
         or not _SHA40.fullmatch(producer_commit)
         or not all(
             isinstance(value, str) and _SHA64.fullmatch(value)
@@ -261,12 +357,15 @@ def _reviewed_changes(
     ):
         raise ValueError("Prior person review rationale is incomplete")
     changes = review["changes"]
+    digest = hashlib.sha256(raw).hexdigest()
+    if registry_review:
+        return _registry_review(changes, registry, prior), digest
     if not isinstance(changes, dict) or set(changes) != set(HODA_PROVENANCE_CHANGES):
         raise ValueError("Prior person review does not cover four Hoda fields")
     for field, (before, after) in HODA_PROVENANCE_CHANGES.items():
         if changes[field] != {"before": before, "after": after}:
             raise ValueError("Prior person review changes Hoda evidence values")
-    return HODA_PROVENANCE_CHANGES, hashlib.sha256(raw).hexdigest()
+    return {HODA_PERSON_ID: HODA_PROVENANCE_CHANGES}, digest
 
 
 def require_prior_person_continuity(
@@ -284,8 +383,9 @@ def require_prior_person_continuity(
     producer_commit: str,
     producer_people_registry_sha256: str,
     review_path: Path | None,
+    registry: Registry | None = None,
 ) -> dict[str, Any]:
-    """Allow only selected count growth and the exact reviewed Hoda URL/date delta."""
+    """Allow selected count growth and exact, evidence-reviewed metadata deltas."""
 
     prior, prior_fields = _indexed_people(prior_people, label="Pinned parent")
     current, current_fields = _indexed_people(current_people, label="Candidate")
@@ -294,13 +394,15 @@ def require_prior_person_continuity(
     additions = _new_selected_profiles(
         prior_profiles, current_profiles, release_receipt
     )
-    allowed_hoda, review_sha256 = _reviewed_changes(
+    reviewed, review_sha256 = _reviewed_changes(
         review_path,
         prior_revision=prior_revision,
         parent_people_sha256=parent_people_sha256,
         source_snapshot_sha256=source_snapshot_sha256,
         producer_commit=producer_commit,
         producer_people_registry_sha256=producer_people_registry_sha256,
+        registry=registry,
+        prior=prior,
     )
     authorship_work_ids: dict[str, set[str]] = defaultdict(set)
     for row in current_authorships:
@@ -369,9 +471,8 @@ def require_prior_person_continuity(
             if field in COUNT_FIELDS:
                 continue
             if (
-                person_id == HODA_PERSON_ID
-                and field in allowed_hoda
-                and (before[field], after[field]) == allowed_hoda[field]
+                field in reviewed.get(person_id, {})
+                and (before[field], after[field]) == reviewed[person_id][field]
             ):
                 continue
             else:
@@ -380,11 +481,12 @@ def require_prior_person_continuity(
                 )
         if changed_fields:
             changed_people[person_id] = changed_fields
-    actual_hoda = set(changed_people.get(HODA_PERSON_ID, [])) & set(
-        HODA_PROVENANCE_CHANGES
-    )
-    if allowed_hoda and actual_hoda != set(HODA_PROVENANCE_CHANGES):
-        raise ValueError("Prior person Hoda review is unused or incomplete")
+    for person_id, expected in reviewed.items():
+        actual = set(changed_people.get(person_id, ())) - set(COUNT_FIELDS)
+        if actual != expected.keys():
+            raise ValueError(
+                f"Prior person review is unused or incomplete: {person_id}"
+            )
     return {
         "status": "pass",
         "gate": "exact-prior-person-continuity-v1",
