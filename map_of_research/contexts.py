@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .doi import DOI_PATTERN
 from .io import load_json
 
 DEFAULT_CONTEXTS_PATH = Path("data/curated/scholar-contexts.json")
@@ -37,7 +38,6 @@ CONTEXT_TYPES = (
     | AUTHORED_PUBLICATION_TYPES
 )
 PATENT_PUBLICATION_NUMBER = re.compile(r"^[A-Z]{2}\d{5,}[A-Z]\d?$")
-DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+", re.IGNORECASE)
 WORK_ID_PATTERN = re.compile(r"work-[0-9a-f]{64}")
 
 

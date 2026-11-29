@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import datetime as dt
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from .doi import DOI_PATTERN
 from .io import load_json
 
 DEFAULT_DOI_ALIASES_PATH = Path("data/curated/scholar-doi-aliases.json")
 DOI_ALIAS_SCHEMA_VERSION = 1
-DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+", re.IGNORECASE)
 CELL_REVIEWED_SPARSE_TITLES = {
     "10.1016/j.molcel.2008.06.010": {
         "identity": ("28yZqbcAAAAJ", "28yZqbcAAAAJ:UeHWp8X0CEIC"),

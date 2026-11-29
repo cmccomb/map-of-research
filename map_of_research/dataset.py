@@ -14,13 +14,13 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .attribution import AttributionReviews
 from .contexts import AUTHORED_PUBLICATION_TYPES, ReviewedContext
+from .doi import DOI_PATTERN, decode_acs_plus
 from .doi_aliases import ReviewedDoiAlias
 from .exclusions import ReviewedExclusion
 from .provisional_holds import ProvisionalHold
 from .quality import QUALITY_ASSESSMENT_VERSION, assess_publication
 from .registry import Registry
 
-DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+", re.IGNORECASE)
 NON_ALPHANUMERIC = re.compile(r"[^a-z0-9]+")
 CURATED_PUBLICATION_TYPES = frozenset({"publication", "doctoral_dissertation"})
 
@@ -75,7 +75,7 @@ def _year(value: Any) -> int | None:
 
 def _doi(*values: Any) -> str:
     for value in values:
-        match = DOI_PATTERN.search(_clean_text(value))
+        match = DOI_PATTERN.search(decode_acs_plus(_clean_text(value)))
         if match:
             return match.group(0).rstrip(".,;)").casefold()
     return ""

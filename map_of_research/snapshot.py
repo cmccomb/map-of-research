@@ -15,6 +15,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .collector import CACHE_SCHEMA_VERSION
+from .doi import DOI_PATTERN
 from .io import atomic_write_json, load_json, sha256_file
 from .registry import (
     DEFAULT_DEPARTMENTS_PATH,
@@ -66,7 +67,6 @@ REQUIRED_COLUMNS = {
 }
 CURATED_SCHEMA_VERSION = 1
 CURATED_PUBLICATION_TYPES = frozenset({"publication", "doctoral_dissertation"})
-DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+\Z", re.IGNORECASE)
 NATIVE_ID_PATTERN = re.compile(r"[a-z][a-z0-9-]*:[a-z0-9][a-z0-9._:/-]*\Z")
 
 
