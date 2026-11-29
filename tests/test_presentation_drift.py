@@ -1969,3 +1969,67 @@ def test_additive_staged_map_rejects_missing_keyword_ids() -> None:
     del staged["points"][0]["keyword_ids"]
     with pytest.raises(ValueError, match="lacks retained topic IDs"):
         require_preserved_additive_artifact(parent, staged, _retained_only_receipt())
+
+
+def test_report_additions_in_an_empty_placement_review(tmp_path: Path) -> None:
+    """A report-only change may preserve a previously staged pending list."""
+    from copy import deepcopy
+
+    parent, candidate, works = additive_case()
+    candidate["points"] = candidate["points"][:3]
+    works = works.iloc[:3].copy()
+    before = [{"person_id": "person-one", "source_work_id": "work-0"}]
+    after = [*before, {"person_id": "person-two", "source_work_id": "work-0"}]
+    parent["points"][0]["reported_faculty_coauthors"] = before
+    candidate["points"][0]["reported_faculty_coauthors"] = after
+
+    def run(raw_sha: str, review_path: Path | None = None):
+        return preserve_reviewed_additive_presentation(
+            works,
+            parent_work_rows(parent),
+            parent,
+            candidate,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="e" * 64,
+            parent_raw_source_sha256=raw_sha,
+            selected_ids_sha256="i" * 64,
+            parent_map_sha256="p" * 64,
+            reported_coauthor_source_sha256="a" * 64,
+            review_path=review_path,
+        )
+
+    with pytest.raises(ValueError, match="changes retained reported coauthors"):
+        run("f" * 64)
+    with pytest.raises(PresentationDriftError) as error:
+        run("e" * 64)
+    path = tmp_path / "review.json"
+    review = additive_review(path, error.value.receipt)
+    review["new_points"] = []
+    path.write_text(json.dumps(review))
+    _, receipt = run("e" * 64, path)
+    staged = deepcopy(parent)
+    staged["points"][0]["reported_faculty_coauthors"] = after
+    require_preserved_additive_artifact(parent, staged, receipt)
+    staged["points"][0]["reported_faculty_coauthors"] = before
+    with pytest.raises(ValueError, match="staged evidence changed"):
+        require_preserved_additive_artifact(parent, staged, receipt)
+    staged["points"][0]["reported_faculty_coauthors"] = after
+    staged["points"][0]["title"] = "An unrelated change"
+    with pytest.raises(ValueError, match="changes retained|changed other"):
+        require_preserved_additive_artifact(parent, staged, receipt)
+    bad_receipt = {**receipt, "reported_only_annotation_digests": {"absent-work": "z"}}
+    with pytest.raises(ValueError, match="staged work set changed"):
+        require_preserved_additive_artifact(parent, staged, bad_receipt)
+    staged = deepcopy(parent)
+    staged["points"][0]["reported_faculty_coauthors"] = after
+    staged["points"][0]["unreviewed_field"] = True
+    with pytest.raises(ValueError, match="changed other point fields"):
+        require_preserved_additive_artifact(parent, staged, receipt)
+    parent["points"][0]["reported_faculty_coauthors"] = after
+    candidate["points"][0]["reported_faculty_coauthors"] = after[::-1]
+    with pytest.raises(ValueError, match="requires an actual addition"):
+        run("e" * 64, path)
+    parent["points"][0]["reported_faculty_coauthors"] = before
+    candidate["points"][0]["reported_faculty_coauthors"] = after[1:]
+    with pytest.raises(ValueError, match="changed existing evidence"):
+        run("e" * 64, path)
