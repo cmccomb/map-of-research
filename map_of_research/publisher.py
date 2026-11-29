@@ -2895,6 +2895,7 @@ def publish_snapshot(
             producer_commit=os.environ.get("MAP_PRODUCER_COMMIT", ""),
             producer_people_registry_sha256=sha256_file(people_path),
             review_path=prior_person_continuity_review_path,
+            registry=registry,
         )
     held_topic_parent_artifact = None
     held_topic_parent_map_sha256 = None
