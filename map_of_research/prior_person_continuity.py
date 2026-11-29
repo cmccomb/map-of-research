@@ -78,6 +78,134 @@ REGISTRY_METADATA_CHANGES = {
         ),
         "scholar_id_verified_at": ("2026-07-18", "2026-11-28"),
     },
+    "person-akariasai-648807cd": {
+        "notes": (
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID unresolved.",
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID verified from the named owner or CMU lab page.",
+        ),
+        "primary_academic_home_source_url": (
+            "https://www.lti.cs.cmu.edu/people/faculty/index.html",
+            "https://lti.cmu.edu/people/faculty/asai-akari.html",
+        ),
+        "primary_academic_home_verified_at": (
+            "2026-10-24",
+            "2026-11-28",
+        ),
+        "scholar_id": (
+            "",
+            "gqB4u_wAAAAJ",
+        ),
+        "scholar_id_source_url": (
+            "",
+            "https://akariasai.github.io/",
+        ),
+        "scholar_id_verified_at": (
+            "",
+            "2026-11-28",
+        ),
+    },
+    "person-arannayebi-88716d67": {
+        "notes": (
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID unresolved.",
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID verified from the faculty member’s own publication link.",
+        ),
+        "primary_academic_home_source_url": (
+            "https://ml.cmu.edu/people/core-faculty",
+            "https://www.ri.cmu.edu/ri-people/aran-nayebi/",
+        ),
+        "primary_academic_home_verified_at": (
+            "2026-10-24",
+            "2026-11-28",
+        ),
+        "primary_department_source_url": (
+            "https://ml.cmu.edu/people/core-faculty",
+            "https://www.ri.cmu.edu/ri-people/aran-nayebi/",
+        ),
+        "primary_department_verified_at": (
+            "2026-10-24",
+            "2026-11-28",
+        ),
+        "scholar_id": (
+            "",
+            "zGDaMYAAAAAJ",
+        ),
+        "scholar_id_source_url": (
+            "",
+            "https://anayebi.github.io/files/AranNayebi.CV.pdf",
+        ),
+        "scholar_id_verified_at": (
+            "",
+            "2026-11-28",
+        ),
+    },
+    "person-babupillai-ba5cb82d": {
+        "notes": (
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID unresolved.",
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID verified from the faculty member’s own publication link.",
+        ),
+        "primary_academic_home_source_url": (
+            "https://www.csd.cs.cmu.edu/people/teaching-faculty",
+            "https://www.andrew.cmu.edu/user/pspillai/",
+        ),
+        "primary_academic_home_verified_at": (
+            "2026-10-24",
+            "2026-11-28",
+        ),
+        "primary_department_source_url": (
+            "https://www.csd.cs.cmu.edu/people/teaching-faculty",
+            "https://www.andrew.cmu.edu/user/pspillai/",
+        ),
+        "primary_department_verified_at": (
+            "2026-10-24",
+            "2026-11-28",
+        ),
+        "scholar_id": (
+            "",
+            "D-CVv_QAAAAJ",
+        ),
+        "scholar_id_source_url": (
+            "",
+            "https://www.andrew.cmu.edu/user/pspillai/",
+        ),
+        "scholar_id_verified_at": (
+            "",
+            "2026-11-28",
+        ),
+    },
+    "person-bhiksharaj-7525f58e": {
+        "notes": (
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID unresolved.",
+            "Added from an official CMU directory on 2026-10-24; Scholar "
+            "ID verified from the named owner or CMU lab page.",
+        ),
+        "primary_academic_home_source_url": (
+            "https://www.lti.cs.cmu.edu/people/faculty/index.html",
+            "https://www.lti.cmu.edu/people/faculty/raj-bhiksha.html",
+        ),
+        "primary_academic_home_verified_at": (
+            "2026-10-24",
+            "2026-11-28",
+        ),
+        "scholar_id": (
+            "",
+            "IWcGY98AAAAJ",
+        ),
+        "scholar_id_source_url": (
+            "",
+            "https://cmu-mlsp.github.io/team/bhiksha_raj",
+        ),
+        "scholar_id_verified_at": (
+            "",
+            "2026-11-28",
+        ),
+    },
 }
 COUNT_FIELDS = (
     "publication_observation_count",

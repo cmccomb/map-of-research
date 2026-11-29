@@ -652,14 +652,48 @@ def _registry_case(tmp_path):
         person_id = row["person_id"]
         if person_id in changes:
             row.update(
-                {field: after for field, (_, after) in changes[person_id].items()}
+                {
+                    field: after
+                    for field, (_, after) in changes[person_id].items()
+                    if not field.startswith("primary_department_")
+                }
             )
-            if person_id == "person-davidmortensen-c9f495b2":
+            homes = {
+                "person-davidmortensen-c9f495b2": (
+                    "institute",
+                    "lti",
+                    "Language Technologies Institute",
+                ),
+                "person-akariasai-648807cd": (
+                    "institute",
+                    "lti",
+                    "Language Technologies Institute",
+                ),
+                "person-bhiksharaj-7525f58e": (
+                    "institute",
+                    "lti",
+                    "Language Technologies Institute",
+                ),
+                "person-arannayebi-88716d67": (
+                    "department",
+                    "mld",
+                    "Machine Learning Department",
+                ),
+                "person-babupillai-ba5cb82d": (
+                    "department",
+                    "csd",
+                    "Computer Science Department",
+                ),
+            }
+            if person_id in homes:
+                home_type, home_id, title = homes[person_id]
                 row.update(
-                    primary_academic_home_type="institute",
-                    primary_academic_home_id="lti",
-                    primary_academic_home_title="Language Technologies Institute",
+                    primary_academic_home_type=home_type,
+                    primary_academic_home_id=home_id,
+                    primary_academic_home_title=title,
                 )
+                if not row["primary_academic_home_basis"]:
+                    row["primary_academic_home_basis"] = "single_included_membership"
     candidate_csv = tmp_path / "people.csv"
     with candidate_csv.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
@@ -703,7 +737,7 @@ def test_exact_registry_changes_require_parsed_registry_and_all_reviewed_fields(
                 "changed_people"
             ]
         )
-        == 3
+        == 7
     )
     with pytest.raises(ValueError, match="identities"):
         _check(prior, current, review_path=path)
@@ -796,9 +830,32 @@ def test_registry_review_rejects_a_hidden_parsed_change_and_accepts_unchanged_ot
     path.write_text(json.dumps(review))
     with pytest.raises(ValueError, match="omits a parsed registry change"):
         _check(prior, [current[0], *prior[1:]], registry=registry, review_path=path)
-    # Both earlier changes already match the registry.
+    # All earlier changes already match the registry.
     updated_parent = [prior[0], *current[1:]]
     assert (
         _check(updated_parent, current, registry=registry, review_path=path)["status"]
         == "pass"
     )
+
+
+@pytest.mark.parametrize(
+    "person_id",
+    [
+        "person-arannayebi-88716d67",
+        "person-babupillai-ba5cb82d",
+    ],
+)
+def test_reviewed_department_evidence_must_match_its_typed_home_projection(
+    tmp_path, person_id
+):
+    prior, current, registry, review, path = _registry_case(tmp_path)
+    i = next(i for i, r in enumerate(current) if r["person_id"] == person_id)
+    assert (
+        current[i]["primary_department_source_url"]
+        == current[i]["primary_academic_home_source_url"]
+    )
+    current[i]["primary_department_source_url"] = prior[i][
+        "primary_department_source_url"
+    ]
+    with pytest.raises(ValueError, match="unused or incomplete"):
+        _check(prior, current, registry=registry, review_path=path)
