@@ -237,12 +237,48 @@ def _retained_visibility_work_fingerprint(row: Mapping[str, Any]) -> str:
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+def _retained_member_citation_count(
+    prior_work: Mapping[str, Any],
+    current_work: Mapping[str, Any],
+    members: set[ObservationKey],
+    current_rows: Mapping[ObservationKey, Mapping[str, Any]],
+) -> bool:
+    """Recognize an additive display freeze of the same positive source counts.
+
+    The canonical builder takes the maximum eligible source count. A previous
+    additive release can instead display an earlier member's count. The region
+    audit uses zero versus nonzero citations. A zero crossing, a missing member
+    or a different embedding needs fresh review.
+    """
+    counts = [_value(current_rows[key].get("citation_count")) for key in members]
+    prior_count = _value(prior_work.get("citation_count"))
+    current_count = _value(current_work.get("citation_count"))
+    embedding = _value(prior_work.get("embedding"))
+    member_ids = sorted(current_rows[key]["observation_id"] for key in members)
+    return (
+        all(type(count) is int and count > 0 for count in counts)
+        and prior_count in counts
+        and current_count == max(counts)
+        and prior_work.get("observation_count") == len(members)
+        and current_work.get("observation_count") == len(members)
+        and sorted(_value(prior_work.get("observation_ids")) or []) == member_ids
+        and sorted(_value(current_work.get("observation_ids")) or []) == member_ids
+        and bool(embedding)
+        and embedding == _value(current_work.get("embedding"))
+        and _value(prior_work.get("map_exclusion_reasons")) == []
+        and _value(current_work.get("map_exclusion_reasons"))
+        == ["low_information_region"]
+    )
+
+
 def _retained_exact_member_aggregate_match(
     prior_work: Mapping[str, Any],
     current_work: Mapping[str, Any],
     members: set[ObservationKey],
     previous_rows: Mapping[ObservationKey, Mapping[str, Any]],
     current_rows: Mapping[ObservationKey, Mapping[str, Any]],
+    *,
+    additive_presentation: bool = False,
 ) -> bool:
     """Accept only multi-source aggregate drift over unchanged observations.
 
@@ -266,6 +302,12 @@ def _retained_exact_member_aggregate_match(
         for field in WORK_FINGERPRINT_FIELDS
         if _value(prior_work.get(field)) != _value(current_work.get(field))
     }
+    if additive_presentation and "citation_count" in differences:
+        return differences <= NON_GEOMETRIC_AGGREGATE_FIELDS | {"citation_count"} and (
+            _retained_member_citation_count(
+                prior_work, current_work, members, current_rows
+            )
+        )
     return bool(differences) and differences <= NON_GEOMETRIC_AGGREGATE_FIELDS
 
 
@@ -492,6 +534,7 @@ def reconcile_region_decisions(
     prior_profile_publications: Iterable[Mapping[str, Any]],
     *,
     prior_revision: str,
+    additive_presentation: bool = False,
     sullivan_loss_approval: ExactSullivanLossApproval | None = None,
     sullivan_continuity_addendum: ExactSullivanContinuityAddendum | None = None,
     bio_binding_approval: ExactBioBindingApproval | None = None,
@@ -518,6 +561,7 @@ def reconcile_region_decisions(
     output["map_region_prior_eligible_override"] = False
     output["map_region_prior_excluded_override"] = False
     stable_works = 0
+    retained_member_citation_counts: list[str] = []
     for index, row in output.iterrows():
         work_id = str(row.work_id)
         prior = previous_works.get(work_id)
@@ -560,6 +604,7 @@ def reconcile_region_decisions(
                 current_work_members,
                 previous_rows,
                 current_rows,
+                additive_presentation=additive_presentation,
             )
         )
         if not (
@@ -573,6 +618,11 @@ def reconcile_region_decisions(
         ):
             continue
         stable_works += 1
+        if retained_exact_member_aggregate_match and prior.get(
+            "citation_count"
+        ) != row.get("citation_count"):
+            output.at[index, "citation_count"] = prior["citation_count"]
+            retained_member_citation_counts.append(work_id)
         if previous_mapped and current_outlier:
             output.at[index, "map_eligible"] = True
             output.at[index, "map_region_outlier"] = False
@@ -894,6 +944,7 @@ def reconcile_region_decisions(
         "prior_visible_observations": len(before),
         "current_visible_observations": len(after),
         "stable_works": stable_works,
+        "retained_member_citation_counts": sorted(retained_member_citation_counts),
         "prior_eligible_overrides": int(
             output["map_region_prior_eligible_override"].sum()
         ),

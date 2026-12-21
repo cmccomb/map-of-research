@@ -3284,6 +3284,118 @@
       "basis": "Microsoft Research supplies the full credited byline and complete IEEE conference venue for the exact title/year; DOI transported in reviewed context.",
       "evidence_url": "https://www.microsoft.com/en-us/research/publication/recovering-temporal-structure-natural-gesture/",
       "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:738O_yMBCRsC",
+      "expected": {
+        "title": "Pac-learning recursive logic programs: Negative results",
+        "year": 1994,
+        "venue": "Journal of Artificial Intelligence Research 2, 541-573",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "year": 1995
+      },
+      "basis": "The JAIR masthead dates publication to May 1995 and submission to 1994. The deposited DOI identifies the same article, volume 2, pages 541–573.",
+      "evidence_url": "https://www.cs.cmu.edu/afs/cs/project/jair/pub/volume2/cohen95b.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:Tiz5es2fbqcC",
+      "expected": {
+        "title": "A structured wrapper induction system for extracting information from semi-structured documents",
+        "year": 2001,
+        "venue": "IJCAI-2001 Workshop on Adaptive Text Extraction and Mining",
+        "authors": "W Cohen"
+      },
+      "corrected": {
+        "authors": "Lee S. Jensen, William W. Cohen"
+      },
+      "basis": "Cohen's bibliographic record and the two authors' later chapter both credit Jensen and Cohen for the 2001 workshop paper. The captured byline omits Jensen. The later chapter cites the workshop paper in Jensen–Cohen order.",
+      "evidence_url": "https://www.cs.cmu.edu/~wcohen/postscript/ws-chap-2002.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:QIV2ME_5wuYC",
+      "expected": {
+        "title": "A computational model of how learner errors arise from weak prior knowledge",
+        "year": 2009,
+        "venue": "Proceedings of the Annual Conference of the Cognitive Science Society …",
+        "authors": "A Lee, WW Cohen, KR Koedinger"
+      },
+      "corrected": {
+        "authors": "Noboru Matsuda, Andrew Lee, William W. Cohen, Kenneth R. Koedinger"
+      },
+      "basis": "The published paper's first page credits Matsuda, Lee, Cohen, and Koedinger. The captured citation omits first author Noboru Matsuda.",
+      "evidence_url": "https://escholarship.org/content/qt08k9t92c/qt08k9t92c.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:blZQ8lPX3m0C",
+      "expected": {
+        "title": "Glomo: Unsupervised learning of transferable relational graphs",
+        "year": 2018,
+        "venue": "Advances in Neural Information Processing Systems 31",
+        "authors": "Z Yang, J Zhao, B Dhingra, K He, WW Cohen, RR Salakhutdinov, ..."
+      },
+      "corrected": {
+        "authors": "Zhilin Yang, Jake (Junbo) Zhao, Bhuwan Dhingra, Kaiming He, William W. Cohen, Ruslan Salakhutdinov, Yann LeCun"
+      },
+      "basis": "The camera-ready NeurIPS paper credits these seven authors in this order. The capture truncates the byline before Yann LeCun.",
+      "evidence_url": "https://proceedings.neurips.cc/paper_files/paper/2018/file/5dbc8390f17e019d300d5a162c3ce3bc-Paper.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:d1QmopYJ1igC",
+      "expected": {
+        "title": "Reprogramming Cells",
+        "year": 2007,
+        "venue": "A Computer Scientist's Guide to Cell Biology: A travelogue from a stranger …",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "venue": "A Computer Scientist's Guide to Cell Biology, pp. 59–69"
+      },
+      "basis": "Springer's first-edition table of contents gives the complete container title and chapter page range. The captured venue is truncated.",
+      "evidence_url": "https://link.springer.com/book/10.1007/978-0-387-48278-1",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:KgQn5aR88cEC",
+      "expected": {
+        "title": "Other Ways to Use Biology for Biological Experiments",
+        "year": 2007,
+        "venue": "A Computer Scientist's Guide to Cell Biology: A travelogue from a stranger …",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "venue": "A Computer Scientist's Guide to Cell Biology, pp. 71–81"
+      },
+      "basis": "Springer's first-edition table of contents gives the complete container title and chapter page range. The captured venue is truncated.",
+      "evidence_url": "https://link.springer.com/book/10.1007/978-0-387-48278-1",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:gKLIUvgTho8C",
+      "expected": {
+        "title": "The Complexity of Living Things",
+        "year": 2007,
+        "venue": "A Computer Scientist's Guide to Cell Biology: A travelogue from a stranger …",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "venue": "A Computer Scientist's Guide to Cell Biology, pp. 19–36"
+      },
+      "basis": "Springer's first-edition table of contents gives the complete container title and chapter page range. The captured venue is truncated.",
+      "evidence_url": "https://link.springer.com/book/10.1007/978-0-387-48278-1",
+      "verified_at": "2026-11-28"
     }
   ]
 }

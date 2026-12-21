@@ -818,6 +818,96 @@ def test_exact_shared_observations_retain_region_decision_across_aggregate_drift
     assert receipt["unexplained_losses"] == []
 
 
+def _retained_citation_case():
+    rows = [
+        dict(
+            observation("person-one", "one"),
+            observation_id="observation-one",
+            citation_count=15,
+        ),
+        dict(
+            observation("person-two", "one"),
+            observation_id="observation-two",
+            citation_count=26,
+        ),
+    ]
+    prior = dict(
+        work("one", eligible=True, outlier=False),
+        observation_ids=["observation-one", "observation-two"],
+        observation_count=2,
+        citation_count=15,
+        embedding=[0.2, 0.4],
+    )
+    current = {
+        **prior,
+        "citation_count": 26,
+        "publication_type": "conference_paper",
+        "map_eligible": False,
+        "map_region_outlier": True,
+        "map_exclusion_reasons": ["low_information_region"],
+    }
+    return prior, current, rows
+
+
+def test_additive_retains_citation_display_count_over_exact_positive_members():
+    previous, current, rows = _retained_citation_case()
+    result, receipt = reconcile_region_decisions(
+        pandas.DataFrame([current]),
+        pandas.DataFrame(rows),
+        [previous],
+        copy.deepcopy(rows),
+        prior_revision=REVISION,
+        additive_presentation=True,
+    )
+    assert result.iloc[0]["citation_count"] == 15
+    assert result.iloc[0]["map_eligible"]
+    assert receipt["retained_member_citation_counts"] == ["one"]
+    assert receipt["prior_eligible_overrides"] == 1
+    assert receipt["unexplained_losses"] == []
+    assert current["citation_count"] == 26
+
+
+@pytest.mark.parametrize(
+    ("prior_updates", "work_updates", "row_updates", "additive"),
+    [
+        ({}, {}, {}, False),
+        ({"citation_count": 14}, {}, {}, True),
+        ({}, {"citation_count": 27}, {}, True),
+        ({"citation_count": 0}, {}, {"citation_count": 0}, True),
+        ({"observation_count": 3}, {}, {}, True),
+        ({}, {"observation_count": 3}, {}, True),
+        ({"observation_ids": ["other"]}, {}, {}, True),
+        ({}, {"observation_ids": ["other"]}, {}, True),
+        ({"embedding": []}, {}, {}, True),
+        ({}, {"embedding": [0.5, 0.4]}, {}, True),
+        ({"map_exclusion_reasons": ["reviewed_hold"]}, {}, {}, True),
+        (
+            {},
+            {"map_exclusion_reasons": ["low_information_region", "reviewed_hold"]},
+            {},
+            True,
+        ),
+        ({}, {"title": "Unreviewed replacement"}, {}, True),
+    ],
+)
+def test_changed_or_nonadditive_citation_aggregate_still_blocks(
+    prior_updates, work_updates, row_updates, additive
+):
+    previous, current, rows = _retained_citation_case()
+    previous.update(prior_updates)
+    current.update(work_updates)
+    rows[0].update(row_updates)
+    with pytest.raises(RegionReleaseDiffError, match="2 unexplained losses"):
+        reconcile_region_decisions(
+            pandas.DataFrame([current]),
+            pandas.DataFrame(rows),
+            [previous],
+            copy.deepcopy(rows),
+            prior_revision=REVISION,
+            additive_presentation=additive,
+        )
+
+
 def test_exact_shared_observations_do_not_cover_identity_bearing_work_drift():
     rows = [observation("person-one", "one"), observation("person-two", "one")]
     changed = {
