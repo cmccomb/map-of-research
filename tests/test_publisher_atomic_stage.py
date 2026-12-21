@@ -730,14 +730,15 @@ def test_deletion_only_preservation_is_reported_before_atomic_commit(
 
 
 @pytest.mark.parametrize(
-    ("current_ids", "prior_ids"),
+    ("current_ids", "prior_ids", "with_reports"),
     [
-        (["owner:row-1"], []),
-        (["legacy", "legacy", "owner:row-1"], ["legacy", "legacy"]),
+        (["owner:row-1"], [], False),
+        (["owner:row-1"], [], True),
+        (["legacy", "legacy", "owner:row-1"], ["legacy", "legacy"], False),
     ],
 )
 def test_reviewed_additive_path_binds_selected_ids_and_stages_receipt(
-    monkeypatch, tmp_path, current_ids, prior_ids
+    monkeypatch, tmp_path, current_ids, prior_ids, with_reports
 ) -> None:
     calls, tables, manifest = _stage(monkeypatch, tmp_path)
     tables["profile_publications"] = pandas.DataFrame(
@@ -748,6 +749,18 @@ def test_reviewed_additive_path_binds_selected_ids_and_stages_receipt(
         publisher, "_pinned_parent_map", lambda **kwargs: (parent, "parent-sha")
     )
     candidate = {"points": [{"work_id": "new"}]}
+    reports = (
+        {"new": [{"source_work_id": "new", "person_id": "person-two"}]}
+        if with_reports
+        else {}
+    )
+    if with_reports:
+        candidate["points"][0]["reported_faculty_coauthors"] = reports["new"]
+        monkeypatch.setattr(
+            publisher,
+            "_pinned_parent_presentation_source_sha256",
+            lambda **kwargs: "b" * 64,
+        )
     monkeypatch.setattr(
         publisher, "build_map_artifact", lambda *args, **kwargs: candidate
     )
@@ -811,9 +824,12 @@ def test_reviewed_additive_path_binds_selected_ids_and_stages_receipt(
         enforce_presentation_drift=True,
         preserve_deletion_presentation=True,
         additive_placement_review_path=review_path,
+        reported_faculty_coauthors_by_work=reports,
         prior_person_continuity_receipt={"status": "pass"},
     )
     assert received.pop("public_profiles") is tables["profile_publications"]
+    if with_reports:
+        assert received.pop("parent_raw_source_sha256") == "b" * 64
     assert received == {
         "prior_revision": "a" * 40,
         "source_snapshot_sha256": "source-sha",

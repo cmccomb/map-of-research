@@ -487,6 +487,30 @@ def reported_coauthor_evidence_changed(
     )
 
 
+def _report_addition_count(
+    before: Mapping[str, Any], after: Mapping[str, Any], work_id: str
+) -> int:
+    old_reports = before.get("reported_faculty_coauthors", [])
+    new_reports = after.get("reported_faculty_coauthors", [])
+    if (
+        not isinstance(old_reports, list)
+        or not isinstance(new_reports, list)
+        or any(not isinstance(item, Mapping) for item in (*old_reports, *new_reports))
+    ):
+        raise ValueError("Reported-only preservation has invalid report evidence")
+    old_ids = [_digest(item) for item in old_reports]
+    new_ids = [_digest(item) for item in new_reports]
+    if (
+        len(set(old_ids)) != len(old_ids)
+        or len(set(new_ids)) != len(new_ids)
+        or not set(old_ids) <= set(new_ids)
+    ):
+        raise ValueError(
+            f"Reported-only preservation changed existing evidence: {work_id}"
+        )
+    return len(new_ids) - len(old_ids)
+
+
 def preserve_additive_report_presentation(
     works: Any,
     prior_works: list[Mapping[str, Any]],
@@ -519,27 +543,7 @@ def preserve_additive_report_presentation(
     added_reports = 0
     for work_id in sorted(old_points):
         before, after = old_points[work_id], new_points[work_id]
-        old_reports = before.get("reported_faculty_coauthors", [])
-        new_reports = after.get("reported_faculty_coauthors", [])
-        if (
-            not isinstance(old_reports, list)
-            or not isinstance(new_reports, list)
-            or any(
-                not isinstance(item, Mapping) for item in (*old_reports, *new_reports)
-            )
-        ):
-            raise ValueError("Reported-only preservation has invalid report evidence")
-        old_ids = [_digest(item) for item in old_reports]
-        new_ids = [_digest(item) for item in new_reports]
-        if (
-            len(set(old_ids)) != len(old_ids)
-            or len(set(new_ids)) != len(new_ids)
-            or not set(old_ids) <= set(new_ids)
-        ):
-            raise ValueError(
-                f"Reported-only preservation changed existing evidence: {work_id}"
-            )
-        added_reports += len(new_ids) - len(old_ids)
+        added_reports += _report_addition_count(before, after, work_id)
         if {
             key: value for key, value in before.items() if key not in presentation_keys
         } != {
@@ -606,6 +610,7 @@ def preserve_reviewed_additive_presentation(
     selected_ids_sha256: str,
     parent_map_sha256: str,
     reported_coauthor_source_sha256: str,
+    parent_raw_source_sha256: str | None = None,
     review_path: Path | None,
     public_profiles: Any | None = None,
 ) -> tuple[Any, dict[str, Any]]:
@@ -623,13 +628,28 @@ def preserve_reviewed_additive_presentation(
     added = sorted(candidate_points.keys() - parent_points.keys())
     if not re.fullmatch(r"[0-9a-f]{64}", reported_coauthor_source_sha256):
         raise ValueError("Additive review lacks exact reported coauthor source SHA")
+    report_changes = {}
     for work_id in parent_points:
-        if parent_points[work_id].get("reported_faculty_coauthors", []) != (
-            candidate_points[work_id].get("reported_faculty_coauthors", [])
+        prior_report = parent_points[work_id].get("reported_faculty_coauthors", [])
+        candidate_report = candidate_points[work_id].get(
+            "reported_faculty_coauthors", []
+        )
+        if prior_report == candidate_report:
+            continue
+        if (
+            not isinstance(parent_raw_source_sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", parent_raw_source_sha256)
+            or parent_raw_source_sha256 != source_snapshot_sha256
+            or added
         ):
             raise ValueError(
                 f"Additive candidate changes retained reported coauthors: {work_id}"
             )
+        if not _report_addition_count(
+            parent_points[work_id], candidate_points[work_id], work_id
+        ):
+            raise ValueError("Reported-only preservation requires an actual addition")
+        report_changes[work_id] = _digest(candidate_report)
     parent_labels = _keyword_labels(parent, "Parent")
     for field in (
         "quality_assessment_version",
@@ -1020,6 +1040,8 @@ def preserve_reviewed_additive_presentation(
                 output.at[index, field] = None
             for field, value in BLANK_TOPICS.items():
                 output.at[index, field] = value
+    if report_changes:
+        receipt["reported_only_annotation_digests"] = report_changes
     receipt["status"] = "parent_frozen_new_points_reviewed"
     receipt["placed_new_points"] = sum(
         decision["decision"] == "place_unclassified" for decision in by_id.values()
@@ -1256,6 +1278,15 @@ def require_preserved_additive_artifact(
     held = set(receipt["held_new_work_ids"])
     if placed & held or new.keys() - old.keys() != placed or held & new.keys():
         raise ValueError("Additive staged map differs from reviewed new work IDs")
+    report_digests = receipt.get("reported_only_annotation_digests", {})
+    if report_digests and (
+        not isinstance(report_digests, Mapping)
+        or placed
+        or held
+        or old.keys() != new.keys()
+        or set(report_digests) - old.keys()
+    ):
+        raise ValueError("Reported-only staged work set changed")
     old_catalog = {str(item["keyword_id"]): item for item in parent["keywords"]}
     new_catalog = {str(item["keyword_id"]): item for item in staged["keywords"]}
     if not old_catalog.keys() <= new_catalog.keys():
@@ -1294,9 +1325,24 @@ def require_preserved_additive_artifact(
             staged_point["observation_count"],
             work_id=work_id,
         )
-        if point.get("reported_faculty_coauthors", []) != staged_point.get(
-            "reported_faculty_coauthors", []
-        ):
+        old_report = point.get("reported_faculty_coauthors", [])
+        staged_report = staged_point.get("reported_faculty_coauthors", [])
+        if report_digests:
+            if {
+                k: v for k, v in point.items() if k != "reported_faculty_coauthors"
+            } != {
+                k: v
+                for k, v in staged_point.items()
+                if k != "reported_faculty_coauthors"
+            }:
+                raise ValueError("Reported-only staged map changed other point fields")
+            if work_id in report_digests:
+                if _digest(staged_report) != report_digests[
+                    work_id
+                ] or not _report_addition_count(point, staged_point, work_id):
+                    raise ValueError("Reported-only staged evidence changed")
+                continue
+        if old_report != staged_report:
             raise ValueError("Additive staged map changes retained reported coauthors")
     for work_id in placed:
         point = new[work_id]
