@@ -1,6 +1,6 @@
 {
   "atomic_release_intent": {
-    "artifact_revision": null,
+    "artifact_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
     "commit_message": "Publish central research dataset atomically\n\nRelease-Intent-Nonce: 9ba41df07d764592b8fb7b0c44ea3e06",
     "commit_nonce": "9ba41df07d764592b8fb7b0c44ea3e06",
     "committed_files": [
@@ -12,7 +12,7 @@
       "profile_publications/train-00000-of-00001.parquet",
       "works/train-00000-of-00001.parquet"
     ],
-    "intent_status": "before_write",
+    "intent_status": "commit_returned_unverified",
     "mode": "single_parent_commit",
     "parent_revision": "3efd69136884783b2315110c0aa3f1b174339612",
     "prewrite_gate": {
