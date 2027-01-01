@@ -731,14 +731,8 @@ def test_exact_registry_changes_require_parsed_registry_and_all_reviewed_fields(
     tmp_path,
 ):
     prior, current, registry, review, path = _registry_case(tmp_path)
-    assert (
-        len(
-            _check(prior, current, registry=registry, review_path=path)[
-                "changed_people"
-            ]
-        )
-        == 8
-    )
+    result = _check(prior, current, registry=registry, review_path=path)
+    assert set(result["changed_people"]) == set(review["changes"])
     with pytest.raises(ValueError, match="identities"):
         _check(prior, current, review_path=path)
     with pytest.raises(ValueError, match="unused"):
