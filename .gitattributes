@@ -1,2 +1,6 @@
+data/source_reviews/robin-neumayer-2026-10-25/* -text
+data/source_reviews/robin-neumayer-2026-10-25/*.html -diff
+data/source_reviews/robin-neumayer-2026-10-25/*.xml -diff
+data/source_reviews/robin-neumayer-2026-10-25/doi-registry/*.json -text -diff
 # Preserve byte-for-byte official arXiv pages in the Iyer version review.
 data/source_reviews/gautam-iyer-row4-2026-10-25/*.html whitespace=-blank-at-eol
