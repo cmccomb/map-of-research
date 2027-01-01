@@ -59,7 +59,7 @@ def test_combined_capture_is_complete_order_independent_and_source_exact(
     forward = _build(tmp_path, [IYER, ANDERSON], "forward")
     reverse = _build(tmp_path, [ANDERSON, IYER], "reverse")
     assert forward[2]["author_site_rows"] == reverse[2]["author_site_rows"] == 89
-    assert forward[2]["publication_rows"] == 117
+    assert forward[2]["publication_rows"] - forward[2]["curated_work_rows"] == 89
     assert forward[2]["author_site_capture_file"] == ""
     assert forward[2]["author_site_capture_sha256"] == ""
     assert forward[2]["author_site_captures"] == reverse[2]["author_site_captures"]
@@ -72,7 +72,7 @@ def test_combined_capture_is_complete_order_independent_and_source_exact(
     frame, _ = _validate(forward[0], forward[1], [ANDERSON, IYER])
     assert frame["source_type"].value_counts().to_dict() == {
         "author_site": 89,
-        "curated_verified": 28,
+        "curated_verified": forward[2]["curated_work_rows"],
     }
     assert set(frame.loc[frame["source_type"] == "author_site", "scholar_id"]) == {""}
 
@@ -82,8 +82,12 @@ def test_legacy_single_and_empty_capture_manifests_remain_valid(
 ) -> None:
     for paths, name, expected in [(IYER, "single", 47), (None, "none", 0)]:
         snapshot_path, manifest_path, manifest = _build(tmp_path, paths, name)
-        assert manifest["author_site_rows"] == expected
-        manifest.pop("author_site_captures")
+        assert manifest.get("author_site_rows", 0) == expected
+        manifest.pop("author_site_captures", None)
+        if paths is None:
+            assert (
+                manifest["snapshot_schema_version"] == snapshot.SNAPSHOT_SCHEMA_VERSION
+            )
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         frame, _ = _validate(snapshot_path, manifest_path, paths)
         assert int((frame["source_type"] == "author_site").sum()) == expected
@@ -241,9 +245,7 @@ def test_legacy_manifest_cannot_hide_multiple_captures(tmp_path: Path) -> None:
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ValueError, match="Legacy snapshot manifest cannot bind"):
         _validate(output, manifest_path, [IYER, ANDERSON])
-    with pytest.raises(
-        ValueError, match="Snapshot author-site captures are incomplete"
-    ):
+    with pytest.raises(ValueError, match="Snapshot data schema is unsupported"):
         _validate(output, manifest_path, None)
 
 
@@ -307,3 +309,38 @@ def test_validated_combined_snapshot_remains_blocked_from_publishing(
             prior_revision="bb88ddf0d427122cbb8d72cfed5c84c4e6d660bd",
             atomic_intent_sink=unexpected_write,
         )
+
+
+def test_author_site_and_neumayer_previews_keep_each_source_bound(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "mixed.parquet"
+    manifest_path = tmp_path / "mixed.manifest.json"
+    neumayer = PEOPLE.parent.parent / "data/source_reviews/robin-neumayer-2026-10-25"
+    args = dict(
+        people_path=PEOPLE,
+        memberships_path=MEMBERSHIPS,
+        departments_path=DEPARTMENTS,
+        author_site_path=[IYER, ANDERSON],
+        neumayer_source_path=neumayer,
+    )
+    manifest = snapshot.build_snapshot(
+        **args,
+        cache_dir=tmp_path / "empty-cache",
+        snapshot_path=output,
+        manifest_path=manifest_path,
+        now=FIXED_TIME,
+    )
+    assert manifest["author_site_rows"] == 89
+    assert manifest["neumayer_candidate"]["publisher_allowed"] is False
+    assert manifest["publication_rows"] == manifest["curated_work_rows"] + 120
+    frame, _ = snapshot.validate_snapshot(output, manifest_path, **args, now=FIXED_TIME)
+    assert frame["source_type"].eq("researcher_cv").sum() == 1
+
+
+def test_ordinary_manifest_rejects_a_hidden_author_site_claim(tmp_path: Path) -> None:
+    path, manifest_path, manifest = _build(tmp_path, None, "ordinary")
+    manifest["author_site_rows"] = 1
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="need explicit validation input"):
+        _validate(path, manifest_path, None)

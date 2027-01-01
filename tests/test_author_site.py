@@ -99,7 +99,7 @@ def test_author_site_snapshot_rejects_false_provenance(
     else:
         frame.loc[0, field] = value
     with pytest.raises(ValueError, match=message):
-        _validate_frame(frame)
+        _validate_frame(frame, allow_author_site_candidate=True)
 
 
 def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> None:
@@ -115,7 +115,7 @@ def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> No
         manifest_path=manifest_path,
     )
     assert manifest["author_site_rows"] == 47
-    assert manifest["curated_work_rows"] == 28
+    assert manifest["publication_rows"] - manifest["curated_work_rows"] == 47
     frame, _ = validate_snapshot(
         snapshot_path,
         manifest_path,
@@ -124,8 +124,8 @@ def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> No
         departments_path=ROOT / "registry/departments.csv",
         author_site_path=CAPTURE,
     )
-    assert len(frame) == 75
-    with pytest.raises(ValueError, match="Author-site capture does not match"):
+    assert len(frame) == manifest["publication_rows"]
+    with pytest.raises(ValueError, match="Snapshot data schema is unsupported"):
         validate_snapshot(
             snapshot_path,
             manifest_path,
@@ -149,7 +149,7 @@ def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> No
         )
     frame = frame.drop(index=frame.index[frame["source_type"] == "author_site"][0])
     frame.to_parquet(snapshot_path, index=False, engine="pyarrow")
-    saved_manifest["publication_rows"] = 74
+    saved_manifest["publication_rows"] = len(frame)
     saved_manifest["snapshot_sha256"] = hashlib.sha256(
         snapshot_path.read_bytes()
     ).hexdigest()

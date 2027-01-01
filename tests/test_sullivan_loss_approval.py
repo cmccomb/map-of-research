@@ -16,6 +16,7 @@ from map_of_research.provisional_holds import load_provisional_holds
 ROOT = Path(__file__).resolve().parents[1]
 CURATED = ROOT / "data/curated"
 FIXTURE = ROOT / "tests/fixtures/sullivan_exact_loss_rows.json"
+FROZEN_CURATED = ROOT / "tests/fixtures/sullivan_approved_works.json"
 REVIEW = ROOT / "registry/reviews/2026-10-25-chem-sullivan-prior-id-crosswalk.json"
 
 
@@ -27,13 +28,31 @@ def verified_rows(monkeypatch, tmp_path):
     real_sha256_file = approval.sha256_file
     cache = tmp_path / f"{approval.SULLIVAN_ID}.json"
     cache.write_text("test fixture: checked in the full no-write preview")
-    expected_cache_sha = json.loads(
+    approval_manifest = json.loads(
         (CURATED / "sullivan-exact-losses-bb88.json").read_text(encoding="utf-8")
-    )["sullivan_cache_sha256"]
+    )
+    # The producer tree can advance to the Bio review after the Sullivan source
+    # was frozen. The release passes paths from that pinned source checkout.
+    pinned_source_hashes = {
+        CURATED / "scholar-profile-releases.json": approval_manifest[
+            "profile_releases_sha256"
+        ],
+        CURATED / "scholar-provisional-holds.json": approval_manifest[
+            "provisional_holds_sha256"
+        ],
+        CURATED / "works.json": approval_manifest["curated_works_sha256"],
+        CURATED / "scholar-exclusions.json": approval_manifest[
+            "reviewed_exclusions_sha256"
+        ],
+    }
+    expected_curated_sha = approval_manifest["curated_works_sha256"]
+    assert approval.sha256_file(FROZEN_CURATED) == expected_curated_sha
 
     def fixture_sha(path):
         if Path(path) == cache:
-            return expected_cache_sha
+            return approval_manifest["sullivan_cache_sha256"]
+        if Path(path) in pinned_source_hashes:
+            return pinned_source_hashes[Path(path)]
         return real_sha256_file(path)
 
     monkeypatch.setattr(approval, "sha256_file", fixture_sha)
@@ -53,7 +72,7 @@ def verified_rows(monkeypatch, tmp_path):
         "profile_releases_path": CURATED / "scholar-profile-releases.json",
         "provisional_holds_path": CURATED / "scholar-provisional-holds.json",
         "crosswalk_path": REVIEW,
-        "curated_works_path": CURATED / "works.json",
+        "curated_works_path": FROZEN_CURATED,
         "exclusions_path": CURATED / "scholar-exclusions.json",
         "prior_works": rows["prior_works"],
         "prior_profiles": rows["prior_profiles"],
@@ -69,6 +88,16 @@ def test_exact_hosted_rows_and_candidate_dispositions_pass(verified_rows):
     assert len(result.held_identities) == 18
     assert len(result.rekey_identities) == 4
     assert result.manifest_sha256 == approval.APPROVAL_SHA256
+
+
+def test_historical_approval_rejects_current_extended_curated_file(
+    verified_rows, tmp_path
+):
+    current = tmp_path / "current-works.json"
+    current.write_bytes((CURATED / "works.json").read_bytes())
+    inputs = {**verified_rows, "curated_works_path": current}
+    with pytest.raises(ValueError, match="source changed: curated_works_sha256"):
+        approval.validate_sullivan_exact_losses(**inputs)
 
 
 @pytest.mark.parametrize(

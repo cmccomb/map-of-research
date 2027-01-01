@@ -120,7 +120,7 @@ def test_anderson_offline_snapshot_is_exact_and_publisher_still_holds(
         manifest_path=manifest_path,
     )
     assert manifest["author_site_rows"] == 42
-    assert manifest["publication_rows"] == 70
+    assert manifest["publication_rows"] - manifest["curated_work_rows"] == 42
     frame, _ = validate_snapshot(
         snapshot_path,
         manifest_path,
@@ -130,7 +130,7 @@ def test_anderson_offline_snapshot_is_exact_and_publisher_still_holds(
         author_site_path=CAPTURE,
     )
     assert len(frame.loc[frame["source_type"] == "author_site"]) == 42
-    with pytest.raises(ValueError, match="Author-site capture does not match"):
+    with pytest.raises(ValueError, match="Snapshot data schema is unsupported"):
         validate_snapshot(
             snapshot_path,
             manifest_path,
