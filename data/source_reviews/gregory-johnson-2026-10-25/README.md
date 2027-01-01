@@ -18,12 +18,12 @@ advised by David W. Kueker. The [publisher-registered DOI metadata](https://api.
 identifies a 2010 journal article with the same title and byline **Gregory M.
 Johnson**. Thesis and journal article are different genres and manifestations.
 
-The later AI education bylines say only **Gregory Johnson**. The [CMU HCII
-conference listing](https://hcii.cmu.edu/news/cmu-festival-learning-2026)
-places Gregory Johnson and John Mackey on the AIED chapter. The three arXiv
-records share these coauthors and describe a linked classroom study. This is
-strong provisional attribution, but no author-controlled Scholar account
-confirms the entire publication history. Keep the lineage held.
+The [CMU HCII conference listing](https://hcii.cmu.edu/news/cmu-festival-learning-2026)
+places Gregory Johnson and John Mackey on the AIED chapter. The publisher
+attributes both bylines to Carnegie Mellon. The February preprint independently
+lists the same institutional affiliations, and the October preprint links
+the earlier classroom studies. The publication line remains held pending
+career-source reconciliation. [Publisher record](https://link.springer.com/chapter/10.1007/978-3-032-29763-1_41), [February preprint byline](https://arxiv.org/html/2602.18807v1), [October preprint](https://arxiv.org/html/2610.31481v1)
 
 ## Captured source observations
 
@@ -40,10 +40,11 @@ count represents lifetime output:
 | AIED conference chapter | [Springer chapter](https://link.springer.com/chapter/10.1007/978-3-032-29763-1_41), [Crossref](https://api.crossref.org/works/10.1007%2F978-3-032-29763-1_41), [CMU listing](https://hcii.cmu.edu/news/cmu-festival-learning-2026) | DOI `10.1007/978-3-032-29763-1_41`; do not count the three observations as three works. |
 | October 2026 extended manuscript | [arXiv:2610.31481](https://arxiv.org/abs/2610.31481) | Explicitly says it revises and extends the February 2026 and 2025 preprints. |
 
-The Springer HTML `citation_publication_date` says **2027**, while Crossref
-`published` says **2026-06-27** and CMU lists the chapter under AIED 2026.
-The conflicting dates are retained as observed; no publication year is chosen
-for the graph.
+Springer lists **June 27, 2026** as the first online publication date. The
+publisher’s citation and copyright use **2027**, and its conference series
+labels the meeting AIED 2026. Crossref gives the same June 2026 publication
+date. The frozen metadata retain both dates with their distinct meanings.
+[Springer citation and publication information](https://link.springer.com/chapter/10.1007/978-3-032-29763-1_41), [Crossref deposit](https://api.crossref.org/works/10.1007%2F978-3-032-29763-1_41)
 
 ## Genre and attribution holds
 
