@@ -117,6 +117,17 @@ def test_neumayer_candidate_snapshot_validates_only_with_explicit_source(
         )
 
 
+@pytest.mark.parametrize("default_output", ["snapshot_path", "manifest_path"])
+def test_held_candidate_requires_separate_output_paths(tmp_path, default_output):
+    paths = {
+        "snapshot_path": tmp_path / "candidate.parquet",
+        "manifest_path": tmp_path / "candidate.json",
+    }
+    del paths[default_output]
+    with pytest.raises(ValueError, match="need separate snapshot and manifest paths"):
+        build_snapshot(neumayer_source_path=tmp_path, **paths)
+
+
 def test_neumayer_candidate_rejects_partial_batch(tmp_path: Path) -> None:
     rows = load_neumayer_candidate_rows(SOURCE, _registry())
     frame = pandas.DataFrame(rows[:-1])

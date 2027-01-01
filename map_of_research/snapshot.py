@@ -15,6 +15,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .collector import CACHE_SCHEMA_VERSION
+from .doi import DOI_PATTERN
 from .io import atomic_write_json, load_json, sha256_file
 from .registry import (
     DEFAULT_DEPARTMENTS_PATH,
@@ -33,6 +34,9 @@ NEUMAYER_CANDIDATE_SCHEMA_VERSION = 7
 MANIFEST_SCHEMA_VERSION = 1
 DEFAULT_CACHE_DIR = Path("data/authors")
 DEFAULT_CURATED_WORKS_PATH = Path("data/curated/works.json")
+DEFAULT_REPORTED_FACULTY_COAUTHORS_PATH = Path(
+    "data/curated/reported-faculty-coauthors.json"
+)
 DEFAULT_SNAPSHOT_PATH = Path("snapshots/cmu-engineering-publications.parquet")
 DEFAULT_MANIFEST_PATH = Path(
     "snapshots/cmu-engineering-publications.parquet.manifest.json"
@@ -63,7 +67,7 @@ REQUIRED_COLUMNS = {
     "external_coauthors",
 }
 CURATED_SCHEMA_VERSION = 1
-DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+\Z", re.IGNORECASE)
+CURATED_PUBLICATION_TYPES = frozenset({"publication", "doctoral_dissertation"})
 NATIVE_ID_PATTERN = re.compile(r"[a-z][a-z0-9-]*:[a-z0-9][a-z0-9._:/-]*\Z")
 
 
@@ -150,6 +154,12 @@ def _curated_path(people_path: Path, curated_path: Path | None) -> Path:
     return people_path.parent.parent / DEFAULT_CURATED_WORKS_PATH
 
 
+def _reported_coauthors_path(snapshot_path: Path, source_path: Path | None) -> Path:
+    if source_path is not None:
+        return source_path
+    return snapshot_path.parent.parent / DEFAULT_REPORTED_FACULTY_COAUTHORS_PATH
+
+
 def _https_url(value: Any, *, field: str) -> str:
     url = str(value or "").strip()
     parsed = urlparse(url)
@@ -234,6 +244,9 @@ def _load_curated_rows(path: Path, registry: Registry) -> list[dict[str, Any]]:
         venue = str(work.get("venue") or "").strip()
         if not title or not authors or not venue:
             raise ValueError("Curated work needs a title, authors, and venue")
+        publication_type = str(work.get("publication_type") or "publication").strip()
+        if publication_type not in CURATED_PUBLICATION_TYPES:
+            raise ValueError("Curated work has an unknown publication type")
         year = _parse_year(work.get("year"))
         if year is None:
             raise ValueError("Curated work year is invalid")
@@ -396,6 +409,7 @@ def build_snapshot(
     departments_path: Path = DEFAULT_DEPARTMENTS_PATH,
     cache_dir: Path = DEFAULT_CACHE_DIR,
     curated_path: Path | None = None,
+    reported_coauthors_path: Path | None = None,
     neumayer_source_path: Path | None = None,
     snapshot_path: Path = DEFAULT_SNAPSHOT_PATH,
     manifest_path: Path = DEFAULT_MANIFEST_PATH,
@@ -403,12 +417,21 @@ def build_snapshot(
 ) -> dict[str, Any]:
     """Build one normalized row per unique profile publication."""
 
+    if neumayer_source_path is not None and (
+        snapshot_path.resolve() == DEFAULT_SNAPSHOT_PATH.resolve()
+        or manifest_path.resolve() == DEFAULT_MANIFEST_PATH.resolve()
+    ):
+        raise ValueError(
+            "Held Neumayer candidates need separate snapshot and manifest paths"
+        )
+
     import pandas
 
     created_at = now or dt.datetime.now(dt.UTC)
     registry = load_registry(people_path, memberships_path, departments_path)
     profiles = unique_profiles(registry)
     source_path = _curated_path(people_path, curated_path)
+    reports_path = _reported_coauthors_path(snapshot_path, reported_coauthors_path)
     rows: list[dict[str, Any]] = []
     cached_profile_ids: list[str] = []
     for profile in profiles:
@@ -438,10 +461,9 @@ def build_snapshot(
     frame = pandas.DataFrame(rows)
     _validate_frame(frame, allow_neumayer_candidate=neumayer_source_path is not None)
     frame["year"] = frame["year"].astype("Int64")
-    frame.sort_values(
+    frame = frame.sort_values(
         ["scholar_id", "title", "author_pub_id"],
         key=lambda column: column.astype(str).str.casefold(),
-        inplace=True,
         ignore_index=True,
     )
 
@@ -487,6 +509,12 @@ def build_snapshot(
         if source_path.is_file()
         else "",
         "curated_work_rows": int((frame["source_type"] == "curated_verified").sum()),
+        "reported_faculty_coauthors_file": (
+            reports_path.name if reports_path.is_file() else ""
+        ),
+        "reported_faculty_coauthors_sha256": (
+            sha256_file(reports_path) if reports_path.is_file() else ""
+        ),
         "cached_profile_ids_sha256": hashlib.sha256(
             "\n".join(sorted(cached_profile_ids)).encode("utf-8")
         ).hexdigest(),
@@ -515,6 +543,7 @@ def validate_snapshot(
     memberships_path: Path = DEFAULT_MEMBERSHIPS_PATH,
     departments_path: Path = DEFAULT_DEPARTMENTS_PATH,
     curated_path: Path | None = None,
+    reported_coauthors_path: Path | None = None,
     neumayer_source_path: Path | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     """Validate snapshot provenance and contents before any upload."""
@@ -572,6 +601,16 @@ def validate_snapshot(
         or manifest["curated_works_sha256"] != current_curated_sha
     ):
         raise ValueError("Curated work source does not match the snapshot manifest")
+    reports_path = _reported_coauthors_path(snapshot_path, reported_coauthors_path)
+    report_name = reports_path.name if reports_path.is_file() else ""
+    report_sha = sha256_file(reports_path) if reports_path.is_file() else ""
+    if (
+        manifest.get("reported_faculty_coauthors_file", "") != report_name
+        or manifest.get("reported_faculty_coauthors_sha256", "") != report_sha
+    ):
+        raise ValueError(
+            "Reported faculty coauthor source differs from snapshot manifest"
+        )
 
     created_at = dt.datetime.fromisoformat(str(manifest["created_at_utc"]))
     if created_at.tzinfo is None:
@@ -664,6 +703,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     parser.add_argument("--curated-works", type=Path)
+    parser.add_argument("--reported-faculty-coauthors", type=Path)
     parser.add_argument("--neumayer-source", type=Path)
     parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT_PATH)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST_PATH)
@@ -678,6 +718,7 @@ def build_main(argv: Sequence[str] | None = None) -> int:
         departments_path=args.departments,
         cache_dir=args.cache_dir,
         curated_path=args.curated_works,
+        reported_coauthors_path=args.reported_faculty_coauthors,
         neumayer_source_path=args.neumayer_source,
         snapshot_path=args.snapshot,
         manifest_path=args.manifest,
@@ -703,6 +744,7 @@ def validate_main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--max-age-days", type=int, default=DEFAULT_MAX_AGE_DAYS)
     parser.add_argument("--curated-works", type=Path)
+    parser.add_argument("--reported-faculty-coauthors", type=Path)
     parser.add_argument("--neumayer-source", type=Path)
     args = parser.parse_args(argv)
     _, manifest = validate_snapshot(
@@ -713,6 +755,7 @@ def validate_main(argv: Sequence[str] | None = None) -> int:
         memberships_path=args.memberships,
         departments_path=args.departments,
         curated_path=args.curated_works,
+        reported_coauthors_path=args.reported_faculty_coauthors,
         neumayer_source_path=args.neumayer_source,
     )
     print(json.dumps(manifest, sort_keys=True))

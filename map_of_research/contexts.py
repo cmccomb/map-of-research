@@ -8,20 +8,37 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .doi import DOI_PATTERN
 from .io import load_json
 
 DEFAULT_CONTEXTS_PATH = Path("data/curated/scholar-contexts.json")
 CONTEXT_SCHEMA_VERSION = 1
-CONTEXT_TYPES = frozenset(
+AUTHORED_PUBLICATION_TYPES = frozenset(
     {
-        "patent",
-        "edited_book",
-        "panel_transcript",
-        "withdrawn_article",
-        "conference_presentation",
+        "conference_paper",
+        "journal_article",
+        "book_chapter",
+        "preprint",
+        "doctoral_dissertation",
+        "masters_thesis",
+        "conference_proceedings",
     }
 )
+CONTEXT_TYPES = (
+    frozenset(
+        {
+            "publication",
+            "patent",
+            "edited_book",
+            "panel_transcript",
+            "withdrawn_article",
+            "conference_presentation",
+        }
+    )
+    | AUTHORED_PUBLICATION_TYPES
+)
 PATENT_PUBLICATION_NUMBER = re.compile(r"^[A-Z]{2}\d{5,}[A-Z]\d?$")
+WORK_ID_PATTERN = re.compile(r"work-[0-9a-f]{64}")
 
 
 @dataclass(frozen=True)
@@ -33,6 +50,11 @@ class ReviewedContext:
     verified_at: str
     display_contributors: str = ""
     map_eligible: bool = True
+    expected_title: str = ""
+    expected_year: int | None = None
+    verified_doi: str = ""
+    collaboration_eligible: bool | None = None
+    canonical_work_id: str = ""
 
 
 def load_contexts(path: Path) -> dict[tuple[str, str], ReviewedContext]:
@@ -74,6 +96,79 @@ def load_contexts(path: Path) -> dict[tuple[str, str], ReviewedContext]:
         map_eligible = entry.get("map_eligible", True)
         if not isinstance(map_eligible, bool):
             raise ValueError("Scholar context map_eligible must be boolean")
+        raw_expected_title = entry.get("expected_title")
+        expected_title = (
+            raw_expected_title.strip() if isinstance(raw_expected_title, str) else ""
+        )
+        expected_year = entry.get("expected_year")
+        raw_verified_doi = entry.get("verified_doi")
+        verified_doi = (
+            raw_verified_doi.strip().casefold()
+            if isinstance(raw_verified_doi, str)
+            else ""
+        )
+        collaboration_eligible = entry.get("collaboration_eligible")
+        canonical_work_id = str(entry.get("canonical_work_id") or "").strip()
+        if canonical_work_id and (
+            publication_type not in (AUTHORED_PUBLICATION_TYPES | {"publication"})
+            or not WORK_ID_PATTERN.fullmatch(canonical_work_id)
+        ):
+            raise ValueError(
+                "Canonical work binding needs a publication context and exact work ID"
+            )
+        if publication_type == "publication":
+            if (
+                not expected_title
+                or type(expected_year) is not int
+                or not 1500 <= expected_year <= 2100
+            ):
+                raise ValueError(
+                    "Scholar-profile publication context needs exact title and year"
+                )
+            if "verified_doi" in entry:
+                raise ValueError(
+                    "Scholar-profile publication context cannot claim a verified DOI"
+                )
+            if collaboration_eligible is not False or not map_eligible:
+                raise ValueError(
+                    "Scholar-profile publication context must hold collaboration "
+                    "and remain source eligible"
+                )
+        elif publication_type in AUTHORED_PUBLICATION_TYPES:
+            if (
+                not expected_title
+                or type(expected_year) is not int
+                or not 1500 <= expected_year <= 2100
+            ):
+                raise ValueError(
+                    "Authored Scholar context needs exact expected title and year"
+                )
+            if not isinstance(raw_verified_doi, str) or (
+                verified_doi and not DOI_PATTERN.fullmatch(verified_doi)
+            ):
+                raise ValueError(
+                    "Authored Scholar context needs a valid verified DOI "
+                    "or explicit blank"
+                )
+            if type(collaboration_eligible) is not bool:
+                raise ValueError(
+                    "Authored Scholar context needs explicit collaboration eligibility"
+                )
+            if collaboration_eligible and not map_eligible:
+                raise ValueError("Unmapped Scholar context cannot permit collaboration")
+        elif any(
+            key in entry
+            for key in (
+                "expected_title",
+                "expected_year",
+                "verified_doi",
+                "collaboration_eligible",
+            )
+        ):
+            raise ValueError(
+                "Only authored Scholar contexts or Scholar-profile publication "
+                "contexts may set title, year, DOI, or collaboration eligibility"
+            )
         evidence_url = str(entry.get("evidence_url") or "").strip()
         parsed = urlparse(evidence_url)
         if parsed.scheme != "https" or not parsed.netloc:
@@ -96,5 +191,10 @@ def load_contexts(path: Path) -> dict[tuple[str, str], ReviewedContext]:
             verified_at=verified_at,
             display_contributors=display_contributors,
             map_eligible=map_eligible,
+            expected_title=expected_title,
+            expected_year=expected_year,
+            verified_doi=verified_doi,
+            collaboration_eligible=collaboration_eligible,
+            canonical_work_id=canonical_work_id,
         )
     return contexts
