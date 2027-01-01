@@ -11,6 +11,9 @@ import numpy
 import pandas
 import pytest
 
+from map_of_research.composite_region import BLANK_TOPICS, COORDINATE_FIELDS
+from map_of_research.mccomb_continuity import ExactMcCombContinuity
+from map_of_research.pending_publications import carry_forward_parent_pending_works
 from map_of_research.region_continuity import (
     RegionReleaseDiffError,
     _fingerprint,
@@ -177,6 +180,99 @@ def test_unchanged_source_preserves_both_region_decisions_and_person_identity():
     assert receipt["unexplained_gains"] == []
 
 
+def test_set_valued_work_evidence_order_does_not_create_false_region_loss():
+    prior_rows = [observation("person-one", "one")]
+    current_rows = copy.deepcopy(prior_rows)
+    prior_work = work("one", eligible=True, outlier=False)
+    prior_work.update(
+        source_native_ids=["scholar:first", "scholar:second"],
+        source_types=["scholar", "curated_verified"],
+        source_urls=["https://example.test/first", "https://example.test/second"],
+        source_verification_urls=[
+            "https://publisher.test/first",
+            "https://publisher.test/second",
+        ],
+    )
+    current_work = copy.deepcopy(prior_work)
+    for field in (
+        "source_native_ids",
+        "source_types",
+        "source_urls",
+        "source_verification_urls",
+    ):
+        current_work[field].reverse()
+    current_work.update(
+        map_eligible=False,
+        map_region_outlier=True,
+        map_exclusion_reasons=["low_information_region"],
+    )
+
+    result, receipt = reconcile([current_work], current_rows, [prior_work], prior_rows)
+
+    assert result.map_eligible.tolist() == [True]
+    assert result.map_region_outlier.tolist() == [False]
+    assert receipt["stable_works"] == 1
+    assert receipt["prior_eligible_overrides"] == 1
+    assert receipt["unexplained_losses"] == []
+
+
+def test_parent_pending_carryforward_leaves_unrelated_gain_region_gated():
+    pending = work("pending", eligible=False, outlier=False)
+    pending.update(
+        {
+            "map_exclusion_reasons": ["pending_placement_review"],
+            "citation": "Journal 1, 2020",
+            "citation_count": 2,
+            "publication_type": "publication",
+            "source_document_id": "",
+            "source_urls": ["https://scholar.google.com/citations?x=1"],
+            **dict.fromkeys(COORDINATE_FIELDS),
+            **BLANK_TOPICS,
+        }
+    )
+    other = work("other", eligible=False, outlier=False)
+    other.update(
+        {
+            "citation": "Journal 1, 2020",
+            "citation_count": 2,
+            "publication_type": "publication",
+            "source_document_id": "",
+            "source_urls": ["https://scholar.google.com/citations?x=2"],
+            **dict.fromkeys(COORDINATE_FIELDS),
+            **BLANK_TOPICS,
+        }
+    )
+    prior_works = [pending, other]
+    prior_pending = observation("person-one", "pending")
+    prior_other = {
+        **observation("person-two", "other"),
+        "author_pub_id": "profile:other-row",
+    }
+    prior_profiles = [prior_pending, prior_other]
+    candidate = copy.deepcopy(prior_works)
+    for row in candidate:
+        row["map_eligible"] = True
+        row["map_exclusion_reasons"] = []
+        row["x"] = 0.2
+    carried, ids = carry_forward_parent_pending_works(
+        pandas.DataFrame(candidate),
+        pandas.DataFrame(prior_profiles),
+        prior_works,
+        prior_profiles,
+    )
+    assert ids == ["pending"]
+    assert carried.loc[carried.work_id == "pending", "map_eligible"].eq(False).all()
+    assert carried.loc[carried.work_id == "other", "map_eligible"].eq(True).all()
+    with pytest.raises(RegionReleaseDiffError, match="1 unexplained gains"):
+        reconcile_region_decisions(
+            carried,
+            pandas.DataFrame(prior_profiles),
+            prior_works,
+            prior_profiles,
+            prior_revision=REVISION,
+        )
+
+
 def test_visible_observation_cannot_change_work_without_exact_review():
     prior_rows = [observation("person-one", "one"), observation("person-two", "two")]
     current_rows = [{**prior_rows[0], "work_id": "two"}, prior_rows[1]]
@@ -211,6 +307,43 @@ def test_visible_observation_cannot_change_collaboration_eligibility_silently():
             "prior_collaboration_eligible": True,
             "current_collaboration_eligible": False,
         }
+    ]
+
+
+def test_exact_person_hold_loss_approval_preserves_other_rows() -> None:
+    held = observation("person-held", "one")
+    coauthor = observation("person-coauthor", "one")
+    works = [work("one", eligible=True, outlier=False)]
+    approved = frozenset({("person-held", "profile", "profile:shared-row", "scholar")})
+    _, receipt = reconcile_region_decisions(
+        pandas.DataFrame(works),
+        pandas.DataFrame([coauthor]),
+        works,
+        [held, coauthor],
+        prior_revision=REVISION,
+        approved_person_hold_losses=approved,
+    )
+    assert receipt["approved_person_hold_losses"] == [
+        "person-held/profile/profile:shared-row/scholar"
+    ]
+    assert receipt["unexplained_losses"] == []
+    assert receipt["unused_person_hold_approvals"] == []
+    with pytest.raises(RegionReleaseDiffError) as error:
+        reconcile_region_decisions(
+            pandas.DataFrame(works),
+            pandas.DataFrame([coauthor]),
+            works,
+            [held, coauthor],
+            prior_revision=REVISION,
+            approved_person_hold_losses=frozenset(
+                {("person-other", "profile", "profile:shared-row", "scholar")}
+            ),
+        )
+    assert error.value.receipt["unexplained_losses"] == [
+        "person-held/profile/profile:shared-row/scholar"
+    ]
+    assert error.value.receipt["unused_person_hold_approvals"] == [
+        "person-other/profile/profile:shared-row/scholar"
     ]
 
 
@@ -351,6 +484,22 @@ def test_exact_sullivan_loss_set_receipts_18_holds_and_four_rekeys():
     assert receipt["sullivan_loss_approval_sha256"] == APPROVAL_SHA256
     assert receipt["unexplained_losses"] == []
     assert receipt["unused_sullivan_loss_approvals"] == []
+
+
+def test_person_hold_cannot_reapprove_a_sullivan_loss() -> None:
+    approval, prior_rows, current_rows, prior_works, current_works = (
+        _sullivan_exact_loss_fixture()
+    )
+    with pytest.raises(ValueError, match="overlaps another loss approval"):
+        reconcile_region_decisions(
+            pandas.DataFrame(current_works),
+            pandas.DataFrame(current_rows),
+            prior_works,
+            prior_rows,
+            prior_revision=PRIOR_REVISION,
+            sullivan_loss_approval=approval,
+            approved_person_hold_losses=frozenset({next(iter(approval.identities))}),
+        )
 
 
 def test_forged_sullivan_loss_approval_cannot_waive_generic_loss():
@@ -614,13 +763,159 @@ def test_changed_raw_source_does_not_inherit_prior_inclusion():
 def test_changed_canonical_work_metadata_does_not_inherit_prior_region_decision():
     row = observation("person", "one")
     changed = {**work("one", eligible=False, outlier=True), "authors": "Another Author"}
-    with pytest.raises(RegionReleaseDiffError, match="1 unexplained losses"):
+    with pytest.raises(RegionReleaseDiffError, match="1 unexplained losses") as error:
         reconcile(
             [changed],
             [row],
             [work("one", eligible=True, outlier=False)],
             [row],
         )
+    diagnostic = error.value.receipt["unexplained_loss_diagnostics"][0]
+    assert diagnostic == {
+        "observation": "person/profile/profile:shared-row/scholar",
+        "prior_work_id": "one",
+        "current_work_id": "one",
+        "same_work_id": True,
+        "same_members": True,
+        "same_departments": True,
+        "same_quality_version": True,
+        "exact_work_fingerprint": False,
+        "retained_work_fingerprint": False,
+        "exact_observation_fingerprint": True,
+        "prior_map_eligible": True,
+        "current_map_eligible": False,
+        "current_map_region_outlier": True,
+        "current_exclusion_reasons": ["low_information_region"],
+        "work_fingerprint_field_differences": ["authors"],
+    }
+
+
+def test_exact_shared_observations_retain_region_decision_across_aggregate_drift():
+    prior_rows = [observation("person-one", "one"), observation("person-two", "one")]
+    current_rows = copy.deepcopy(prior_rows)
+    prior_work = {
+        **work("one", eligible=True, outlier=False),
+        "publication_type": "conference",
+        "source_urls": ["https://source.test/first"],
+    }
+    current_work = {
+        **prior_work,
+        "authors": "A Author and B Author",
+        "venue": "Another aggregate venue",
+        "publication_type": "preprint",
+        "source_urls": ["https://source.test/second"],
+        "map_eligible": False,
+        "map_region_outlier": True,
+        "map_exclusion_reasons": ["low_information_region"],
+    }
+
+    result, receipt = reconcile([current_work], current_rows, [prior_work], prior_rows)
+
+    assert result.map_eligible.tolist() == [True]
+    assert result.map_region_outlier.tolist() == [False]
+    assert receipt["stable_works"] == 1
+    assert receipt["prior_eligible_overrides"] == 1
+    assert receipt["unexplained_losses"] == []
+
+
+def _retained_citation_case():
+    rows = [
+        dict(
+            observation("person-one", "one"),
+            observation_id="observation-one",
+            citation_count=15,
+        ),
+        dict(
+            observation("person-two", "one"),
+            observation_id="observation-two",
+            citation_count=26,
+        ),
+    ]
+    prior = dict(
+        work("one", eligible=True, outlier=False),
+        observation_ids=["observation-one", "observation-two"],
+        observation_count=2,
+        citation_count=15,
+        embedding=[0.2, 0.4],
+    )
+    current = {
+        **prior,
+        "citation_count": 26,
+        "publication_type": "conference_paper",
+        "map_eligible": False,
+        "map_region_outlier": True,
+        "map_exclusion_reasons": ["low_information_region"],
+    }
+    return prior, current, rows
+
+
+def test_additive_retains_citation_display_count_over_exact_positive_members():
+    previous, current, rows = _retained_citation_case()
+    result, receipt = reconcile_region_decisions(
+        pandas.DataFrame([current]),
+        pandas.DataFrame(rows),
+        [previous],
+        copy.deepcopy(rows),
+        prior_revision=REVISION,
+        additive_presentation=True,
+    )
+    assert result.iloc[0]["citation_count"] == 15
+    assert result.iloc[0]["map_eligible"]
+    assert receipt["retained_member_citation_counts"] == ["one"]
+    assert receipt["prior_eligible_overrides"] == 1
+    assert receipt["unexplained_losses"] == []
+    assert current["citation_count"] == 26
+
+
+@pytest.mark.parametrize(
+    ("prior_updates", "work_updates", "row_updates", "additive"),
+    [
+        ({}, {}, {}, False),
+        ({"citation_count": 14}, {}, {}, True),
+        ({}, {"citation_count": 27}, {}, True),
+        ({"citation_count": 0}, {}, {"citation_count": 0}, True),
+        ({"observation_count": 3}, {}, {}, True),
+        ({}, {"observation_count": 3}, {}, True),
+        ({"observation_ids": ["other"]}, {}, {}, True),
+        ({}, {"observation_ids": ["other"]}, {}, True),
+        ({"embedding": []}, {}, {}, True),
+        ({}, {"embedding": [0.5, 0.4]}, {}, True),
+        ({"map_exclusion_reasons": ["reviewed_hold"]}, {}, {}, True),
+        (
+            {},
+            {"map_exclusion_reasons": ["low_information_region", "reviewed_hold"]},
+            {},
+            True,
+        ),
+        ({}, {"title": "Unreviewed replacement"}, {}, True),
+    ],
+)
+def test_changed_or_nonadditive_citation_aggregate_still_blocks(
+    prior_updates, work_updates, row_updates, additive
+):
+    previous, current, rows = _retained_citation_case()
+    previous.update(prior_updates)
+    current.update(work_updates)
+    rows[0].update(row_updates)
+    with pytest.raises(RegionReleaseDiffError, match="2 unexplained losses"):
+        reconcile_region_decisions(
+            pandas.DataFrame([current]),
+            pandas.DataFrame(rows),
+            [previous],
+            copy.deepcopy(rows),
+            prior_revision=REVISION,
+            additive_presentation=additive,
+        )
+
+
+def test_exact_shared_observations_do_not_cover_identity_bearing_work_drift():
+    rows = [observation("person-one", "one"), observation("person-two", "one")]
+    changed = {
+        **work("one", eligible=False, outlier=True),
+        "title": "A different canonical work",
+    }
+    with pytest.raises(RegionReleaseDiffError, match="2 unexplained losses"):
+        reconcile([changed], rows, [work("one", eligible=True, outlier=False)], rows)
 
 
 def test_new_eligible_member_does_not_inherit_prior_work_decision():
@@ -881,11 +1176,71 @@ def test_new_independent_verification_url_can_promote_prior_outlier():
             {"source_verification_urls": ["https://scholar.google.com/citations?x=1"]},
             {},
         ),
+        (
+            {"source_verification_urls": ["https://scholar.google.ca/citations?x=1"]},
+            {},
+        ),
+        (
+            {
+                "source_verification_urls": [
+                    "https://scholar.google.co.jp/citations?x=1"
+                ]
+            },
+            {},
+        ),
+        (
+            {
+                "source_verification_urls": [
+                    "https://sub.scholar.google.co.jp/citations?x=1"
+                ]
+            },
+            {},
+        ),
+        *[
+            (
+                {"source_verification_urls": [f"https://{host}./citations?x=1"]},
+                {},
+            )
+            for host in (
+                "scholar.google.com",
+                "scholar.google.ca",
+                "scholar.google.co.jp",
+                "sub.scholar.google.com",
+                "sub.scholar.google.ca",
+                "sub.scholar.google.co.jp",
+            )
+        ],
         ({"authors": ""}, {}),
         (
             {},
             {"source_verification_urls": ["https://scholar.google.com/citations?x=1"]},
         ),
+        (
+            {},
+            {"source_verification_urls": ["https://scholar.google.ca/citations?x=1"]},
+        ),
+        (
+            {},
+            {
+                "source_verification_urls": [
+                    "https://scholar.google.co.jp/citations?x=1"
+                ]
+            },
+        ),
+        *[
+            (
+                {},
+                {"source_verification_urls": [f"https://{host}./citations?x=1"]},
+            )
+            for host in (
+                "scholar.google.com",
+                "scholar.google.ca",
+                "scholar.google.co.jp",
+                "sub.scholar.google.com",
+                "sub.scholar.google.ca",
+                "sub.scholar.google.co.jp",
+            )
+        ],
     ],
 )
 def test_prior_outlier_gain_requires_valid_independent_evidence(bad_work, bad_row):
@@ -1004,3 +1359,86 @@ def test_identifiers_and_source_fingerprint_are_strict():
         _indexed_works([work("one", eligible=True, outlier=False)] * 2)
     with pytest.raises(ValueError, match="Missing or duplicate work identity"):
         _indexed_works([work("", eligible=True, outlier=False)])
+
+
+def test_exact_mccomb_continuity_keeps_unrelated_loss_gate():
+    def row(author_pub_id: str, work_id: str) -> dict:
+        return {
+            **observation("person-one", work_id),
+            "author_pub_id": author_pub_id,
+            "collaboration_eligible": True,
+        }
+
+    old_loss = row("profile:old", "old-work")
+    new_target = row("profile:new", "new-work")
+    old_binding = row("profile:retained", "old-binding")
+    new_binding = row("profile:retained", "new-binding")
+    prior_rows = [old_loss, old_binding]
+    current_rows = [new_target, new_binding]
+    prior_works = [
+        work("old-work", eligible=True, outlier=False),
+        work("old-binding", eligible=True, outlier=False),
+    ]
+    current_works = [
+        work("new-work", eligible=True, outlier=False),
+        work("new-binding", eligible=True, outlier=False),
+    ]
+    approval = ExactMcCombContinuity(
+        manifest_sha256="reviewed-sha",
+        loss_identities=frozenset(
+            {("person-one", "profile", "profile:old", "scholar")}
+        ),
+        binding_changes=frozenset(
+            {
+                (
+                    ("person-one", "profile", "profile:retained", "scholar"),
+                    "old-binding",
+                    "new-binding",
+                    True,
+                    True,
+                )
+            }
+        ),
+    )
+    _, receipt = reconcile_region_decisions(
+        pandas.DataFrame(current_works),
+        pandas.DataFrame(current_rows),
+        prior_works,
+        prior_rows,
+        prior_revision=REVISION,
+        mccomb_continuity=approval,
+    )
+    assert len(receipt["approved_mccomb_losses"]) == 1
+    assert len(receipt["approved_mccomb_binding_changes"]) == 1
+    assert receipt["mccomb_continuity_sha256"] == "reviewed-sha"
+    assert receipt["unexplained_losses"] == []
+    assert receipt["unapproved_mapped_binding_changes"] == []
+
+    unrelated = row("profile:unrelated", "unrelated-work")
+    with pytest.raises(RegionReleaseDiffError) as error:
+        reconcile_region_decisions(
+            pandas.DataFrame(current_works),
+            pandas.DataFrame(current_rows),
+            [*prior_works, work("unrelated-work", eligible=True, outlier=False)],
+            [*prior_rows, unrelated],
+            prior_revision=REVISION,
+            mccomb_continuity=approval,
+        )
+    assert error.value.receipt["unexplained_losses"] == [
+        "person-one/profile/profile:unrelated/scholar"
+    ]
+
+    with pytest.raises(RegionReleaseDiffError) as error:
+        reconcile_region_decisions(
+            pandas.DataFrame(
+                [*current_works, work("old-work", eligible=True, outlier=False)]
+            ),
+            pandas.DataFrame([old_loss, new_binding]),
+            prior_works,
+            prior_rows,
+            prior_revision=REVISION,
+            mccomb_continuity=approval,
+        )
+    assert error.value.receipt["unused_mccomb_loss_approvals"] == [
+        "person-one/profile/profile:old/scholar"
+    ]
