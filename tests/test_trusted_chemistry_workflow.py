@@ -89,10 +89,8 @@ def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> No
     assert workflow["concurrency"]["group"] == "central-publication-upload-v1"
     assert job["environment"] == "huggingface"
     assert "inputs.release_mode || 'snapshot'" in job["env"]["RELEASE_MODE"]
-    assert (
-        "source/pyproject.toml"
-        in steps["Set up Python"]["with"]["cache-dependency-path"]
-    )
+    assert "inputs.no_write_preview || false" in job["env"]["NO_WRITE_PREVIEW"]
+    assert steps["Set up Python"]["with"] == {"python-version": "3.13"}
 
     snapshot_only = (
         "Check out collected snapshot",
@@ -116,7 +114,12 @@ def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> No
     for name in chemistry_only:
         assert steps[name]["if"] == "${{ env.RELEASE_MODE == 'chemistry' }}"
     assert steps["Record upload receipt"]["if"] == (
-        "${{ always() && env.RELEASE_MODE == 'snapshot' }}"
+        "${{ always() && env.RELEASE_MODE == 'snapshot' "
+        "&& env.NO_WRITE_PREVIEW != 'true' }}"
+    )
+    assert steps["Save authenticated no-write preview"]["if"] == (
+        "${{ always() && env.RELEASE_MODE == 'snapshot' "
+        "&& env.NO_WRITE_PREVIEW == 'true' }}"
     )
     assert (
         "env.RELEASE_MODE == 'snapshot'"
@@ -148,6 +151,11 @@ def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> No
     assert steps["Check out trusted publisher"]["with"]["path"] == "source"
     assert steps["Install exact Chemistry producer"]["run"] == (
         "python -m pip install -e './source[publisher]'"
+    )
+    assert (
+        "--chem-region-review-manifest "
+        "source/data/curated/scholar-chem-region-review.json"
+        in steps["Validate, enrich, and publish snapshot"]["run"]
     )
     auth_steps = {
         name for name, step in steps.items() if "hf auth token" in step.get("run", "")
