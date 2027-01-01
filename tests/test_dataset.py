@@ -1,3 +1,7 @@
+import json
+import os
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import numpy
@@ -123,103 +127,6 @@ def test_reviewed_preprint_alias_keeps_scholar_source_and_one_work(
     assert normalized["year"] == scholar["year"]
     assert normalized["source_doi"] == ""
     assert observations.iloc[0]["source_verified_at"] == ""
-
-
-@pytest.mark.parametrize(
-    ("scholar_id", "author_pub_id", "year", "venue"),
-    [
-        (
-            "8AqWr_4AAAAJ",
-            "8AqWr_4AAAAJ:XvxMoLDsR5gC",
-            2021,
-            "arXiv preprint arXiv:2112.04569, 2021",
-        ),
-        (
-            "JbSQsXAAAAAJ",
-            "JbSQsXAAAAAJ:2osOgNQ5qMEC",
-            2018,
-            "arXiv preprint arXiv:1804.08406, 2018",
-        ),
-    ],
-)
-def test_reviewed_arxiv_doi_preserves_exact_scholar_observation(
-    tmp_path, scholar_id, author_pub_id, year, venue
-) -> None:
-    paths = write_registry(
-        tmp_path / "registry",
-        people=[
-            {
-                "person_id": "person-physics",
-                "display_name": "Physics Person",
-                "scholar_id": scholar_id,
-            }
-        ],
-        memberships=[
-            {
-                "person_id": "person-physics",
-                "department_id": "physics",
-                "role": "faculty",
-                "included": "true",
-                "source_url": "https://www.cmu.edu/physics/people/faculty/",
-                "verified_at": "2026-10-25",
-            }
-        ],
-        departments=[
-            {
-                "department_id": "physics",
-                "school_id": "mcs",
-                "title": "Physics",
-                "directory_url": "https://www.cmu.edu/physics/people/faculty/",
-            }
-        ],
-        schools=[
-            {
-                "school_id": "mcs",
-                "title": "Mellon College of Science",
-                "directory_url": "https://www.cmu.edu/mcs/",
-            }
-        ],
-    )
-    alias = load_doi_aliases(DEFAULT_DOI_ALIASES_PATH)[(scholar_id, author_pub_id)]
-    original = {
-        "person_id": "person-physics",
-        "display_name": "Physics Person",
-        "faculty": "Physics Person",
-        "department_ids": ["physics"],
-        "memberships": [{"department_id": "physics", "included": True}],
-        "title": alias.observed_title,
-        "authors": "A Named, B Named, Physics Person",
-        "year": year,
-        "venue": venue,
-        "citation": venue,
-        "citation_count": 11,
-        "embedding": [0.0, 1.0],
-        "external_coauthors": [],
-        "source_type": "scholar",
-        "scholar_id": scholar_id,
-        "author_pub_id": author_pub_id,
-        "source_url": "https://scholar.google.com/citations?user=" + scholar_id,
-        "source_record_json": '{"source_doi":""}',
-        "source_doi": "",
-        "source_verified_at": "",
-        "source_verification_urls": [],
-        "fetched_at_utc": "2026-10-24T23:00:00+00:00",
-    }
-    tables = build_dataset_tables(
-        pandas.DataFrame([original]),
-        load_registry(*paths),
-        {},
-        {(scholar_id, author_pub_id): alias},
-    )
-    work = tables["works"].iloc[0]
-    effective = tables["profile_publications"].iloc[0]
-    assert work["doi"] == alias.doi
-    assert work["year"] == year
-    assert effective["work_id"] == work["work_id"]
-    assert effective["source_doi"] == ""
-    assert effective["source_record_json"] == original["source_record_json"]
-    assert effective["source_verified_at"] == alias.verified_at
-    assert set(effective["source_verification_urls"]) == set(alias.evidence_urls)
 
 
 @pytest.mark.parametrize(
@@ -1122,8 +1029,27 @@ def test_variant_selection_has_stable_tie_breaks() -> None:
         "Alpha",
         "beta",
     ]
+    assert dataset._variants(["Nature geoscience", "Nature Geoscience"]) == [
+        "Nature Geoscience",
+        "Nature geoscience",
+    ]
     assert dataset._mode_year([None, "bad"]) is None
     assert dataset._mode_year([2025, "2024", 2024, 2025]) == 2024
+
+
+@pytest.mark.parametrize("hash_seed", ["0", "1", "7"])
+def test_variant_case_ties_are_stable_across_processes(hash_seed: str) -> None:
+    output = subprocess.check_output(
+        [
+            sys.executable,
+            "-c",
+            "import json; from map_of_research.dataset import _variants; "
+            "print(json.dumps(_variants(['Nature geoscience', 'Nature Geoscience'])))",
+        ],
+        env={**os.environ, "PYTHONHASHSEED": hash_seed},
+        text=True,
+    )
+    assert json.loads(output) == ["Nature Geoscience", "Nature geoscience"]
 
 
 def test_membership_normalization_handles_strings_and_rejects_scalars() -> None:

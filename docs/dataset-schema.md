@@ -47,6 +47,35 @@ affect publication collection.
 `included_school_ids` and school information on memberships are derived from
 the validated registry; they are not a second identity or collection key.
 
+### Ordinary-release prior-person continuity
+
+Before every ordinary atomic upload, the producer reads every column and row of the
+immutable parent's `people` Parquet. It compares every prior person against the
+candidate, including nested memberships and null fields. New observations may
+increase the five published count fields only when their exact source identities
+appear in a reviewed selected-profile receipt. Observation counts must equal
+the newly selected rows; unique and mapped work counts must match the candidate
+authorship and work tables, with growth bounded by those selected rows. All
+other prior-person fields remain exact unless an explicit review permits them.
+
+The first review contract is restricted to Hoda Heidari's four primary-home
+source URL and verification-date fields. The review is stored only on the
+source snapshot branch as
+`data/curated/scholar-prior-person-continuity-review.json`, and is checked
+against the exact Hub parent, parent people Parquet SHA-256, source snapshot
+SHA-256, merged producer commit, and producer `registry/people.csv` SHA-256.
+It must name the original and replacement values for all four fields. An
+unneeded, partial, or stale review fails. The producer also compares every
+staged `people` Parquet field with its approved prewrite table before the
+atomic Hub write. This person review does not release any Hoda publications;
+those require the separate selected-only and publication gates. Remove the
+source-relative review after its exact one-time correction is published. This
+gate applies whether or not the upload uses an additive placement manifest;
+the frozen Bio exception is bound to its exact historical Hub parent
+`dcbdfacd7e8cfeaefd4c91081c4b347b7c690061`, and the historical composite
+path retains its dedicated person-continuity review. Supplying the frozen Bio
+source against a current Hub parent fails before enrichment or a Hub write.
+
 ## `profile_publications`
 
 One row per publication observation on one Scholar profile or an explicitly
@@ -73,6 +102,31 @@ Exact context reviews add `publication_type`, `source_document_id`,
 `collaboration_eligible`, optional source-verified display contributors, and
 the context evidence without changing
 `source_record_json`.
+An authored conference paper, journal article, book chapter, or preprint needs a reviewed
+context bound to the exact effective title and year. That context records an
+explicit verified DOI (or an explicit blank), primary-source evidence, and an
+explicit collaboration decision. A verified DOI determines the canonical work
+ID and is retained in the observation and work DOI fields; the Scholar cache's
+captured citation and source record remain unchanged. A reviewed authored type
+does not become collaboration eligible by type alone. The context must explicitly
+permit collaboration, and the ordinary quality and authorship gates still
+apply. Every DOI present in the captured source fields must agree with the
+reviewed DOI; an explicit blank rejects every captured DOI. Conflicting source
+DOIs require a separate exact version review. This comparison decodes URL
+escapes and HTML entities for inspection while preserving captured field text.
+A book chapter is an authored chapter, distinct from an edited book. A reviewed
+preprint retains its original preprint type and verified identifier; it does not
+claim a later journal or conference version.
+
+An exact `publication` context may instead use the owner-linked Scholar
+citation itself as evidence when the row is a substantive work but its precise
+document type has not been checked elsewhere. It must match that Scholar
+citation's owner, observation ID, title, year, and source URL. It preserves the
+captured fields, does not claim a verified DOI or a conference/journal/chapter
+type, and explicitly sets `collaboration_eligible=false`. This allows a
+selected source observation to appear in the pending-work list without
+asserting a coauthor edge from an unclassified item. It does not approve map
+coordinates or topics; placement still needs the separate exact-parent review.
 
 ## `works`
 
@@ -113,15 +167,13 @@ labels; the corresponding `*_label_reviewed` fields and
 `topic_label_review_version` make the editorial pass auditable.
 `map_region_audit_version` and `map_region_outlier` retain the result of the
 multi-signal catch-all audit.
+`map_region_documented_override` marks a work retained inside a flagged region
+because it has complete bibliographic metadata and either a DOI or a dated,
+independently verified native source identifier. A reviewed short-title DOI
+alias can also retain the exact work when its Scholar citation and publisher
+chapter evidence are pinned in the alias manifest.
 Excluded works remain in the dataset; `map_eligible` controls browser-map
 participation.
-The work-level `topic_placement_pending` reason temporarily withholds two
-reviewed Physics arXiv DOI works from topic clustering and the browser map.
-Their exact Scholar observations, DOI metadata, and authorship records remain
-in the dataset. The hold is applied after layout reuse, so the work rows may
-retain coordinates even while `map_eligible` is false; those coordinates are
-not an approved public placement. Removing the hold requires a separate
-review of both topic and spatial placement.
 Citation count is the maximum retained source observation, not a sum across
 faculty profiles.
 
@@ -141,10 +193,43 @@ retained department membership and fetch timestamp. The additive
 `contributor_role` field distinguishes an inventor, editor, or participant
 from an author for reviewed context rows. Excluded observations
 remain in `profile_publications` but do not create authorship rows.
+An exact reviewed `reported_faculty_coauthors` point annotation supplies
+collaboration evidence from another person's released Scholar observation. It
+does not create a target-person authorship row.
 
 ## Browser artifacts
 
-`maps/publications.json` uses schema version 7 with additive school metadata.
+`maps/publications.json` uses schema version 7 with additive school metadata
+for ordinary releases. An additive release with exact reviewed placement holds
+uses schema version 8 and adds `pending_publications` plus the matching
+`pending_publication_count`. A pending entry contains only `work_id`, title,
+year, stable `faculty_ids`, a selected public HTTPS `source_url`,
+`release_decision: "selected"`, `map_hold_reason: "pending_topic_review"`, and
+the reviewed Boolean `collaboration_eligible`. It contains no coordinates or
+topic assignment. Its work is absent from `points` until a later reviewed
+placement decision. The pending list can include a selected work that is not
+eligible for collaboration; that Boolean prevents a coauthor edge from being
+inferred merely from multiple faculty IDs.
+
+For a pending work, the selected rows in `profile_publications` remain eligible
+source observations and retain their `authorships` evidence. Their
+`map_eligible` describes the observation's source quality. The canonical
+`works.map_eligible` is false with `pending_placement_review`, and all four
+work coordinates are null because spatial placement is unreviewed. The
+publisher requires the selected profile IDs and digest, an included faculty
+membership with evidenced typed primary academic home, exact source-row
+eligibility, matching collaboration eligibility, and a placement review
+before emitting a pending entry. An exact-parent gate preserves all prior
+spatial points, keyword semantics, and the public works table's prior
+coordinates and topic fields, including works outside the spatial map.
+The review manifest binds the exact Hub parent, source snapshot, selected
+observation IDs, new work IDs, and reported-coauthor source file SHA. Its
+candidate digest covers the new points' nonspatial source and identity
+metadata. Proposed coordinates and model topic IDs are excluded from that
+digest because a held work has no approved placement or topic; they are
+removed from public output. Retained reported-coauthor assertions must match
+the parent exactly unless a separate reviewed release changes them.
+
 It is the only browser artifact.
 Every point represents one work and contains both precomputed full-corpus
 coordinate pairs, work ID, title, author text, stable faculty and department ID
@@ -155,6 +240,11 @@ additive `publication_type`, `source_document_id`, `collaboration_eligible`, and
 `context_evidence_urls` fields retain the reviewed context on a mapped point.
 An optional `display_contributors` overrides only the presentation of an edited
 book's incomplete Scholar byline; the original `authors` remains in the dataset.
+An optional `reported_faculty_coauthors` point list names target faculty IDs,
+the reporting faculty ID and exact observation ID, and the primary byline URL
+and review date. `faculty_ids` retains only direct eligible authorship rows;
+consumers may use the reviewed report for a separately labeled collaboration
+edge while keeping target publication counts unchanged.
 The top-level `layouts` catalog gives
 each view's label, method, interpretation, coordinate fields, and version;
 `default_layout_id` selects the initial view. The `keywords` catalog provides a
@@ -242,15 +332,6 @@ source-backed effective-field repairs. The upload receipt records the file
 checksum and count of applied repairs. A correction never edits the raw cache
 or raw snapshot; it only changes the normalized fields used for embeddings,
 quality assessment, canonical works, and browser artifacts.
-
-`data/curated/scholar-doi-aliases.json` links exact Scholar observations to
-verified DOI identities without rewriting the saved source. A
-`preprint_of` or `version_of_record` entry uses `published_doi` for the related
-published work. An `arxiv_preprint_doi` entry instead uses `preprint_doi` for
-the observed arXiv work itself; its arXiv identifier must match the saved venue
-and a primary arXiv record. The effective work receives the DOI and verification
-provenance, while `source_doi` and `source_record_json` retain their observed
-values. A preprint DOI does not identify a later proceedings or journal version.
 
 `data/curated/scholar-profile-releases.json` separates a complete, source
 validated capture from a public profile release. The publisher validates the
