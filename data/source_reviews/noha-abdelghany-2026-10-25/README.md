@@ -18,9 +18,9 @@ career bibliography was verified. Lifetime completeness is unestablished.**
 
 The 2017 publisher PDF names Cairo University Mathematics and gives an author
 email at that institution. The 2020 publisher deposit attributes ORCID
-`0000-0002-0117-4358` to Noha Abdelghany; that public ORCID record has no
-works or researcher URL. It is identity evidence, not a full bibliography or
-a Scholar ID. The [CMU selected list](https://www.cmu.edu/math/research/docs/sample-faculty-publications-2018-2023.pdf)
+`0000-0002-0117-4358` to Noha Abdelghany. The public ORCID record gives the
+same name and lists zero public works. Crossref records the connection as a
+publisher deposit without ORCID authentication. The [CMU selected list](https://www.cmu.edu/math/research/docs/sample-faculty-publications-2018-2023.pdf)
 says one publication since 2018 and lists the 2020 article. Its five-year scope
 does not cover the 2017 article, and it does not purport to be a lifetime list.
 The three rows above are an **observed lower bound**, with the dissertation kept
@@ -41,7 +41,12 @@ in a 2013 issue posted in 2016. Shared Cairo coding research and coauthors
 make a surname change plausible, but no primary source directly attests it.
 A [University of Toronto story](https://defygravitycampaign.utoronto.ca/news-and-stories/martin-shubik-graduate-award-mathematics/)
 describes a Noha ElGarem earning an MSc in 2022, so a separate researcher
-remains possible. A [Gulf Coast State College faculty page](https://www.gulfcoast.edu/directories/faculty-directory/natural-sciences/abdelghany_noha.html)
+remains possible. The December 2026 Canadian Mathematical Society participant
+list gives the full name **Noha Nouman Muhammad Hassan ElGarem** with a
+University of Toronto affiliation. This corroborates the competing academic
+record and leaves the earlier Cairo citations unresolved. [CMS participant list](https://www2.cms.math.ca/Events/winter26/part/participants)
+
+A [Gulf Coast State College faculty page](https://www.gulfcoast.edu/directories/faculty-directory/natural-sciences/abdelghany_noha.html)
 lists a Noha Abdelghany in natural sciences; no source links that person to CMU
 Mathematics. None of these name matches is imported.
 
