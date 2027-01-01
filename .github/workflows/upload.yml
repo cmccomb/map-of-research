@@ -101,12 +101,12 @@ jobs:
             *) exit 1 ;;
           esac
           if [ "$RELEASE_MODE" = pending-placement ]; then
-            [[ "$PENDING_PLACEMENT_REVIEW" =~ ^data/curated/pending-placement-review-[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9-]+)?\.json$ ]]
-            [[ "$SNAPSHOT_REF" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$PENDING_PLACEMENT_REVIEW" =~ ^data/curated/pending-placement-review-[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9-]+)?\.json$ ]] || exit 1
+            [[ "$SNAPSHOT_REF" =~ ^[0-9a-f]{40}$ ]] || exit 1
             if [ "$NO_WRITE_PREVIEW" != true ]; then
-              [[ "$REVIEWED_FRONTEND_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-              curl --fail --silent --show-error --max-time 20 https://cmccomb.com/map-of-eng/ > deployed-map.html
-              grep -Fq "assets/map-core.js?v=${REVIEWED_FRONTEND_COMMIT:0:12}" deployed-map.html
+              [[ "$REVIEWED_FRONTEND_COMMIT" =~ ^[0-9a-f]{40}$ ]] || exit 1
+              curl --fail --silent --show-error --max-time 20 https://cmccomb.com/map-of-eng/ > deployed-map.html || exit 1
+              grep -Fq "assets/map-core.js?v=${REVIEWED_FRONTEND_COMMIT:0:12}" deployed-map.html || exit 1
             fi
           fi
       - name: Check out trusted publisher

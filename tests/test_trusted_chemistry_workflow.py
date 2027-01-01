@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/upload.yml"
 PRODUCER = "a" * 40
 PARENT = "b" * 40
+SNAPSHOT = "c" * 40
+PENDING_REVIEW = "data/curated/pending-placement-review-2027-01-01.json"
 
 
 def _workflow():
@@ -32,6 +34,10 @@ def _gate(
     reviewed=PRODUCER,
     parent=PARENT,
     restore="false",
+    pending_review=PENDING_REVIEW,
+    snapshot_ref=SNAPSHOT,
+    no_write="true",
+    frontend="",
 ) -> int:
     script = _steps()["Require an exact release dispatch"]["run"]
     env = {
@@ -43,6 +49,10 @@ def _gate(
         "REVIEWED_PRODUCER_COMMIT": reviewed,
         "EXPECTED_PARENT_REVISION": parent,
         "RESTORE_PRIOR_REGIONS": restore,
+        "PENDING_PLACEMENT_REVIEW": pending_review,
+        "SNAPSHOT_REF": snapshot_ref,
+        "NO_WRITE_PREVIEW": no_write,
+        "REVIEWED_FRONTEND_COMMIT": frontend,
     }
     return subprocess.run(["bash", "-e", "-c", script], env=env, check=False).returncode
 
@@ -54,6 +64,8 @@ def _gate(
         ("snapshot", "workflow_dispatch", 0),
         ("chemistry", "workflow_dispatch", 0),
         ("chemistry", "push", 1),
+        ("pending-placement", "workflow_dispatch", 0),
+        ("pending-placement", "push", 1),
         ("unknown", "workflow_dispatch", 1),
     ],
 )
@@ -79,7 +91,23 @@ def test_chemistry_dispatch_rejects_unreviewed_context(
     assert _gate(mode="chemistry", **overrides) != 0
 
 
-def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> None:
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"ref": "refs/heads/feature"},
+        {"sha": SNAPSHOT},
+        {"snapshot_ref": "automation/map-snapshot"},
+        {"pending_review": "data/curated/../../untrusted.json"},
+        {"no_write": "false", "frontend": "not-a-sha"},
+    ],
+)
+def test_pending_placement_rejects_unreviewed_dispatch(
+    overrides: dict[str, str],
+) -> None:
+    assert _gate(mode="pending-placement", **overrides) != 0
+
+
+def test_trusted_job_keeps_publication_paths_mutually_exclusive() -> None:
     workflow = _workflow()
     job = workflow["jobs"]["upload"]
     steps = _steps()
@@ -94,8 +122,6 @@ def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> No
 
     snapshot_only = (
         "Check out collected snapshot",
-        "Check out current upload receipts",
-        "Install trusted publisher",
         "Pin previous hosted release",
         "Select region comparison",
         "Require evidenced primary homes for included Scholar profiles",
@@ -113,8 +139,19 @@ def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> No
         assert steps[name]["if"] == "${{ env.RELEASE_MODE == 'snapshot' }}"
     for name in chemistry_only:
         assert steps[name]["if"] == "${{ env.RELEASE_MODE == 'chemistry' }}"
+    for name in (
+        "Check out pending placement source",
+        "Validate and publish reviewed pending placements",
+    ):
+        assert steps[name]["if"] == "${{ env.RELEASE_MODE == 'pending-placement' }}"
+    for name in ("Check out current upload receipts", "Install trusted publisher"):
+        assert steps[name]["if"] == (
+            "${{ env.RELEASE_MODE == 'snapshot' || "
+            "env.RELEASE_MODE == 'pending-placement' }}"
+        )
     assert steps["Record upload receipt"]["if"] == (
-        "${{ always() && env.RELEASE_MODE == 'snapshot' "
+        "${{ always() && (env.RELEASE_MODE == 'snapshot' || "
+        "env.RELEASE_MODE == 'pending-placement') "
         "&& env.NO_WRITE_PREVIEW != 'true' }}"
     )
     assert steps["Save authenticated no-write preview"]["if"] == (
@@ -163,5 +200,6 @@ def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> No
     assert auth_steps == {
         "Validate, enrich, and publish snapshot",
         "Validate, checkpoint remotely, and publish Chemistry delta",
+        "Validate and publish reviewed pending placements",
     }
     assert not (ROOT / ".github/workflows/chem-region-release.yml").exists()
