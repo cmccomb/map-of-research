@@ -209,6 +209,9 @@ REGISTRY_METADATA_CHANGES = {
             "2026-11-28",
         ),
     },
+    "person-hyungjkim-2fcad292": {
+        "orcid": ("", "0000-0003-4334-1879"),
+    },
     "person-jackschaeffer-72bdb92b": {
         "orcid": ("", "0000-0002-3534-5290"),
     },
