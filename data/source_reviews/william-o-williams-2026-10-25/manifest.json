@@ -41,9 +41,21 @@
       "kind": "researcher_profile",
       "source": "https://www.math.cmu.edu/~wow/williams.html"
     },
+    "brown-doctoral-catalog-candidate.csv": {
+      "sha256": "6e816315779a66c9e9171ca81f9be7f1a17890f5dfe87a95108b5e0a582534a5",
+      "bytes": 668,
+      "kind": "derived_held_catalog_candidate",
+      "source": "brown-doctoral-catalog-record.html"
+    },
+    "brown-doctoral-catalog-record.html": {
+      "sha256": "8a883f4abaedf247620db11006c0f8369229832936b89d7ad13cd7cdb178cf93",
+      "bytes": 184,
+      "kind": "historical_catalog_record_excerpt",
+      "source": "https://library.brown.edu/theses/theses.php?task=search&year%5B%5D=1967"
+    },
     "candidate-crosswalk-65.csv": {
-      "sha256": "bcbca5c3cbec4be214f5b98715f371ef3f57f2efa446d9ce8a5931fb9fa6b121",
-      "bytes": 18751,
+      "sha256": "e436788af2b9f0c14590d2110623e76d70eeacb466ef2cc677ecf5d57cf06114",
+      "bytes": 18764,
       "kind": "derived_held_candidates",
       "source": "multiple inventory sources"
     },
@@ -119,17 +131,11 @@
       "kind": "derived_thesis_first_page_and_hash",
       "source": "rice-ms-thesis-item.json"
     },
-    "brown-doctoral-catalog-record.html": {
-      "sha256": "8a883f4abaedf247620db11006c0f8369229832936b89d7ad13cd7cdb178cf93",
-      "bytes": 184,
-      "kind": "historical_catalog_record_excerpt",
-      "source": "https://library.brown.edu/theses/theses.php?task=search&year%5B%5D=1967"
-    },
-    "brown-doctoral-catalog-candidate.csv": {
-      "sha256": "6e816315779a66c9e9171ca81f9be7f1a17890f5dfe87a95108b5e0a582534a5",
-      "bytes": 668,
-      "kind": "derived_held_catalog_candidate",
-      "source": "brown-doctoral-catalog-record.html"
+    "zbmath-sampaio-williams-1979.json": {
+      "kind": "derived_zbmath_article_metadata_and_cited_identifier",
+      "source": "https://zbmath.org/3679453",
+      "bytes": 909,
+      "sha256": "8dfd888eee2690316b35200450f10c7c38ba01e4547b9cb07b6574bb06ec3b2d"
     }
   },
   "collection_notes": [

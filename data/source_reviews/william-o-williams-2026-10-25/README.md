@@ -47,10 +47,14 @@ each of its six returned IDs was fetched individually. The OpenAlex request
 used `filter=author.id:A5111526463&per-page=200`, and each Crossref DOI was
 fetched individually. These queries are discovery evidence, not completeness
 proof.
-The two DOI-free OpenAlex rows are preserved too. The 1979 Sampaio–Williams
-paper lacks a located journal primary record; its primary-evidence field is
-blank. The 1993 Gurtin–Williams report has an [NTIS record](https://ntrl.ntis.gov/NTRL/dashboard/searchResults/titleDetail/ADA266641.xhtml)
-and is classified as a report, not a research article.
+The two DOI-free OpenAlex rows are preserved too. zbMATH Open identifies the
+1979 Sampaio–Williams article in *Journal de Mécanique* 18, pages 19–45, as
+`0435.76078`. A published reference supplies issue 1 and cites `MR527554`.
+The library catalog lists that print issue. The article's publisher copy
+remains outstanding, and the primary-evidence field stays blank.
+[zbMATH record](https://zbmath.org/3679453), [Citing reference](https://onlinelibrary.wiley.com/doi/abs/10.1155/2019/2347809), [Library issue record](https://catalogue2.biblio.enp.edu.dz/index.php?id=16973&lvl=bulletin_display)
+
+The 1993 Gurtin–Williams item is classified as a report. [NTIS record](https://ntrl.ntis.gov/NTRL/dashboard/searchResults/titleDetail/ADA266641.xhtml)
 
 The same two 1973 and 1975 mixtures works appear in the [Marion Oliver source review](https://github.com/cmccomb/map-of-research/pull/369).
 The publisher DOIs `10.1090/qam/99715` and `10.1090/qam/449210` give

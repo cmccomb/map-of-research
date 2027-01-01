@@ -204,9 +204,20 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         ),
         "review bylines must remain under review",
     )
+    sampaio_williams = by_id["https://openalex.org/W3036570908"]
+    article = _json(root / "zbmath-sampaio-williams-1979.json")
     _require(
-        by_id["https://openalex.org/W3036570908"]["primary_evidence_url"] == "",
-        "1979 paper has no located journal primary source",
+        sampaio_williams["primary_evidence_url"] == ""
+        and article["publisher_article_located"] is False
+        and article["zbmath_identifier"] == "0435.76078"
+        and article["title"] == sampaio_williams["title_as_source"]
+        and article["year"] == sampaio_williams["year_as_source"] == "1979"
+        and article["authors"] == ["Sampaio, R.", "Williams, W. O."]
+        and article["author_identifiers"] == ["sampaio.rubens", "williams.william-o"]
+        and article["journal_issn"] == "0021-7832"
+        and article["volume"] == "18"
+        and article["pages"] == "19-45",
+        "1979 article catalog evidence or primary-source hold changed",
     )
     _require(
         by_id["rice:1911/88982"]["reviewed_genre"] == "masters_thesis",
