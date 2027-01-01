@@ -2791,6 +2791,7 @@ def publish_snapshot(
         prior_works,
         prior_profiles,
         prior_revision=comparison_revision,
+        additive_presentation=additive_placement_review_path is not None,
         sullivan_loss_approval=sullivan_loss_approval,
         sullivan_continuity_addendum=sullivan_continuity_addendum,
         bio_binding_approval=bio_binding_approval,
