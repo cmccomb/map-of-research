@@ -20,16 +20,616 @@ from map_of_research.composite_region import (
     SOURCE_SHA256 as SULLIVAN_SOURCE_SHA256,
 )
 from map_of_research.composite_region import load_reviewed_sullivan_embeddings
+from map_of_research.contexts import ReviewedContext
+from map_of_research.presentation_drift import (
+    PresentationDriftError,
+    compare_presentation,
+    preserve_reviewed_additive_presentation,
+    require_preserved_additive_artifact,
+)
+from map_of_research.public_subsets import ids_sha256
 from map_of_research.region_continuity import RegionReleaseDiffError
 from map_of_research.registry import Department, Membership, Person, Registry, School
+
+
+@pytest.fixture(autouse=True)
+def isolate_generic_publisher_tests_from_reviewed_person_holds(monkeypatch) -> None:
+    """These synthetic release fixtures do not include the held Math person."""
+
+    monkeypatch.setattr(publisher, "load_person_publication_holds", lambda path: ())
 
 
 class Rows(list):
     pass
 
 
+def test_binding_only_placement_review_requires_unchanged_canonical_work_ids(
+    tmp_path: Path,
+) -> None:
+    profiles = pandas.DataFrame(
+        [
+            {
+                "author_pub_id": "owner:binding",
+                "scholar_id": "owner",
+                "work_id": "work-prior",
+            }
+        ]
+    )
+    works = pandas.DataFrame(
+        [
+            {
+                "work_id": "work-prior",
+                "publication_type": "conference_paper",
+                "doi": "10.1000/prior",
+                "collaboration_eligible": True,
+                "map_eligible": True,
+                "title": "Existing paper",
+                "year": 2020,
+            }
+        ]
+    )
+    prior_works = [{"work_id": "work-prior"}]
+    review = {
+        "prior_revision": "a" * 40,
+        "source_snapshot_sha256": "b" * 64,
+        "selected_ids_sha256": ids_sha256({"owner:binding"}),
+        "new_points": [],
+    }
+    path = tmp_path / "review.json"
+
+    def protected(
+        current_works: pandas.DataFrame = works,
+        current_prior: list[dict[str, str]] = prior_works,
+    ) -> frozenset[str]:
+        return publisher._reviewed_new_generic_placement_work_ids(
+            profiles,
+            current_works,
+            {},
+            current_prior,
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+    path.write_text(json.dumps(review))
+    assert protected() == frozenset()
+
+    novel = pandas.concat(
+        [works, works.assign(work_id="work-novel")], ignore_index=True
+    )
+    with pytest.raises(ValueError, match="stale or duplicate work IDs"):
+        protected(current_works=novel)
+    with pytest.raises(ValueError, match="stale or duplicate work IDs"):
+        protected(current_works=pandas.concat([works, works], ignore_index=True))
+    with pytest.raises(ValueError, match="stale or duplicate work IDs"):
+        protected(current_prior=[*prior_works, *prior_works])
+
+    review["new_points"] = [
+        {
+            "work_id": "work-prior",
+            "decision": "hold_pending_placement",
+            "coordinates": None,
+        }
+    ]
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="stale or duplicate work IDs"):
+        protected()
+
+    review["new_points"] = []
+    review["source_snapshot_sha256"] = "c" * 64
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="source or parent changed"):
+        protected()
+
+
+def test_pending_generic_region_protection_is_manifest_source_bound(tmp_path) -> None:
+    profiles = pandas.DataFrame(
+        [
+            {
+                "author_pub_id": "owner:new",
+                "scholar_id": "owner",
+                "work_id": "work-new",
+                "source_type": "scholar",
+                "publication_type": "publication",
+                "work_match_method": "profile_publication",
+                "doi": "",
+                "collaboration_eligible": False,
+                "map_eligible": True,
+            },
+            {
+                "author_pub_id": "owner:prior",
+                "scholar_id": "owner",
+                "work_id": "work-prior",
+                "source_type": "scholar",
+                "publication_type": "publication",
+                "work_match_method": "profile_publication",
+                "doi": "",
+                "collaboration_eligible": False,
+                "map_eligible": True,
+            },
+            {
+                "author_pub_id": "owner:authored",
+                "scholar_id": "owner",
+                "work_id": "work-authored",
+                "source_type": "scholar",
+                "publication_type": "conference_paper",
+                "work_match_method": "reviewed_context_doi",
+                "doi": "10.1000/authored",
+                "collaboration_eligible": True,
+                "map_eligible": True,
+            },
+            {
+                "author_pub_id": "owner:unreviewed",
+                "scholar_id": "owner",
+                "work_id": "work-unreviewed",
+                "source_type": "scholar",
+                "publication_type": "publication",
+                "work_match_method": "profile_publication",
+                "doi": "",
+                "collaboration_eligible": False,
+                "map_eligible": True,
+            },
+        ]
+    )
+    works = pandas.DataFrame(
+        [
+            {
+                "work_id": work_id,
+                "publication_type": publication_type,
+                "doi": doi,
+                "collaboration_eligible": collaboration,
+                "map_eligible": True,
+                "title": work_id,
+                "year": 2000,
+            }
+            for work_id, publication_type, doi, collaboration in (
+                ("work-new", "publication", "", False),
+                ("work-prior", "publication", "", False),
+                ("work-authored", "conference_paper", "10.1000/authored", True),
+                ("work-unreviewed", "publication", "", False),
+            )
+        ]
+    )
+    contexts = {
+        ("owner", "owner:new"): SimpleNamespace(publication_type="publication"),
+        ("owner", "owner:prior"): SimpleNamespace(publication_type="publication"),
+        ("owner", "owner:authored"): SimpleNamespace(
+            publication_type="conference_paper"
+        ),
+    }
+    review = {
+        "prior_revision": "a" * 40,
+        "source_snapshot_sha256": "b" * 64,
+        "selected_ids_sha256": ids_sha256(set(profiles["author_pub_id"])),
+        "new_points": [
+            {
+                "work_id": "work-new",
+                "decision": "hold_pending_placement",
+                "coordinates": None,
+            },
+            {
+                "work_id": "work-unreviewed",
+                "decision": "hold_pending_placement",
+                "coordinates": None,
+            },
+        ],
+    }
+    path = tmp_path / "review.json"
+    path.write_text(json.dumps(review))
+
+    protected = publisher._reviewed_new_generic_placement_work_ids(
+        profiles,
+        works,
+        contexts,
+        [{"work_id": "work-prior"}],
+        path,
+        prior_revision="a" * 40,
+        source_snapshot_sha256="b" * 64,
+    )
+    assert protected == frozenset({"work-new"})
+
+    missing_generic_review = dict(review)
+    missing_generic_review["new_points"] = [
+        item for item in review["new_points"] if item["work_id"] != "work-new"
+    ]
+    path.write_text(json.dumps(missing_generic_review))
+    with pytest.raises(ValueError, match="lacks all-held placement review"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            profiles,
+            works,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+    work_type_drift = works.copy()
+    work_type_drift.loc[
+        work_type_drift["work_id"] == "work-new", "publication_type"
+    ] = "conference_paper"
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="ineligible canonical work"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            profiles,
+            work_type_drift,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+    review["prior_revision"] = "c" * 40
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="source or parent changed"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            profiles,
+            works,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+    review["prior_revision"] = "a" * 40
+    path.write_text(json.dumps(review))
+    ineligible = profiles.copy()
+    ineligible.loc[ineligible["work_id"] == "work-new", "map_eligible"] = False
+    with pytest.raises(ValueError, match="ineligible source work"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            ineligible,
+            works,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+    wrong_source_type = profiles.copy()
+    wrong_source_type.loc[wrong_source_type["work_id"] == "work-new", "doi"] = (
+        "10.1000/unreviewed"
+    )
+    with pytest.raises(ValueError, match="ineligible source work"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            wrong_source_type,
+            works,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+    path.write_text(json.dumps(missing_generic_review))
+    assert (
+        publisher._reviewed_new_generic_placement_work_ids(
+            ineligible,
+            works,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+        == frozenset()
+    )
+    path.write_text(json.dumps(review))
+
+    with pytest.raises(ValueError, match="lacks work eligibility fields"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            profiles,
+            works.drop(columns=["doi"]),
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+    duplicate_review = dict(review)
+    duplicate_review["new_points"] = [*review["new_points"], review["new_points"][0]]
+    path.write_text(json.dumps(duplicate_review))
+    with pytest.raises(ValueError, match="stale or duplicate work IDs"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            profiles,
+            works,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+    path.write_text("{}")
+    with pytest.raises(ValueError, match="lacks exact new work decisions"):
+        publisher._reviewed_new_generic_placement_work_ids(
+            profiles,
+            works,
+            contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+
+def test_pending_authored_region_protection_requires_exact_selected_context(
+    tmp_path,
+) -> None:
+    profiles = pandas.DataFrame(
+        [
+            {
+                "author_pub_id": "owner:typed",
+                "scholar_id": "owner",
+                "work_id": "work-typed",
+                "source_type": "scholar",
+                "publication_type": "conference_paper",
+                "work_match_method": "normalized_title_year",
+                "doi": "",
+                "collaboration_eligible": False,
+                "map_eligible": True,
+                "title": "Reviewed proceedings paper",
+                "year": 2001,
+            },
+            {
+                "author_pub_id": "owner:doi",
+                "scholar_id": "owner",
+                "work_id": "work-doi",
+                "source_type": "scholar",
+                "publication_type": "journal_article",
+                "work_match_method": "reviewed_context_doi",
+                "doi": "10.1000/reviewed",
+                "collaboration_eligible": False,
+                "map_eligible": True,
+                "title": "Reviewed journal article",
+                "year": 2020,
+            },
+            {
+                "author_pub_id": "owner:other",
+                "scholar_id": "owner",
+                "work_id": "work-other",
+                "source_type": "scholar",
+                "publication_type": "conference_paper",
+                "work_match_method": "normalized_title_year",
+                "doi": "",
+                "collaboration_eligible": False,
+                "map_eligible": True,
+                "title": "Unheld proceedings paper",
+                "year": 2002,
+            },
+        ]
+    )
+    works = pandas.DataFrame(
+        [
+            {
+                "work_id": work_id,
+                "publication_type": kind,
+                "doi": doi,
+                "collaboration_eligible": False,
+                "map_eligible": True,
+                "title": title,
+                "year": year,
+            }
+            for work_id, kind, doi, title, year in (
+                (
+                    "work-typed",
+                    "conference_paper",
+                    "",
+                    "Reviewed proceedings paper",
+                    2001,
+                ),
+                (
+                    "work-doi",
+                    "journal_article",
+                    "10.1000/reviewed",
+                    "Reviewed journal article",
+                    2020,
+                ),
+                (
+                    "work-other",
+                    "conference_paper",
+                    "",
+                    "Unheld proceedings paper",
+                    2002,
+                ),
+            )
+        ]
+    )
+    contexts = {
+        ("owner", "owner:typed"): SimpleNamespace(
+            publication_type="conference_paper",
+            verified_doi="",
+            collaboration_eligible=False,
+            map_eligible=True,
+            expected_title="Reviewed proceedings paper",
+            expected_year=2001,
+        ),
+        ("owner", "owner:doi"): SimpleNamespace(
+            publication_type="journal_article",
+            verified_doi="10.1000/reviewed",
+            collaboration_eligible=False,
+            map_eligible=True,
+            expected_title="Reviewed journal article",
+            expected_year=2020,
+        ),
+        ("owner", "owner:other"): SimpleNamespace(
+            publication_type="conference_paper",
+            verified_doi="",
+            collaboration_eligible=False,
+            map_eligible=True,
+            expected_title="Unheld proceedings paper",
+            expected_year=2002,
+        ),
+    }
+    review = {
+        "prior_revision": "a" * 40,
+        "source_snapshot_sha256": "b" * 64,
+        "selected_ids_sha256": ids_sha256(set(profiles["author_pub_id"])),
+        "new_points": [
+            {
+                "work_id": work_id,
+                "decision": "hold_pending_placement",
+                "coordinates": None,
+            }
+            for work_id in ("work-typed", "work-doi")
+        ],
+    }
+    path = tmp_path / "review.json"
+    path.write_text(json.dumps(review))
+
+    def protected(
+        current_profiles=profiles, current_works=works, current_contexts=contexts
+    ):
+        return publisher._reviewed_new_generic_placement_work_ids(
+            current_profiles,
+            current_works,
+            current_contexts,
+            [{"work_id": "work-prior"}],
+            path,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="b" * 64,
+        )
+
+    assert protected() == frozenset({"work-typed", "work-doi"})
+
+    wrong_doi = profiles.copy()
+    wrong_doi.loc[wrong_doi["work_id"] == "work-doi", "doi"] = ""
+    with pytest.raises(ValueError, match="ineligible source work"):
+        protected(current_profiles=wrong_doi)
+
+    for field, value in (
+        ("title", "Different proceedings paper"),
+        ("year", 2002),
+        ("work_match_method", "profile_publication"),
+        ("collaboration_eligible", True),
+        ("map_eligible", False),
+    ):
+        changed_profiles = profiles.copy()
+        changed_profiles.loc[changed_profiles["work_id"] == "work-typed", field] = value
+        with pytest.raises(ValueError, match="ineligible source work"):
+            protected(current_profiles=changed_profiles)
+
+    changed_contexts = dict(contexts)
+    changed_contexts[("owner", "owner:typed")] = SimpleNamespace(
+        **{
+            **vars(contexts[("owner", "owner:typed")]),
+            "collaboration_eligible": True,
+        }
+    )
+    with pytest.raises(ValueError, match="ineligible source work"):
+        protected(current_contexts=changed_contexts)
+
+    collaborative_profiles = profiles.copy()
+    collaborative_profiles.loc[
+        collaborative_profiles["work_id"] == "work-typed", "collaboration_eligible"
+    ] = True
+    collaborative_works = works.copy()
+    collaborative_works.loc[
+        collaborative_works["work_id"] == "work-typed", "collaboration_eligible"
+    ] = True
+    assert protected(
+        current_profiles=collaborative_profiles,
+        current_works=collaborative_works,
+        current_contexts=changed_contexts,
+    ) == frozenset({"work-typed", "work-doi"})
+    with pytest.raises(ValueError, match="ineligible canonical work"):
+        protected(
+            current_profiles=collaborative_profiles,
+            current_contexts=changed_contexts,
+        )
+    with pytest.raises(ValueError, match="ineligible source work"):
+        protected(
+            current_works=collaborative_works,
+            current_contexts=changed_contexts,
+        )
+    with pytest.raises(ValueError, match="ineligible canonical work"):
+        protected(current_works=collaborative_works)
+
+    for field, value in (
+        ("title", "Different proceedings paper"),
+        ("year", 2002),
+        ("publication_type", "journal_article"),
+        ("doi", "10.1000/unreviewed"),
+        ("map_eligible", False),
+    ):
+        changed_work = collaborative_works.copy()
+        changed_work.loc[changed_work["work_id"] == "work-typed", field] = value
+        with pytest.raises(ValueError, match="ineligible canonical work"):
+            protected(
+                current_profiles=collaborative_profiles,
+                current_works=changed_work,
+                current_contexts=changed_contexts,
+            )
+
+    untyped_contexts = dict(changed_contexts)
+    untyped_contexts[("owner", "owner:typed")] = SimpleNamespace(
+        **{
+            **vars(changed_contexts[("owner", "owner:typed")]),
+            "collaboration_eligible": "true",
+        }
+    )
+    with pytest.raises(ValueError, match="ineligible source work"):
+        protected(
+            current_profiles=collaborative_profiles,
+            current_works=collaborative_works,
+            current_contexts=untyped_contexts,
+        )
+
+    wrong_work = works.copy()
+    wrong_work.loc[wrong_work["work_id"] == "work-typed", "map_eligible"] = False
+    with pytest.raises(ValueError, match="ineligible canonical work"):
+        protected(current_works=wrong_work)
+
+    missing_context = dict(contexts)
+    del missing_context[("owner", "owner:typed")]
+    with pytest.raises(ValueError, match="lacks exact source context"):
+        protected(current_contexts=missing_context)
+
+    extra_binding = pandas.concat(
+        [
+            profiles,
+            profiles.loc[profiles["work_id"] == "work-typed"].assign(
+                author_pub_id="owner:unreviewed"
+            ),
+        ],
+        ignore_index=True,
+    )
+    review["selected_ids_sha256"] = ids_sha256(set(extra_binding["author_pub_id"]))
+    path.write_text(json.dumps(review))
+    partly_reviewed_contexts = dict(contexts)
+    partly_reviewed_contexts[("owner", "owner:unreviewed")] = SimpleNamespace(
+        publication_type="edited_book"
+    )
+    with pytest.raises(ValueError, match="unreviewed work binding"):
+        protected(
+            current_profiles=extra_binding,
+            current_contexts=partly_reviewed_contexts,
+        )
+
+
 def install_published_rows(monkeypatch, loader) -> None:
     monkeypatch.setattr(publisher, "_published_rows", loader)
+
+
+def stub_before_physics_review_gate(monkeypatch, frame) -> None:
+    """Keep synthetic one-column frames focused on the post-hold review gate."""
+
+    monkeypatch.setattr(publisher, "load_corrections", lambda path: {})
+    monkeypatch.setattr(publisher, "apply_corrections", lambda frame, _: (frame, 0))
+    monkeypatch.setattr(publisher, "load_contexts", lambda path: {})
+    monkeypatch.setattr(
+        publisher,
+        "load_attribution_reviews",
+        lambda path: SimpleNamespace(confirmed={}),
+    )
+    monkeypatch.setattr(publisher, "load_profile_releases", lambda path: ())
+    monkeypatch.setattr(publisher, "load_provisional_holds", lambda path: ())
+    monkeypatch.setattr(
+        publisher,
+        "select_released_observations",
+        lambda *args, **kwargs: (frame, [], set()),
+    )
 
 
 def test_published_rows_ignore_extra_parquet_columns_and_read_all_shards(
@@ -422,9 +1022,17 @@ def work_frame() -> pandas.DataFrame:
         [
             {
                 "work_id": "work-one",
+                "publication_type": "publication",
                 "map_eligible": True,
                 "map_exclusion_reasons": [],
+                "map_region_audit_version": "reviewed-region-v1",
+                "map_region_outlier": False,
+                "map_region_documented_override": False,
+                "map_region_prior_eligible_override": False,
+                "map_region_prior_excluded_override": False,
                 "keyword_model_version": publisher.KEYWORD_MODEL_VERSION,
+                "topic_label_review_version": publisher.TOPIC_LABEL_REVIEW_VERSION,
+                "layout_version": publisher.LAYOUT_VERSION,
                 "keyword_id": "keyword-01",
                 "keyword": "reliable systems",
                 "keyword_extracted": "reliable systems",
@@ -457,14 +1065,320 @@ def work_frame() -> pandas.DataFrame:
                 "authors": "A. Author and B. Author",
                 "year": 2025,
                 "venue": "A Journal",
+                "citation": "A Paper. A Journal (2025).",
                 "citation_count": 7,
                 "doi": "10.1000/test",
+                "source_document_id": "",
+                "source_verified_at": "2026-10-30",
+                "collaboration_eligible": True,
+                "display_contributors": "",
+                "embedding": [0.1] * publisher.EMBEDDING_DIMENSION,
                 "source_urls": ["https://example.test/paper"],
                 "observation_count": 2,
                 "last_fetched_at_utc": "2026-01-01T00:00:00+00:00",
             }
         ]
     )
+
+
+def test_pending_map_schema_has_nonspatial_rows_without_changing_points(
+    tmp_path: Path,
+) -> None:
+    mapped = work_frame()
+    pending = mapped.copy(deep=True)
+    pending.at[0, "work_id"] = "work-pending"
+    pending.at[0, "map_eligible"] = False
+    pending.at[0, "map_exclusion_reasons"] = ["pending_placement_review"]
+    for field in ("x", "y", "tsne_x", "tsne_y"):
+        pending.at[0, field] = None
+    works = pandas.concat([mapped, pending], ignore_index=True)
+    ordinary = publisher.build_map_artifact(
+        works, registry(), generated_at_utc="2026-10-30T01:00:00+00:00"
+    )
+    selected_pending = [
+        {
+            "work_id": "work-pending",
+            "title": "A reviewed paper",
+            "year": 2026,
+            "faculty_ids": ["person-one"],
+            "source_url": "https://example.test/pending",
+            "release_decision": "selected",
+            "map_hold_reason": "pending_topic_review",
+            "collaboration_eligible": True,
+        }
+    ]
+    _, manifest_path, artifact = publisher._write_map_artifacts(
+        works,
+        registry(),
+        maps_dir=tmp_path / "maps",
+        generated_at_utc="2026-10-30T01:00:00+00:00",
+        dataset_commits={},
+        pending_publications=selected_pending,
+    )
+    manifest = json.loads(manifest_path.read_text())
+    assert artifact["schema_version"] == manifest["schema_version"] == 8
+    assert artifact["pending_publications"] == selected_pending
+    assert artifact["pending_publication_count"] == 1
+    assert manifest["artifact"]["pending_publication_count"] == 1
+    assert artifact["points"] == ordinary["points"]
+    assert artifact["keywords"] == ordinary["keywords"]
+
+
+def test_additive_map_rebuild_preserves_parent_and_has_coherent_catalog(
+    tmp_path: Path,
+) -> None:
+    old = work_frame()
+    baseline = publisher.build_map_artifact(
+        old, registry(), generated_at_utc="2026-10-30T01:00:00+00:00"
+    )
+    current = old.copy(deep=True)
+    current.at[0, "source_urls"] = [
+        "https://example.test/new-faculty-paper",
+        "https://example.test/paper",
+    ]
+    current.at[0, "memberships"] = [
+        *current.at[0, "memberships"],
+        {
+            "person_id": "person-two",
+            "display_name": "Two Person",
+            "department_id": "bme",
+            "department_title": "Biomedical Engineering",
+            "role": "emeritus",
+        },
+    ]
+    added = old.copy(deep=True)
+    added.at[0, "work_id"] = "work-added"
+    added.at[0, "title"] = "A New Work"
+    added.at[0, "x"] = added.at[0, "tsne_x"] = 0.9
+    low_info = added.copy(deep=True)
+    low_info.at[0, "work_id"] = "work-low-info"
+    low_info.at[0, "map_eligible"] = False
+    low_info.at[0, "map_exclusion_reasons"] = ["low_information_region"]
+    current = pandas.concat([current, added, low_info], ignore_index=True)
+    current["keyword"] = "refit label"
+    current["keyword_extracted"] = "refit label"
+    current["x"] = 0.9
+    current["tsne_x"] = 0.9
+    candidate = publisher.build_map_artifact(
+        current, registry(), generated_at_utc="2026-10-30T02:00:00+00:00"
+    )
+    assert {point["work_id"] for point in candidate["points"]} == {
+        "work-one",
+        "work-added",
+    }
+    kwargs = {
+        "prior_revision": "a" * 40,
+        "source_snapshot_sha256": "s" * 64,
+        "selected_ids_sha256": "i" * 64,
+        "parent_map_sha256": "p" * 64,
+        "reported_coauthor_source_sha256": "a" * 64,
+    }
+    with pytest.raises(PresentationDriftError) as error:
+        preserve_reviewed_additive_presentation(
+            current,
+            old.to_dict("records"),
+            baseline,
+            candidate,
+            review_path=None,
+            **kwargs,
+        )
+    pending = error.value.receipt
+    review = {
+        "schema_version": 1,
+        "decision": "freeze_retained_review_new",
+        **{
+            key: pending[key]
+            for key in (
+                "prior_revision",
+                "source_snapshot_sha256",
+                "selected_ids_sha256",
+                "parent_map_sha256",
+                "candidate_map_content_sha256",
+                "new_work_ids_sha256",
+                "reported_coauthor_source_sha256",
+            )
+        },
+        "reviewed_at": "2026-10-30",
+        "new_points": [
+            {
+                "work_id": "work-added",
+                "decision": "place_unclassified",
+                "coordinates": {"x": 0.1, "y": 0.2, "tsne_x": 0.3, "tsne_y": 0.4},
+                "rationale": "Reviewed exact new work against parent placement.",
+            }
+        ],
+    }
+    review_path = tmp_path / "additive-review.json"
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    candidate["generated_at_utc"] = "2026-10-30T03:00:00+00:00"
+    missing_parent_link = current.copy(deep=True)
+    missing_parent_link.at[0, "source_urls"] = [
+        "https://example.test/new-faculty-paper"
+    ]
+    with pytest.raises(ValueError, match="source URL lacks provenance"):
+        preserve_reviewed_additive_presentation(
+            missing_parent_link,
+            old.to_dict("records"),
+            baseline,
+            candidate,
+            review_path=review_path,
+            **kwargs,
+        )
+    with pytest.raises(ValueError, match="source URL lacks provenance"):
+        preserve_reviewed_additive_presentation(
+            current.drop(columns="source_urls"),
+            old.to_dict("records"),
+            baseline,
+            candidate,
+            review_path=review_path,
+            **kwargs,
+        )
+    malformed_sources = current.copy(deep=True)
+    malformed_sources.at[0, "source_urls"] = "https://example.test/paper"
+    with pytest.raises(ValueError, match="lacks source URL list"):
+        preserve_reviewed_additive_presentation(
+            malformed_sources,
+            old.to_dict("records"),
+            baseline,
+            candidate,
+            review_path=review_path,
+            **kwargs,
+        )
+    blank_parent_url = json.loads(json.dumps(baseline))
+    blank_parent_url["points"][0]["source_url"] = ""
+    with pytest.raises(ValueError, match="blank map source URL needs review"):
+        preserve_reviewed_additive_presentation(
+            current,
+            old.to_dict("records"),
+            blank_parent_url,
+            candidate,
+            review_path=review_path,
+            **kwargs,
+        )
+    blank_source_list = current.copy(deep=True)
+    blank_source_list.at[0, "source_urls"] = []
+    with pytest.raises(ValueError, match="blank map source URL needs review"):
+        preserve_reviewed_additive_presentation(
+            blank_source_list,
+            old.to_dict("records"),
+            blank_parent_url,
+            candidate,
+            review_path=review_path,
+            **kwargs,
+        )
+    frozen, receipt = preserve_reviewed_additive_presentation(
+        current,
+        old.to_dict("records"),
+        baseline,
+        candidate,
+        review_path=review_path,
+        **kwargs,
+    )
+    rebuilt = publisher.build_map_artifact(
+        frozen, registry(), generated_at_utc="2026-10-30T04:00:00+00:00"
+    )
+    by_id = {point["work_id"]: point for point in rebuilt["points"]}
+    assert set(by_id) == {"work-one", "work-added"}
+    assert by_id["work-one"]["faculty_ids"] == ["person-one", "person-two"]
+    assert by_id["work-one"]["source_url"] == baseline["points"][0]["source_url"]
+    assert frozen.loc[frozen.work_id.eq("work-one"), "source_urls"].iloc[0] == [
+        "https://example.test/paper",
+        "https://example.test/new-faculty-paper",
+    ]
+    for field in ("x", "y", "tsne_x", "tsne_y", "keyword_ids"):
+        assert by_id["work-one"][field] == baseline["points"][0][field]
+    assert by_id["work-added"]["keyword_ids"] == [
+        "keyword-unclassified",
+        "keyword-unclassified-pending-review",
+    ]
+    assert by_id["work-added"]["x"] == 0.1
+    assert receipt["placed_new_points"] == 1
+    require_preserved_additive_artifact(baseline, rebuilt, receipt)
+    assert (
+        frozen.loc[frozen.work_id.eq("work-low-info"), "map_eligible"].eq(False).all()
+    )
+    assert (
+        compare_presentation(
+            baseline,
+            rebuilt,
+            prior_revision="a" * 40,
+            source_snapshot_sha256="s" * 64,
+            parent_map_sha256="p" * 64,
+            candidate_map_sha256="c" * 64,
+        )["material_reasons"]
+        == []
+    )
+    keywords = {item["keyword_id"]: item for item in rebuilt["keywords"]}
+    assert keywords["keyword-01"]["publication_count"] == 1
+    assert keywords["keyword-01"]["label"] == "reliable systems"
+    assert keywords["keyword-unclassified"]["publication_count"] == 1
+    assert keywords["keyword-unclassified"]["label"] == "Unclassified publications"
+    assert keywords["keyword-unclassified-pending-review"]["parent_keyword_id"] == (
+        "keyword-unclassified"
+    )
+    missing = {
+        **rebuilt,
+        "points": [
+            point for point in rebuilt["points"] if point["work_id"] != "work-one"
+        ],
+    }
+    with pytest.raises(ValueError, match="loses parent points"):
+        require_preserved_additive_artifact(baseline, missing, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    next(point for point in changed["points"] if point["work_id"] == "work-one")[
+        "x"
+    ] = 0.2
+    with pytest.raises(ValueError, match="moves a retained point"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    changed["points"].append({**changed["points"][0], "work_id": "unreviewed"})
+    with pytest.raises(ValueError, match="differs from reviewed new work IDs"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    changed["keywords"] = [
+        item for item in changed["keywords"] if item["keyword_id"] != "keyword-01"
+    ]
+    with pytest.raises(ValueError, match="loses parent keyword IDs"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    next(item for item in changed["keywords"] if item["keyword_id"] == "keyword-01")[
+        "label"
+    ] = "new label"
+    with pytest.raises(ValueError, match="changes parent topic metadata"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    next(point for point in changed["points"] if point["work_id"] == "work-one")[
+        "keyword_ids"
+    ] = ["keyword-unclassified", "keyword-unclassified-pending-review"]
+    with pytest.raises(ValueError, match="changes retained topic IDs"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    next(point for point in changed["points"] if point["work_id"] == "work-one")[
+        "source_url"
+    ] = "https://example.test/new-faculty-paper"
+    with pytest.raises(ValueError, match="changes retained source URL"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    next(point for point in changed["points"] if point["work_id"] == "work-added")[
+        "keyword_ids"
+    ] = ["keyword-01", "keyword-01-01"]
+    with pytest.raises(ValueError, match="labels new work as reviewed"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    next(point for point in changed["points"] if point["work_id"] == "work-added")[
+        "x"
+    ] = 1.2
+    with pytest.raises(ValueError, match="unnormalized placement"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    changed = json.loads(json.dumps(rebuilt))
+    next(point for point in changed["points"] if point["work_id"] == "work-added")[
+        "tsne_x"
+    ] = 0.9
+    with pytest.raises(ValueError, match="differs from reviewed work coordinates"):
+        require_preserved_additive_artifact(baseline, changed, receipt)
+    missing_digest = {**receipt, "placed_new_coordinates_sha256": ""}
+    with pytest.raises(ValueError, match="differs from reviewed work coordinates"):
+        require_preserved_additive_artifact(baseline, rebuilt, missing_digest)
 
 
 def test_map_artifact_retains_verified_external_coauthor_and_source_type() -> None:
@@ -775,6 +1689,58 @@ def test_map_artifact_uses_shared_coordinates_and_id_relationships() -> None:
             },
         },
     ]
+
+
+def test_map_artifact_keeps_reported_faculty_separate_from_authorship() -> None:
+    works = work_frame()
+    report = {
+        "person_id": "person-two",
+        "source_person_id": "person-one",
+        "source_observation_id": "observation-" + "a" * 64,
+        "source_url": "https://example.test/byline",
+        "verified_at": "2026-10-30",
+    }
+    artifact = publisher.build_map_artifact(
+        works,
+        registry(),
+        generated_at_utc="2026-10-30T12:00:00+00:00",
+        reported_faculty_coauthors_by_work={"work-one": [report]},
+    )
+    point = artifact["points"][0]
+    assert point["faculty_ids"] == ["person-one"]
+    assert point["reported_faculty_coauthors"] == [report]
+    assert (
+        next(
+            item
+            for item in artifact["catalogs"]["faculty"]
+            if item["person_id"] == "person-one"
+        )["publication_count"]
+        == 1
+    )
+    assert (
+        next(
+            item
+            for item in artifact["catalogs"]["faculty"]
+            if item["person_id"] == "person-two"
+        )["publication_count"]
+        == 0
+    )
+
+    with pytest.raises(ValueError, match="no mapped point"):
+        publisher.build_map_artifact(
+            works,
+            registry(),
+            generated_at_utc="2026-10-30T12:00:00+00:00",
+            reported_faculty_coauthors_by_work={"work-missing": [report]},
+        )
+    works["collaboration_eligible"] = False
+    with pytest.raises(ValueError, match="lost collaboration eligibility"):
+        publisher.build_map_artifact(
+            works,
+            registry(),
+            generated_at_utc="2026-10-30T12:00:00+00:00",
+            reported_faculty_coauthors_by_work={"work-one": [report]},
+        )
 
 
 def test_map_artifact_requires_consistent_keywords() -> None:
@@ -1608,6 +2574,31 @@ def test_staged_map_files_bind_dataset_to_same_revision(tmp_path) -> None:
     assert "dataset_revision_policy" not in prior_manifest
 
 
+def test_staged_map_serializes_reviewed_blank_retained_source_url(
+    tmp_path: Path,
+) -> None:
+    works = work_frame()
+    parent = publisher.build_map_artifact(
+        works, registry(), generated_at_utc="2026-10-25T00:00:00+00:00"
+    )
+    work_id = parent["points"][0]["work_id"]
+    assert parent["points"][0]["source_url"]
+    parent["points"][0]["source_url"] = ""
+    artifact_path, manifest_path, artifact = publisher._write_map_artifacts(
+        works,
+        registry(),
+        maps_dir=tmp_path / "maps",
+        generated_at_utc="2026-10-25T00:00:00+00:00",
+        dataset_commits={},
+        retained_blank_source_url_parent=parent,
+        retained_blank_source_url_work_ids=[work_id],
+    )
+    assert artifact["points"][0]["source_url"] == ""
+    assert json.loads(artifact_path.read_text()) == artifact
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["artifact"]["file"] == artifact_path.name
+
+
 def test_hub_dataset_casts_list_and_embedding_features(monkeypatch) -> None:
     cast_features = []
 
@@ -1668,7 +2659,16 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
     region_override,
     atomic,
 ) -> None:
+    monkeypatch.setattr(
+        publisher,
+        "apply_reported_faculty_coauthors",
+        lambda *args, **kwargs: ({}, []),
+    )
+    monkeypatch.setattr(publisher, "require_reported_source_sync", lambda *args: False)
     bio_intent = pinned and atomic and not region_override and not missing_prior
+    if bio_intent:
+        # This fixture uses an abstract immutable parent for the historical Bio path.
+        monkeypatch.setattr(publisher, "BIO_BINDING_PRIOR_REVISION", "a" * 40)
     snapshot_digest = {
         "value": publisher.BIO_SOURCE_SHA256 if bio_intent else "test-snapshot"
     }
@@ -1721,6 +2721,46 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
     monkeypatch.setattr(publisher, "bio_scholar_source_changed", lambda *args: False)
     monkeypatch.setattr(publisher, "load_profile_releases", lambda path: ())
     monkeypatch.setattr(publisher, "load_provisional_holds", lambda path: ())
+    chemistry_calls = []
+    chemistry_candidate_options = []
+    chemistry_active = bio_intent
+    monkeypatch.setattr(
+        publisher,
+        "needs_chemistry_continuity",
+        lambda *args, **kwargs: chemistry_active,
+    )
+    monkeypatch.setattr(
+        publisher,
+        "load_chem_region_review",
+        lambda *args, **kwargs: chemistry_calls.append("source") or ("review",),
+    )
+    monkeypatch.setattr(
+        publisher,
+        "load_chemistry_parent",
+        lambda *args: chemistry_calls.append("parent") or {"pinned": True},
+    )
+    monkeypatch.setattr(
+        publisher,
+        "merge_chemistry_review_inputs",
+        lambda decisions, exclusions, holds, contexts: (
+            exclusions,
+            holds,
+            contexts,
+        ),
+    )
+    monkeypatch.setattr(
+        publisher,
+        "validate_chemistry_candidate",
+        lambda tables, state, **kwargs: (
+            chemistry_calls.append("candidate")
+            or chemistry_candidate_options.append(kwargs)
+        ),
+    )
+    monkeypatch.setattr(
+        publisher,
+        "reconcile_chemistry_person_counts",
+        lambda people, decisions: chemistry_calls.append("historical_counts") or people,
+    )
     monkeypatch.setattr(publisher, "validate_doi_aliases", lambda *args: None)
     monkeypatch.setattr(
         publisher,
@@ -1786,6 +2826,14 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
     producer_tip_checks = []
     published_revisions = []
     published_fields = []
+    approved_losses = []
+    approval_loads = []
+    approved_loss = object()
+    monkeypatch.setattr(
+        publisher,
+        "load_poster_loss_approval",
+        lambda path, **kwargs: approval_loads.append((path, kwargs)) or approved_loss,
+    )
     if region_override:
         monkeypatch.setattr(
             publisher,
@@ -1816,6 +2864,16 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
     if pinned:
         monkeypatch.setattr(
             publisher,
+            "read_pinned_prior_people",
+            lambda **kwargs: ([{"person_id": "fixture"}], "a" * 64),
+        )
+        monkeypatch.setattr(
+            publisher,
+            "require_prior_person_continuity",
+            lambda *args, **kwargs: {"status": "pass"},
+        )
+        monkeypatch.setattr(
+            publisher,
             "_require_current_dataset_revision",
             lambda **kwargs: baseline_checks.append(kwargs["prior_revision"]),
         )
@@ -1838,7 +2896,7 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
             publisher,
             "reconcile_region_decisions",
             lambda works, *args, **kwargs: (
-                works,
+                approved_losses.append(kwargs["approved_poster_loss"]) or works,
                 {"prior_revision": kwargs["prior_revision"], "stable_works": 1},
             ),
         )
@@ -1903,6 +2961,14 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
                 tmp_path / "manifest.json",
                 **publish_options,
             )
+        if reuse_order:
+            with pytest.raises(ValueError, match="requires the frozen Bio source"):
+                publisher.publish_snapshot(
+                    tmp_path / "snapshot.parquet",
+                    tmp_path / "manifest.json",
+                    historical_loss_approval_path=tmp_path / "approval.json",
+                    **publish_options,
+                )
         assert not atomic_calls
         baseline_checks.clear()
         published_revisions.clear()
@@ -1910,11 +2976,35 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
         observed_layouts.clear()
         snapshot_digest["value"] = publisher.BIO_SOURCE_SHA256
         publish_options["require_bio_release"] = True
+        if reuse_order:
+            publish_options["historical_loss_approval_path"] = (
+                tmp_path / "approval.json"
+            )
     result = publisher.publish_snapshot(
         tmp_path / "snapshot.parquet",
         tmp_path / "manifest.json",
         **publish_options,
     )
+    if chemistry_active:
+        expected_chemistry_calls = [
+            "source",
+            "parent",
+            "source",
+            "parent",
+        ]
+        assert [call for call in chemistry_calls if call != "historical_counts"] == [
+            *expected_chemistry_calls,
+            "candidate",
+        ]
+        assert chemistry_calls.count("historical_counts") == (
+            2 if publisher.CHEMISTRY_HUB_REVISION == "a" * 40 else 0
+        )
+        assert chemistry_candidate_options == [
+            {
+                "allow_region_refit": not reuse_order,
+                "require_count_parity": False,
+            }
+        ]
     assert baseline_checks == (["a" * 40, "a" * 40] if pinned else [])
     assert published_revisions == (
         [
@@ -1927,7 +3017,14 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
     )
     if pinned:
         assert published_fields[0][0] == "works"
-        assert ("map_exclusion_reasons" in published_fields[0][1]) == region_override
+        assert {
+            "map_exclusion_reasons",
+            "person_ids",
+            "scholar_ids",
+            "author_pub_ids",
+            "observation_ids",
+            "observation_count",
+        } <= set(published_fields[0][1])
     if region_override:
         assert len(historical_decision_checks) == 1
         assert historical_decision_checks[0][0] == [{"work_id": "old"}]
@@ -1971,6 +3068,14 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
             "prior_revision": "b" * 40 if region_override else "a" * 40,
             "stable_works": 1,
             **({"current_hub_revision": "a" * 40} if region_override else {}),
+            **(
+                {
+                    "chem_region_review_sha256": publisher.CHEM_REVIEW_SHA256,
+                    "chemistry_review_root_revision": publisher.CHEMISTRY_HUB_REVISION,
+                }
+                if chemistry_active
+                else {}
+            ),
         }
         if pinned
         else None
@@ -1983,6 +3088,17 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
     )
     assert result["atomic_release"] == {"mode": "single_parent_commit"}
     assert len(atomic_calls) == 1
+    if pinned and not bio_intent and not region_override:
+        assert atomic_calls[-1]["prior_person_continuity_receipt"] == {"status": "pass"}
+    if bio_intent and reuse_order:
+        assert len(approval_loads) == 1
+        assert approval_loads[0][0] == tmp_path / "approval.json"
+        assert approval_loads[0][1]["prior_revision"] == "a" * 40
+        assert approved_losses[-1] is approved_loss
+    else:
+        assert approval_loads == []
+        if pinned:
+            assert approved_losses[-1] is None
     assert observed_layouts == [reused_layouts if reuse_order else original_layouts]
     assert result["profile_count"] == 2
     assert result["new_embedding_count"] == 2
@@ -1998,6 +3114,79 @@ def test_publish_snapshot_orchestrates_all_dataset_configs(
     assert result["detail_keywords"] == 1
     assert result["topic_label_review_version"] == (
         publisher.TOPIC_LABEL_REVIEW_VERSION
+    )
+    if pinned and atomic and not region_override and not missing_prior and reuse_order:
+        # The additive path must carry the pinned parent pending state before
+        # the ordinary region continuity gate sees a rebuilt corpus.
+        snapshot_digest["value"] = "test-snapshot"
+        chemistry_active = False
+        monkeypatch.setattr(
+            publisher, "bio_scholar_source_changed", lambda *args: False
+        )
+        carryforward_calls = []
+
+        def carryforward(works, profiles, prior_works, prior_profiles):
+            carryforward_calls.append((works, profiles, prior_works, prior_profiles))
+            return works, ["old"]
+
+        monkeypatch.setattr(
+            publisher, "carry_forward_parent_pending_works", carryforward
+        )
+        additive_options = {
+            **publish_options,
+            "require_bio_release": False,
+            "additive_placement_review_path": tmp_path / "placement.json",
+        }
+        additive_options.pop("historical_loss_approval_path", None)
+        # This synthetic orchestration fixture has no actual placement
+        # manifest; exact generic-work binding is tested separately.
+        monkeypatch.setattr(
+            publisher,
+            "_reviewed_new_generic_placement_work_ids",
+            lambda *args, **kwargs: frozenset({"new-generic"}),
+        )
+        monkeypatch.setattr(
+            publisher,
+            "parent_pending_region_protection_ids",
+            lambda *args: frozenset({"parent-pending"}),
+        )
+        real_region_audit = publisher.exclude_low_information_regions
+        protected_calls = []
+
+        def capture_region_protection(works, **kwargs):
+            protected_calls.append(kwargs["pending_placement_review_work_ids"])
+            # The synthetic fixture has no matching work rows; the real
+            # region-audit behavior is tested with matching IDs separately.
+            return real_region_audit(
+                works,
+                doi_aliases=kwargs["doi_aliases"],
+            )
+
+        monkeypatch.setattr(
+            publisher, "exclude_low_information_regions", capture_region_protection
+        )
+        publisher.publish_snapshot(
+            tmp_path / "snapshot.parquet",
+            tmp_path / "manifest.json",
+            **additive_options,
+        )
+        assert len(carryforward_calls) == 1
+        assert protected_calls == [frozenset({"new-generic", "parent-pending"})]
+        assert atomic_calls[-1]["parent_pending_work_ids"] == ["old"]
+
+
+def test_historical_chemistry_count_offset_applies_only_at_its_parent(
+    monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr(publisher, "CHEMISTRY_HUB_REVISION", "a" * 40)
+    test_publish_snapshot_orchestrates_all_dataset_configs(
+        monkeypatch,
+        tmp_path,
+        reuse_order=True,
+        pinned=True,
+        missing_prior=False,
+        region_override=False,
+        atomic=True,
     )
 
 
@@ -2068,9 +3257,16 @@ def test_publish_snapshot_rejects_explicit_serial_upload(monkeypatch, tmp_path) 
         )
 
 
+@pytest.mark.parametrize("released_gain", [False, True])
 def test_publish_snapshot_holds_complete_profile_before_public_tables(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, released_gain
 ) -> None:
+    monkeypatch.setattr(
+        publisher,
+        "apply_reported_faculty_coauthors",
+        lambda *args, **kwargs: ({}, []),
+    )
+    monkeypatch.setattr(publisher, "require_reported_source_sync", lambda *args: False)
     monkeypatch.setattr(publisher, "bio_scholar_source_changed", lambda *args: False)
     monkeypatch.setattr(
         publisher, "_require_current_dataset_revision", lambda **kwargs: None
@@ -2088,9 +3284,67 @@ def test_publish_snapshot_holds_complete_profile_before_public_tables(
     )
     monkeypatch.setattr(
         publisher,
-        "reconcile_region_decisions",
-        lambda works, *args, **kwargs: (works, {"prior_revision": "a" * 40}),
+        "read_pinned_prior_people",
+        lambda **kwargs: ([{"person_id": "prior-bio"}], "a" * 64),
     )
+    monkeypatch.setattr(
+        publisher,
+        "require_prior_person_continuity",
+        lambda *args, **kwargs: {"status": "pass"},
+    )
+    receipt = {
+        "prior_revision": "a" * 40,
+        "prior_visible_observations": 0,
+        "current_visible_observations": int(released_gain),
+        "new_source_gains": int(released_gain),
+        **dict.fromkeys(
+            (
+                "reviewed_losses",
+                "verified_gains",
+                "reviewed_composite_observation_gains",
+                "reviewed_composite_observation_losses",
+                "approved_sullivan_held_losses",
+                "approved_sullivan_rekey_losses",
+                "approved_sullivan_additional_losses",
+                "approved_sullivan_binding_changes",
+                "unapproved_mapped_binding_changes",
+                "unexplained_losses",
+                "unexplained_gains",
+            ),
+            [],
+        ),
+    }
+    monkeypatch.setattr(
+        publisher,
+        "reconcile_region_decisions",
+        lambda works, *args, **kwargs: (works, receipt),
+    )
+    parent_map = tmp_path / "parent-publications.json"
+    parent_map.write_text('{"point_count":1,"points":[],"keywords":[]}')
+    freeze_calls = []
+
+    def pinned_parent(*args, **kwargs):
+        if released_gain:
+            pytest.fail("Mixed release must not load a held-only parent map")
+        assert kwargs["revision"] == "a" * 40
+        return str(parent_map)
+
+    monkeypatch.setitem(
+        sys.modules,
+        "huggingface_hub",
+        SimpleNamespace(hf_hub_download=pinned_parent),
+    )
+    monkeypatch.setattr(
+        publisher,
+        "build_map_artifact",
+        lambda *args, **kwargs: {"point_count": 1, "points": []},
+    )
+
+    def freeze(works, **kwargs):
+        freeze_calls.append(kwargs)
+        return works
+
+    monkeypatch.setattr(publisher, "preserve_held_only_topics", freeze)
     monkeypatch.setattr(publisher, "load_provisional_holds", lambda path: ())
     snapshot = tmp_path / "snapshots" / "source.parquet"
     cache_dir = tmp_path / "data" / "authors"
@@ -2224,10 +3478,13 @@ def test_publish_snapshot_holds_complete_profile_before_public_tables(
         lambda works: works.assign(keyword_id="k", detail_keyword_id="d"),
     )
     monkeypatch.setattr(
-        publisher, "exclude_low_information_regions", lambda works: works
+        publisher, "exclude_low_information_regions", lambda works, **kwargs: works
     )
 
+    atomic_calls = []
+
     def upload_dataset(*args, **kwargs):
+        atomic_calls.append(kwargs)
         releases_path.write_text("changed after decision load")
         return "commit", {"mode": "single_parent_commit"}
 
@@ -2256,6 +3513,112 @@ def test_publish_snapshot_holds_complete_profile_before_public_tables(
     assert result["profile_count"] == 0
     assert result["reviewed_metadata_corrections"] == 0
     assert result["profile_release_manifest_sha256"] == original_release_sha
+    assert bool(freeze_calls) is not released_gain
+    assert bool(atomic_calls[0]["held_topic_parent_artifact"]) is not released_gain
+    if not released_gain:
+        assert atomic_calls[0]["held_topic_parent_map_sha256"] == (
+            hashlib.sha256(parent_map.read_bytes()).hexdigest()
+        )
+
+
+@pytest.mark.parametrize("parent_digest", [None, "a" * 64])
+def test_atomic_stage_records_held_only_parent_map_parity(
+    monkeypatch, tmp_path, parent_digest
+) -> None:
+    class FakeDataset:
+        def to_parquet(self, path):
+            Path(path).write_bytes(b"staged parquet")
+
+    parent_map = {
+        "generated_at_utc": "2026-10-24T00:00:00+00:00",
+        "point_count": 0,
+        "keyword_count": 0,
+        "points": [],
+        "keywords": [],
+    }
+    candidate_map = {
+        **parent_map,
+        "generated_at_utc": "2026-10-25T00:00:00+00:00",
+    }
+
+    def write_map(*args, maps_dir, **kwargs):
+        maps_dir.mkdir(parents=True)
+        artifact_path = maps_dir / "publications.json"
+        manifest_path = maps_dir / "manifest.json"
+        artifact_path.write_text(json.dumps(candidate_map))
+        manifest_path.write_text("{}")
+        return artifact_path, manifest_path, candidate_map
+
+    readme = tmp_path / "README.md"
+    readme.write_text("Parent card")
+    monkeypatch.setitem(
+        sys.modules,
+        "huggingface_hub",
+        SimpleNamespace(hf_hub_download=lambda *args, **kwargs: str(readme)),
+    )
+    monkeypatch.setattr(publisher, "bio_scholar_source_changed", lambda *args: False)
+    monkeypatch.setattr(publisher, "_to_hub_dataset", lambda frame: FakeDataset())
+    monkeypatch.setattr(publisher, "_write_map_artifacts", write_map)
+    monkeypatch.setattr(
+        publisher,
+        "retain_held_only_parent_works",
+        lambda staged, **kwargs: (
+            tables["works"],
+            {name: 1 for name in publisher.DATASET_CONFIGS},
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "datasets",
+        SimpleNamespace(
+            Dataset=SimpleNamespace(from_parquet=lambda path: FakeDataset())
+        ),
+    )
+    monkeypatch.setattr(
+        publisher, "build_updated_dataset_card", lambda *args: "Staged card"
+    )
+    gates = []
+
+    def commit(*args, prewrite_gate, **kwargs):
+        gates.append(prewrite_gate)
+        return "commit", {"mode": "single_parent_commit"}
+
+    monkeypatch.setattr(publisher, "commit_atomic_release", commit)
+    kwargs = dict(
+        source_frame=pandas.DataFrame([{"source_type": "scholar"}]),
+        source_manifest={"snapshot_sha256": "not-the-Bio-snapshot"},
+        hf_token="token",
+        prior_revision="a" * 40,
+        generated_at_utc="2026-10-25T00:00:00+00:00",
+        continuity_receipt={
+            "prior_revision": "a" * 40,
+            "unexplained_losses": [],
+            "unexplained_gains": [],
+        },
+        repair_manifest_path=tmp_path / "repair.json",
+        provisional_holds={},
+        prior_profiles=[],
+        prior_people=[],
+        atomic_intent_sink=lambda intent: None,
+        held_topic_parent_artifact=parent_map,
+        held_topic_parent_map_sha256=parent_digest,
+    )
+    tables = {
+        name: pandas.DataFrame([{"value": 1}]) for name in publisher.DATASET_CONFIGS
+    }
+    if parent_digest is None:
+        with pytest.raises(ValueError, match="lacks pinned parent map digest"):
+            publisher._publish_atomic_release(tables, registry(), **kwargs)
+        assert not gates
+    else:
+        publisher._publish_atomic_release(tables, registry(), **kwargs)
+        assert gates[0]["held_only_topic_parity"] == {
+            "status": "pass",
+            "point_count": 0,
+            "keyword_count": 0,
+            "parent_map_sha256": parent_digest,
+            "exact_table_rows": {name: 1 for name in publisher.DATASET_CONFIGS},
+        }
 
 
 def test_physics_review_gate_blocks_held_raw_snapshot_before_enrichment(
@@ -2280,8 +3643,7 @@ def test_physics_review_gate_blocks_held_raw_snapshot_before_enrichment(
     )
     frame = pandas.DataFrame({"scholar_id": ["wJ_gQLoAAAAJ"]})
     monkeypatch.setattr(publisher, "load_registry", lambda *args: registry())
-    monkeypatch.setattr(publisher, "load_profile_releases", lambda path: ())
-    monkeypatch.setattr(publisher, "load_provisional_holds", lambda path: ())
+    stub_before_physics_review_gate(monkeypatch, frame)
     monkeypatch.setattr(publisher, "validate_doi_aliases", lambda *args: None)
     monkeypatch.setattr(
         publisher,
@@ -2299,6 +3661,51 @@ def test_physics_review_gate_blocks_held_raw_snapshot_before_enrichment(
     with pytest.raises(ValueError, match="source review is held"):
         publisher.publish_snapshot(
             snapshot_path,
+            tmp_path / "manifest.json",
+            hf_token="token",
+            prior_revision="a" * 40,
+            atomic_intent_sink=lambda intent: None,
+        )
+
+
+@pytest.mark.parametrize(
+    "scholar_id",
+    ["wJ_gQLoAAAAJ", publisher.BREIVIK_REVIEW_SCHOLAR_ID],
+)
+def test_physics_quality_gates_receive_only_released_rows(
+    monkeypatch, tmp_path, scholar_id
+) -> None:
+    frame = pandas.DataFrame({"scholar_id": [scholar_id]})
+    monkeypatch.setattr(
+        publisher, "_require_current_dataset_revision", lambda **kwargs: None
+    )
+    monkeypatch.setattr(publisher, "load_registry", lambda *args: registry())
+    monkeypatch.setattr(publisher, "validate_doi_aliases", lambda *args: None)
+    monkeypatch.setattr(
+        publisher,
+        "validate_snapshot",
+        lambda *args, **kwargs: (
+            frame,
+            {"created_at_utc": "now", "snapshot_sha256": "test-snapshot"},
+        ),
+    )
+    stub_before_physics_review_gate(monkeypatch, frame)
+    monkeypatch.setattr(
+        publisher,
+        "select_released_observations",
+        lambda *args, **kwargs: (frame.iloc[:0].copy(), [], set()),
+    )
+
+    class AfterQualityGates(Exception):
+        pass
+
+    def next_gate(*args, **kwargs):
+        raise AfterQualityGates
+
+    monkeypatch.setattr(publisher, "select_released_person_observations", next_gate)
+    with pytest.raises(AfterQualityGates):
+        publisher.publish_snapshot(
+            tmp_path / "snapshots" / "snapshot.parquet",
             tmp_path / "manifest.json",
             hf_token="token",
             prior_revision="a" * 40,
@@ -2350,6 +3757,99 @@ def test_physics_review_gate_requires_valid_released_status(tmp_path) -> None:
 
     status_path.write_text(json.dumps(ready))
     publisher._require_physics_review_ready(frame, snapshot_path, exclusions)
+
+
+def test_physics_review_gate_releases_only_source_bound_schumacher(tmp_path) -> None:
+    snapshot_path = tmp_path / "snapshots" / "snapshot.parquet"
+    status_path = tmp_path / "status" / publisher.PHYSICS_REVIEW_STATUS_NAME
+    status_path.parent.mkdir()
+    ledger_path = tmp_path / "status" / "schumacher-review.json"
+    ledger_bytes = json.dumps(
+        {
+            "scholar_id": "LibSWRMAAAAJ",
+            "reviewed_exclusion_count": 1,
+            "provisional_hold_count": 2,
+        }
+    ).encode()
+    ledger_path.write_bytes(ledger_bytes)
+    decision = {
+        "map_quality_hold": False,
+        "producer_review_ready": True,
+        "unresolved_exact_ids": [],
+        "reviewed_exclusion_count": 1,
+        "provisional_hold_count": 2,
+        "review_ledger_path": "status/schumacher-review.json",
+        "review_ledger_sha256": hashlib.sha256(ledger_bytes).hexdigest(),
+    }
+    status = {
+        "batch": publisher.PHYSICS_REVIEW_BATCH,
+        "map_quality_hold": True,
+        "producer_review_ready": False,
+        "unresolved_exact_ids": ["wJ_gQLoAAAAJ:held"],
+        "paired_producer_review_count_by_profile": {
+            "LibSWRMAAAAJ": 1,
+            "wJ_gQLoAAAAJ": 0,
+        },
+        "paired_profile_release_ready": {"LibSWRMAAAAJ": decision},
+    }
+    status_path.write_text(json.dumps(status))
+    exclusions = {("LibSWRMAAAAJ", "LibSWRMAAAAJ:reviewed"): object()}
+    schumacher = pandas.DataFrame({"scholar_id": ["LibSWRMAAAAJ"]})
+    publisher._require_physics_review_ready(schumacher, snapshot_path, exclusions)
+
+    both = pandas.DataFrame({"scholar_id": ["LibSWRMAAAAJ", "wJ_gQLoAAAAJ"]})
+    with pytest.raises(ValueError, match="wJ_gQLoAAAAJ"):
+        publisher._require_physics_review_ready(both, snapshot_path, exclusions)
+
+    ledger_path.write_bytes(ledger_bytes + b" ")
+    with pytest.raises(ValueError, match="profile review ledger changed"):
+        publisher._require_physics_review_ready(schumacher, snapshot_path, exclusions)
+    ledger_path.write_bytes(ledger_bytes)
+
+    for change in (
+        {"map_quality_hold": True},
+        {"producer_review_ready": False},
+        {"unresolved_exact_ids": ["LibSWRMAAAAJ:held"]},
+    ):
+        status["paired_profile_release_ready"]["LibSWRMAAAAJ"] = {
+            **decision,
+            **change,
+        }
+        status_path.write_text(json.dumps(status))
+        with pytest.raises(ValueError, match="source review is held"):
+            publisher._require_physics_review_ready(
+                schumacher, snapshot_path, exclusions
+            )
+
+    for change in (
+        {"review_ledger_path": None},
+        {"review_ledger_path": "status/../schumacher-review.json"},
+        {"review_ledger_sha256": None},
+        {"review_ledger_sha256": "short"},
+    ):
+        status["paired_profile_release_ready"]["LibSWRMAAAAJ"] = {
+            **decision,
+            **change,
+        }
+        status_path.write_text(json.dumps(status))
+        with pytest.raises(ValueError, match="invalid profile review ledger"):
+            publisher._require_physics_review_ready(
+                schumacher, snapshot_path, exclusions
+            )
+
+    for change in (
+        {"reviewed_exclusion_count": 2},
+        {"provisional_hold_count": 3},
+    ):
+        status["paired_profile_release_ready"]["LibSWRMAAAAJ"] = {
+            **decision,
+            **change,
+        }
+        status_path.write_text(json.dumps(status))
+        with pytest.raises(ValueError, match="profile review ledger differs"):
+            publisher._require_physics_review_ready(
+                schumacher, snapshot_path, exclusions
+            )
 
 
 def test_publish_snapshot_corrects_metadata_before_embedding(
@@ -2454,6 +3954,7 @@ def test_breivik_gate_blocks_current_hold_before_enrichment(
     )
     frame = pandas.DataFrame({"scholar_id": [publisher.BREIVIK_REVIEW_SCHOLAR_ID]})
     monkeypatch.setattr(publisher, "load_registry", lambda *args: registry())
+    stub_before_physics_review_gate(monkeypatch, frame)
     monkeypatch.setattr(publisher, "validate_doi_aliases", lambda *args: None)
     monkeypatch.setattr(
         publisher,
@@ -2579,6 +4080,56 @@ def test_workflow_url_and_argument_parser(monkeypatch, tmp_path) -> None:
     assert args.max_age_days == publisher.DEFAULT_MAX_AGE_DAYS
 
 
+@pytest.mark.parametrize("explicit_manifest", [True, False])
+def test_main_uses_trusted_chemistry_manifest_from_workspace_root(
+    monkeypatch, tmp_path, explicit_manifest: bool
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    manifest = Path("source/data/curated/scholar-chem-region-review.json")
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text("reviewed")
+    monkeypatch.setenv(publisher.HF_TOKEN_ENV, "token")
+    monkeypatch.setattr(publisher, "load_registry", lambda *args: registry())
+    monkeypatch.setattr(
+        publisher,
+        "validate_snapshot",
+        lambda *args, **kwargs: (pandas.DataFrame(), {}),
+    )
+    monkeypatch.setattr(publisher, "validate_math_coverage", lambda *args, **kwargs: {})
+    monkeypatch.setattr(publisher, "validate_coverage", lambda **kwargs: {})
+    seen = []
+
+    def publish(*args, **kwargs):
+        chem_review = kwargs["chem_region_review_path"]
+        seen.append(chem_review)
+        if not chem_review.is_file():
+            raise FileNotFoundError(f"Chemistry review is missing: {chem_review}")
+        return {"works": 4}
+
+    monkeypatch.setattr(publisher, "publish_snapshot", publish)
+    cli = [
+        "--snapshot",
+        "snapshot/snapshots/cmu-engineering-publications.parquet",
+        "--manifest",
+        "snapshot/snapshots/cmu-engineering-publications.parquet.manifest.json",
+        "--prior-revision",
+        "a" * 40,
+        "--status-file",
+        str(tmp_path / "status.json"),
+    ]
+    if explicit_manifest:
+        cli.extend(["--chem-region-review-manifest", str(manifest)])
+    result = publisher.main(cli)
+    assert result == (0 if explicit_manifest else 1)
+    assert seen == [
+        manifest if explicit_manifest else publisher.DEFAULT_CHEM_REGION_REVIEW_PATH
+    ]
+    status = json.loads((tmp_path / "status.json").read_text())
+    assert status["status"] == ("success" if explicit_manifest else "failure")
+    if not explicit_manifest:
+        assert status["error_type"] == "FileNotFoundError"
+
+
 @pytest.mark.parametrize(
     ("with_token", "region_failure", "expected"),
     [(True, False, 0), (True, True, 1), (False, False, 1)],
@@ -2653,6 +4204,53 @@ def test_main_always_writes_terminal_status(
         }
 
 
+def test_main_persists_presentation_drift_failure_receipt(
+    monkeypatch, tmp_path
+) -> None:
+    status_path = tmp_path / "status.json"
+    monkeypatch.setenv(publisher.HF_TOKEN_ENV, "token")
+    monkeypatch.setattr(publisher, "load_registry", lambda *args: registry())
+    monkeypatch.setattr(
+        publisher,
+        "validate_snapshot",
+        lambda *args, **kwargs: (pandas.DataFrame(), {}),
+    )
+    monkeypatch.setattr(
+        publisher,
+        "validate_math_coverage",
+        lambda *args, **kwargs: {"complete_scholar_profiles": 1},
+    )
+    monkeypatch.setattr(
+        publisher,
+        "validate_coverage",
+        lambda **kwargs: {"legacy_profiles": 0, "complete_profiles": 1},
+    )
+    receipt = {"status": "review_required", "report_sha256": "exact-report"}
+
+    def reject_release(*args, **kwargs):
+        raise publisher.PresentationDriftError(receipt, "material drift")
+
+    monkeypatch.setattr(publisher, "publish_snapshot", reject_release)
+    assert (
+        publisher.main(
+            [
+                "--snapshot",
+                str(tmp_path / "snapshot.parquet"),
+                "--manifest",
+                str(tmp_path / "manifest.json"),
+                "--prior-revision",
+                "a" * 40,
+                "--status-file",
+                str(status_path),
+            ]
+        )
+        == 1
+    )
+    status = json.loads(status_path.read_text())
+    assert status["status"] == "failure"
+    assert status["presentation_drift"] == receipt
+
+
 def test_main_persists_ambiguous_hub_write_reconciliation_receipt(
     monkeypatch, tmp_path
 ) -> None:
@@ -2708,3 +4306,88 @@ def test_main_persists_ambiguous_hub_write_reconciliation_receipt(
     assert status["atomic_release_reconciliation"] == receipt
     assert status["atomic_release_intent"]["intent_status"] == "before_write"
     assert "artifact_commit" not in status
+
+
+def test_reviewed_canonical_binding_requires_matching_eligible_parent() -> None:
+    work_id = "work-" + "a" * 64
+    key = ("ownerAAAAJ", "ownerAAAAJ:row")
+    context = ReviewedContext(
+        publication_type="conference_paper",
+        document_id="",
+        reason="Exact reviewed reuse.",
+        evidence_url="https://example.test/evidence",
+        verified_at="2026-11-15",
+        expected_title="Existing Paper",
+        expected_year=2026,
+        verified_doi="10.1234/existing",
+        collaboration_eligible=True,
+        canonical_work_id=work_id,
+    )
+    profiles = pandas.DataFrame(
+        [
+            {
+                "scholar_id": key[0],
+                "author_pub_id": key[1],
+                "title": "Existing Paper",
+                "work_id": work_id,
+                "work_match_method": "reviewed_canonical_binding",
+            }
+        ]
+    )
+    publisher._validate_reviewed_canonical_bindings(
+        profiles,
+        {key: context},
+        [
+            {
+                "work_id": work_id,
+                "title": "Existing Paper",
+                "doi": "",
+                "map_eligible": True,
+            }
+        ],
+    )
+    with pytest.raises(ValueError, match="eligible parent work"):
+        publisher._validate_reviewed_canonical_bindings(
+            profiles,
+            {key: context},
+            [
+                {
+                    "work_id": work_id,
+                    "title": "Different Paper",
+                    "doi": "",
+                    "map_eligible": True,
+                }
+            ],
+        )
+    with pytest.raises(ValueError, match="duplicate work IDs"):
+        publisher._validate_reviewed_canonical_bindings(
+            profiles,
+            {key: context},
+            [
+                {"work_id": work_id, "title": "Existing Paper"},
+                {"work_id": work_id, "title": "Existing Paper"},
+            ],
+        )
+    with pytest.raises(ValueError, match="one selected observation"):
+        publisher._validate_reviewed_canonical_bindings(
+            pandas.concat([profiles, profiles], ignore_index=True),
+            {key: context},
+            [{"work_id": work_id, "title": "Existing Paper"}],
+        )
+    with pytest.raises(ValueError, match="DOI conflicts"):
+        publisher._validate_reviewed_canonical_bindings(
+            profiles,
+            {key: context},
+            [
+                {
+                    "work_id": work_id,
+                    "title": "Existing Paper",
+                    "doi": "10.1234/different",
+                    "map_eligible": True,
+                }
+            ],
+        )
+    publisher._validate_reviewed_canonical_bindings(
+        pandas.DataFrame({"value": [1]}), {key: context}, []
+    )
+    publisher._validate_reviewed_canonical_bindings(profiles, {}, [])
