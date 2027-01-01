@@ -37,8 +37,12 @@ Two older `Noha ElGarem` manifestations are preserved as **unresolved alias
 candidates**, not assigned to CMU's Abdelghany: a [2015 Springer chapter](https://doi.org/10.1007/978-3-319-17296-5_18)
 with Nefertiti Megahed and Jay A. Wood, and an [Anglisticum proceedings
 article](https://www.anglisticum.org.mk/index.php/IJLLIS/article/view/698)
-in a 2013 issue posted in 2016. Shared Cairo coding research and coauthors
-make a surname change plausible, but no primary source directly attests it.
+in a 2013 issue posted in 2016. The two ElGarem sources give the same Cairo
+University affiliation and correspondence address. The June 2015 Lens program
+and slides identify Noha Abdelghany as a Cairo University presenter, and the
+abstract names N. Megahed as coauthor of work related to their 2017 article.
+`cairo-byline-evidence.json` records these source links. The cross-surname
+attribution remains unresolved. [Springer author information](https://link.springer.com/chapter/10.1007/978-3-319-17296-5_18), [Anglisticum first page](https://anglisticum.org.mk/index.php/IJLLIS/article/download/698/840#page=1), [Lens conference abstracts](https://leroy.perso.math.cnrs.fr/Congres%202015/ABSTRACTS2015.pdf#page=2)
 A [University of Toronto story](https://defygravitycampaign.utoronto.ca/news-and-stories/martin-shubik-graduate-award-mathematics/)
 describes a Noha ElGarem earning an MSc in 2022, so a separate researcher
 remains possible. The December 2026 Canadian Mathematical Society participant

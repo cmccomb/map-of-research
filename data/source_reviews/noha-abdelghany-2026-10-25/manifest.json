@@ -26,6 +26,12 @@
       "bytes": 5654,
       "sha256": "e8a9a4a539fc314065ceebf93c4e93c119ca96815e4c20207818528a09201692"
     },
+    "cairo-byline-evidence.json": {
+      "source": "Springer author information, Anglisticum first page, and Lens 2015 conference program",
+      "kind": "derived_cairo_byline_context",
+      "bytes": 1306,
+      "sha256": "09d100951a5e7d36e25a3ebb5fc814c89b15370c166468bebbda7d12481fac6b"
+    },
     "candidate-crosswalk-5.csv": {
       "source": "All primary and discovery sources enumerated in manifest",
       "kind": "derived_held_candidate_crosswalk",
@@ -77,8 +83,8 @@
     "identity-and-attribution-review.json": {
       "source": "Cross-source identity and attribution audit",
       "kind": "derived_review_decisions",
-      "bytes": 1949,
-      "sha256": "4cdbf73abd891ada4dc88d8780d68e0bdd81414a063eb097f83e6dfe794b953e"
+      "bytes": 2182,
+      "sha256": "3dc0a97bc4aed7d1042fba7fa34b4567d9b26b65b41419e5e10540364c11a82a"
     },
     "jacodesmath-2017-pdf-index.json": {
       "source": "https://jacodesmath.com/index.php/jacodesmath/article/download/61/53/103",

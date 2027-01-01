@@ -185,6 +185,18 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         and "lower bound" in review["completeness"],
         "identity or completeness hold changed",
     )
+    cairo = _json(root / "cairo-byline-evidence.json")
+    conference = cairo["abdelghany_conference_context"]
+    _require(
+        cairo["elgarem_same_correspondence_address"] is True
+        and cairo["alias_attribution"] == "unresolved"
+        and cairo["graph_eligible"] is False
+        and conference["presenter"] == "Noha Abdelghany"
+        and conference["coauthor_in_abstract"] == "N. Megahed"
+        and conference["affiliation"] == "Cairo University"
+        and conference["related_article_doi"] == crossref_2017["DOI"].lower(),
+        "Cairo byline evidence or attribution boundary changed",
+    )
     with (root / "candidate-crosswalk-5.csv").open(newline="") as source:
         candidates = list(csv.DictReader(source))
     _require(len(candidates) == 5, "candidate count changed")
@@ -196,6 +208,16 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         [row["attribution_status"] for row in candidates]
         == ["confirmed_person_candidate"] * 3 + ["unresolved_alias_candidate"] * 2,
         "unresolved alias cannot be promoted",
+    )
+    _require(
+        [
+            item["candidate_id"]
+            for item in cairo["elgarem_sources"]
+            if item["author"] == "Noha ElGarem"
+            and item["affiliation"] == "Cairo University"
+        ]
+        == [row["candidate_id"] for row in candidates[3:]],
+        "Cairo evidence must bind both held ElGarem candidates",
     )
     _require(
         [row["reviewed_genre"] for row in candidates[:3]]
