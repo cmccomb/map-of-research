@@ -1,9 +1,9 @@
 {
-  "artifact_commit": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
+  "artifact_commit": "c3bf322ff4a207f4e98794742320886af2f1910f",
   "atomic_release": {
-    "artifact_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
-    "commit_message": "Publish central research dataset atomically\n\nRelease-Intent-Nonce: 9ba41df07d764592b8fb7b0c44ea3e06",
-    "commit_nonce": "9ba41df07d764592b8fb7b0c44ea3e06",
+    "artifact_revision": "c3bf322ff4a207f4e98794742320886af2f1910f",
+    "commit_message": "Publish reviewed pending publication placements\n\nRelease-Intent-Nonce: ad1b3e49c2724e7abecfce52cd766249",
+    "commit_nonce": "ad1b3e49c2724e7abecfce52cd766249",
     "committed_files": [
       "README.md",
       "authorships/train-00000-of-00001.parquet",
@@ -15,23 +15,24 @@
     ],
     "hosted_file_bytes_match_prewrite": true,
     "mode": "single_parent_commit",
-    "parent_revision": "3efd69136884783b2315110c0aa3f1b174339612",
+    "parent_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
     "prewrite_gate": {
-      "gate": "full-source-and-region-continuity-v1",
-      "map_points": 53626,
+      "approval_sha256": "753a8ccc6e916e0ee69cb57e442285bcaef73852e421cadd9749e909484045a4",
+      "gate": "exact-reviewed-pending-placement-v1",
+      "map_points": 54229,
       "presentation_drift": {
-        "candidate_map_sha256": "6c75ccfc4823800223b62ce754444657a4a361e39399793fb1fc5a5e5f759ece",
+        "candidate_map_sha256": "da9160225702ed7d00870259d73220089233bf26a91086cd216d5a076bbefcea",
         "material_reasons": [],
-        "parent_map_sha256": "208b24a9c838ecfbf7a905c501480fce54fdfe722d2cdbc1a723745694cc62ec",
+        "parent_map_sha256": "6c75ccfc4823800223b62ce754444657a4a361e39399793fb1fc5a5e5f759ece",
         "point_counts": {
-          "added": 0,
-          "candidate": 53626,
+          "added": 603,
+          "candidate": 54229,
           "parent": 53626,
           "removed": 0,
           "retained": 53626
         },
-        "prior_revision": "3efd69136884783b2315110c0aa3f1b174339612",
-        "report_sha256": "f6cb7e03eddf1095c05b10639e0d62930eff28bb7c9c54cca35056a47b9fb6e4",
+        "prior_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
+        "report_sha256": "ad574400dda1aa3fb430c6be4f5be868a4e26dda7231c7f321c2b28c99f5e94c",
         "retained": {
           "broad_semantic_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "broad_semantic_label_changes": 0,
@@ -58,137 +59,149 @@
         "top_broad_label_transitions": [],
         "top_detail_label_transitions": []
       },
-      "presentation_preservation": {
-        "candidate_map_content_sha256": "ac11327f599748d3252bd3b3f6a12d7d0b3fda9dabe0af4fd0f32819e9b14e00",
-        "excluded_new_work_reasons": {},
-        "held_new_points": 45,
-        "held_new_work_ids": [
-          "work-00ed8c5d9f27e87647685726c1b321feac176df075322987db37ba7cdf026535",
-          "work-0bb3facb4bd0f95010c3338d0c45d7e1fb3ccac5694a351f2d04b3edac7427c4",
-          "work-14bed80cd6dbe1b5ea2c084fb4fb1b30df074f291b6fd3c9d9bdc36d8afd0e40",
-          "work-185c462a888aa65c63125d8e67b43202e85c8cbf3bcdc4cf681a34b88e22a493",
-          "work-1cc55e9ccee0b4141edec9ec5caf3b5c007e182060ae1e88aff5d1d558504452",
-          "work-22f943f0b6e7c49a101e067436db512e5028994079ae6bd7206b9ab4dcf7c4f6",
-          "work-2a721cdbee096d6e046c9bae6c8b547ebd43cb0260bc3ea24860bb60b3d32ad4",
-          "work-2a76e60255d770bf91666a4d5b9e03cbb161e292f88cac3e4fbfc6ba8ab67e95",
-          "work-2eeeb40dfc950cfe1df7f6ce7e90886e8222bdec142ef549e3b77cbc64577d74",
-          "work-302487859158f1ecb86ebdc2211407402db3951a6aa3ea001beb12b6c9d6357d",
-          "work-31a690711d1870aa24b86dff9e4157fd2e9e7eaf0f93fc15dd81ce40df44fca9",
-          "work-34b562232750e350fc4ca4e87acba7cf49acfac1047f8d9d6674becb9433067b",
-          "work-37ba6270eb9c8fdf4448120bfcc39396d80443823ae12ade8c7d849a39d20446",
-          "work-43a36dd26957dd9ae2711da831bab72a801bb3147ac283b2a012c900e0da46f4",
-          "work-575e7b05d9ba8552950b7dab1d03f4c544dcefd73b1d433a8d1363d2681763cd",
-          "work-57a5bd0126b0a56305634d1379375a5fc9d711db08f3dc9ad1dc47ec9b8c0292",
-          "work-5aeaf59efbb71ff85505c95015ac41f09264e4e51e06d4ae899c1666ec30ea42",
-          "work-5f6b4977870a073f3fc298c058380691c1788e1d8fb5d8cf8efb1363a3b33183",
-          "work-6004d7452ef077afad2bb1f6e276b71f0a516106d6542675ac2b67f9d90fba07",
-          "work-670e3e1e41a6f226d122af3f00e995a0433886da2c6244e9269d73ff65579df6",
-          "work-6e3039528d0c2d333e00f9a46d264c557c3f778f90ac4122a4e48b145188792c",
-          "work-70aba9e0611c2ee1ea90c85573cd88e6e204a080706f3715cdb67af1c096c50e",
-          "work-78514f93733b049780f5db87603b1799fbc30360cef2213a44b1222a6bed7564",
-          "work-793efefbdc138fb3a436d117fb113f5134f230790b8d7470ea356012a931f83b",
-          "work-8663186da6012e69bdcf00431c9d59ef0a9efdc3d45e28d7b591ce2503db7d93",
-          "work-89d34b9974b3782d34ec36a339f5f335aa290e626f92a56c8c751e3b98b00867",
-          "work-93378080e271aac79b2ffc315bede4e8a8315e1d0c400a0d44a75fdf6c02dcc5",
-          "work-9c1494aea51dd5837e4370d239559e95d8a8a499b50c8b68ccdb04318e65dc8e",
-          "work-9e3a0b922d100e283aaf67888c93b18254283a8d05033a5bafd7b32916788459",
-          "work-a8c1e1c0ac0a7bfbb28e5e4902056a56db2c28ddc42154015c5e3c3ad93d8939",
-          "work-a9740ec1d2f49fb1f86967c97acd7e0876158a419a6254e9a007539fe80da1de",
-          "work-aa875c0c5db5325f482a1b217c593aa06b2de3633e4c2014be905f406fb48905",
-          "work-bc3ba71c7016623ae45a28873b65fce2aad370cb8b7f609922ced44d1f552807",
-          "work-be7219ac3d8b3c259e4802ef24f808ebc6021109c1c8a121f17f524f98afe236",
-          "work-c092cf6967ef905004e324bab5a5aaba094f4f289d9ea413c49688042d306bdc",
-          "work-c8427b76e32d38a67fe44f76e1f7c56da05b2dcc4a00cf6d46a3b8006d6b48d2",
-          "work-cdbaaeeda45256db00222b451785a00e46870b000a4a7212f594fc7babf9e996",
-          "work-cfd78af1067265bcb3c120eb47272df9535d7eac441269a1c28464f997023771",
-          "work-d09fe1947909ae9ffb8fbc4f27a5f262585b094d3118f4fa1767e5a1ce6e1b32",
-          "work-d5261d4059ce21ba52f3d7989694003551edd7b40acf0340a226a96a3ab4fe1c",
-          "work-ddb98933e9da1f7ddbb6a86891c260a21e036d03a14157f92b40d948aa7fcd6c",
-          "work-e05c4e46c09218e9fa6f277c869fce7e32e548709d97947b98441081369f89a6",
-          "work-e30a8deefdd4fd978e66be6ca4b6d777ce5710f7c5daa803936d912a9f2f1105",
-          "work-fab4b261e9381a3e348cc703f464259c18eccc3938ced29c219efa57f376be4d",
-          "work-feee6e2da055f2251d76b03418651cab4732906fdd7d7f5fad848b9b1901163f"
-        ],
-        "new_point_count": 45,
-        "new_work_ids_sha256": "6f2fcd06e300e7be3bd0a0a54daded222c3d38b3d956a658379ac2f13305308f",
-        "parent_map_sha256": "208b24a9c838ecfbf7a905c501480fce54fdfe722d2cdbc1a723745694cc62ec",
-        "placed_new_coordinates_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "placed_new_points": 0,
-        "placed_new_work_ids": [],
-        "prior_revision": "3efd69136884783b2315110c0aa3f1b174339612",
-        "reported_coauthor_source_sha256": "62ec2ab428b9042eae6833deafac8e2485594f6a2fcc91be2c6d2761e1eb3ebb",
-        "retained_blank_source_url_work_ids": [
-          "work-007abca69c34341e5ed395edb21a11191e56e9a2c27c12b47225d14624a16872",
-          "work-017930359d1cb9fc4ec8795ed8db9d6eae7b4ff922a78a6642405ba5f8d78f07",
-          "work-0e4bf6bff6723b142e1a6851ae8a252dec31b33af151ecddd1d1888c941d5d4e",
-          "work-17fd7c0a7988300952973de8d726bc179dad4ff34d6078f7782d4036a55fbf04",
-          "work-282f85a46ef8b899815fbccd63663daa863ac24577fe78fb5e39f358b106178d",
-          "work-2ef7c7587342370ef7ff0de44d53c01fd9eae481a5df8bec63b90a072b2b97ae",
-          "work-30b467af772ad3fac183a9de283c085760386b5956ac2b729299b7dbaa1545ba",
-          "work-4b51c0b48dcedc18e7b6b14a7813506c8410272dd9635296d02c9ed9ee916f8c",
-          "work-7870d8ef6277a9b27adc782b9c86c004a39bb75dca3206ad55d428553b4c57f6",
-          "work-8cdeb4835c97c3d9634090ef09ded6ba869f164f5e3ad16d6b8ea8a66820d667",
-          "work-a7f35b07ab79912f631ec0cd5e5780449f33c5fa29a4129ecb40d952b7cc63e4",
-          "work-ada809db08ec05536bc5ea4a09a384f81bbfa5b926f9552a6f2fc82e5509fc91",
-          "work-d771a18285f600680de447871342337fdbc0606181aac66c2c3ccf39bc9ba98a",
-          "work-d870a3730cad0a5552139a2a76b1493dee4ce1e72519c2ebb157bf7327216b94",
-          "work-dbb82e95f761f0199ad3bfb1e11dc2bd45b5bbdef9c5791b9bea6c9778b73ddf",
-          "work-dbbec78d2c2b22b146d7e3d482228bf3a63c6f56bace7061e1ff00b7677e5659",
-          "work-e80f47db780844c0dfe73e23a5565c89cee07a7557fed92fb6b26a83ce34eef8",
-          "work-ed64640e8c4141555a19b2b179c6dee17310d70545ec75b842177d9fe4219491"
-        ],
-        "retained_point_count": 53626,
-        "review_sha256": "01aa917ee741916f573e4bc1e08e781cfecef0da09161595b79974688e4108c2",
-        "schema_version": 1,
-        "selected_ids_sha256": "7b0234a8a180774e178d0c074c61ae540d069e1ee1c82cf91bc656d7216fbfae",
-        "source_snapshot_sha256": "d6ec310a56c3161a25567cdbd4ca49eda816719293fdadf2a532aa1fefdcdcb3",
-        "status": "parent_frozen_new_points_reviewed"
+      "prior_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
+      "promotion": {
+        "pending_publication_count": 978,
+        "promoted_count": 603,
+        "public_subset_count": 53,
+        "work_ids_sha256": "a3b4bcfe09d19d6edf946b79b3cf4b8e9a87dd0141e734e1f29966311fdb340f"
       },
-      "prior_person_continuity": {
-        "changed_people": {
-          "person-williamwcohen-c58db582": [
-            "mapped_work_count",
-            "publication_observation_count",
-            "scholar_observation_count",
-            "unique_work_count"
-          ]
-        },
-        "gate": "exact-prior-person-continuity-v1",
-        "parent_people_sha256": "a80cdd84ae0986021806ab77341d5b5d18e7e65ed5a9db52fc88d025f267c1cb",
-        "prior_person_count": 2001,
-        "prior_revision": "3efd69136884783b2315110c0aa3f1b174339612",
-        "producer_people_registry_sha256": "3f3e0eb155e094af3f3c10961da2a16475fefcc964229a9c77d997b0d9b907c9",
-        "review_sha256": null,
-        "source_snapshot_sha256": "d6ec310a56c3161a25567cdbd4ca49eda816719293fdadf2a532aa1fefdcdcb3",
-        "status": "pass"
-      },
-      "prior_revision": "3efd69136884783b2315110c0aa3f1b174339612",
-      "raw_rows": 72079,
       "source_snapshot_sha256": "d6ec310a56c3161a25567cdbd4ca49eda816719293fdadf2a532aa1fefdcdcb3",
+      "stage_sha256_by_path": {
+        "README.md": "fde0814d58dee83f77ce56d0927711f02a54892645f8a56926938cd03d31d44c",
+        "authorships/train-00000-of-00001.parquet": "d279d6726c9412d3a969a2a981a0fa91a59040ea4ed03b0f425318742078511a",
+        "maps/manifest.json": "e202d642c4d961e19e5cf040d2a225d3384dd3d63e5401b2f4784286200e28f2",
+        "maps/publications.json": "da9160225702ed7d00870259d73220089233bf26a91086cd216d5a076bbefcea",
+        "people/train-00000-of-00001.parquet": "7191e310090e2559065a37f629bb0ff80b8a82c54edf0ea42bc8a151e1267f0d",
+        "profile_publications/train-00000-of-00001.parquet": "c4b23dca9f290f607efad150ad584c782af5d84f617ca3b8f183db61ea272040",
+        "works/train-00000-of-00001.parquet": "522d57e51db41d3671b2e7fa75c175141ba764b8ae0ed45fe07d21a305275df5"
+      },
       "status": "pass"
     },
     "release_context": {
-      "producer_commit": "a2ff53c5d17234e14347d4484a5e8d71cbcadfed",
-      "snapshot_commit": "754033c8bed017d98d638d48154c03ad7e0a5aac",
-      "workflow_url": "https://github.com/cmccomb/map-of-research/actions/runs/50896721932"
+      "producer_commit": "46c7fb8d0242f0d29d1804ac51806e06618f050d",
+      "snapshot_commit": "6e5f4a0b8e2c2b15c183bec8ce2c40c62b1ed052",
+      "workflow_url": "https://github.com/cmccomb/map-of-research/actions/runs/53188446971"
     },
     "sha256_by_path": {
-      "README.md": "0768b8db5fa117ce23f64c43083457f00fb84b29c81dd5859977e35f4d7f2dd1",
+      "README.md": "fde0814d58dee83f77ce56d0927711f02a54892645f8a56926938cd03d31d44c",
       "authorships/train-00000-of-00001.parquet": "d279d6726c9412d3a969a2a981a0fa91a59040ea4ed03b0f425318742078511a",
-      "maps/manifest.json": "4c59a91a3054f136978ef66155e53739c78abe6c70690905457a8fce727ebd8f",
-      "maps/publications.json": "6c75ccfc4823800223b62ce754444657a4a361e39399793fb1fc5a5e5f759ece",
+      "maps/manifest.json": "e202d642c4d961e19e5cf040d2a225d3384dd3d63e5401b2f4784286200e28f2",
+      "maps/publications.json": "da9160225702ed7d00870259d73220089233bf26a91086cd216d5a076bbefcea",
       "people/train-00000-of-00001.parquet": "7191e310090e2559065a37f629bb0ff80b8a82c54edf0ea42bc8a151e1267f0d",
       "profile_publications/train-00000-of-00001.parquet": "c4b23dca9f290f607efad150ad584c782af5d84f617ca3b8f183db61ea272040",
-      "works/train-00000-of-00001.parquet": "b59ee35f1ed76eddf0745816cb5fc2842e573ce608e0dee516f09b7b9987cca9"
+      "works/train-00000-of-00001.parquet": "522d57e51db41d3671b2e7fa75c175141ba764b8ae0ed45fe07d21a305275df5"
     },
     "size_by_path": {
       "README.md": 10439,
       "authorships/train-00000-of-00001.parquet": 19273676,
-      "maps/manifest.json": 12253,
-      "maps/publications.json": 50319541,
+      "maps/manifest.json": 3610,
+      "maps/publications.json": 50725387,
       "people/train-00000-of-00001.parquet": 671828,
       "profile_publications/train-00000-of-00001.parquet": 260338610,
-      "works/train-00000-of-00001.parquet": 265669121
+      "works/train-00000-of-00001.parquet": 236364630
+    }
+  },
+  "atomic_release_intent": {
+    "artifact_revision": "c3bf322ff4a207f4e98794742320886af2f1910f",
+    "commit_message": "Publish reviewed pending publication placements\n\nRelease-Intent-Nonce: ad1b3e49c2724e7abecfce52cd766249",
+    "commit_nonce": "ad1b3e49c2724e7abecfce52cd766249",
+    "committed_files": [
+      "README.md",
+      "authorships/train-00000-of-00001.parquet",
+      "maps/manifest.json",
+      "maps/publications.json",
+      "people/train-00000-of-00001.parquet",
+      "profile_publications/train-00000-of-00001.parquet",
+      "works/train-00000-of-00001.parquet"
+    ],
+    "intent_status": "commit_returned_unverified",
+    "mode": "single_parent_commit",
+    "parent_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
+    "prewrite_gate": {
+      "approval_sha256": "753a8ccc6e916e0ee69cb57e442285bcaef73852e421cadd9749e909484045a4",
+      "gate": "exact-reviewed-pending-placement-v1",
+      "map_points": 54229,
+      "presentation_drift": {
+        "candidate_map_sha256": "da9160225702ed7d00870259d73220089233bf26a91086cd216d5a076bbefcea",
+        "material_reasons": [],
+        "parent_map_sha256": "6c75ccfc4823800223b62ce754444657a4a361e39399793fb1fc5a5e5f759ece",
+        "point_counts": {
+          "added": 603,
+          "candidate": 54229,
+          "parent": 53626,
+          "removed": 0,
+          "retained": 53626
+        },
+        "prior_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
+        "report_sha256": "ad574400dda1aa3fb430c6be4f5be868a4e26dda7231c7f321c2b28c99f5e94c",
+        "retained": {
+          "broad_semantic_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "broad_semantic_label_changes": 0,
+          "coordinate_changes": 0,
+          "coordinate_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "detail_semantic_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "detail_semantic_label_changes": 0,
+          "new_broad_region_labels": [],
+          "pca_distance_median": 0.0,
+          "pca_distance_over_0_1": 0,
+          "pca_distance_p95": 0.0,
+          "retired_broad_region_labels": [],
+          "topic_id_changes": 0,
+          "topic_id_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "tsne_distance_max": 0.0,
+          "tsne_distance_median": 0.0,
+          "tsne_distance_over_0_1": 0,
+          "tsne_distance_p95": 0.0,
+          "tsne_distance_p99": 0.0
+        },
+        "schema_version": 1,
+        "source_snapshot_sha256": "d6ec310a56c3161a25567cdbd4ca49eda816719293fdadf2a532aa1fefdcdcb3",
+        "status": "pass_no_material_drift",
+        "top_broad_label_transitions": [],
+        "top_detail_label_transitions": []
+      },
+      "prior_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
+      "promotion": {
+        "pending_publication_count": 978,
+        "promoted_count": 603,
+        "public_subset_count": 53,
+        "work_ids_sha256": "a3b4bcfe09d19d6edf946b79b3cf4b8e9a87dd0141e734e1f29966311fdb340f"
+      },
+      "source_snapshot_sha256": "d6ec310a56c3161a25567cdbd4ca49eda816719293fdadf2a532aa1fefdcdcb3",
+      "stage_sha256_by_path": {
+        "README.md": "fde0814d58dee83f77ce56d0927711f02a54892645f8a56926938cd03d31d44c",
+        "authorships/train-00000-of-00001.parquet": "d279d6726c9412d3a969a2a981a0fa91a59040ea4ed03b0f425318742078511a",
+        "maps/manifest.json": "e202d642c4d961e19e5cf040d2a225d3384dd3d63e5401b2f4784286200e28f2",
+        "maps/publications.json": "da9160225702ed7d00870259d73220089233bf26a91086cd216d5a076bbefcea",
+        "people/train-00000-of-00001.parquet": "7191e310090e2559065a37f629bb0ff80b8a82c54edf0ea42bc8a151e1267f0d",
+        "profile_publications/train-00000-of-00001.parquet": "c4b23dca9f290f607efad150ad584c782af5d84f617ca3b8f183db61ea272040",
+        "works/train-00000-of-00001.parquet": "522d57e51db41d3671b2e7fa75c175141ba764b8ae0ed45fe07d21a305275df5"
+      },
+      "status": "pass"
+    },
+    "release_context": {
+      "producer_commit": "46c7fb8d0242f0d29d1804ac51806e06618f050d",
+      "snapshot_commit": "6e5f4a0b8e2c2b15c183bec8ce2c40c62b1ed052",
+      "workflow_url": "https://github.com/cmccomb/map-of-research/actions/runs/53188446971"
+    },
+    "sha256_by_path": {
+      "README.md": "fde0814d58dee83f77ce56d0927711f02a54892645f8a56926938cd03d31d44c",
+      "authorships/train-00000-of-00001.parquet": "d279d6726c9412d3a969a2a981a0fa91a59040ea4ed03b0f425318742078511a",
+      "maps/manifest.json": "e202d642c4d961e19e5cf040d2a225d3384dd3d63e5401b2f4784286200e28f2",
+      "maps/publications.json": "da9160225702ed7d00870259d73220089233bf26a91086cd216d5a076bbefcea",
+      "people/train-00000-of-00001.parquet": "7191e310090e2559065a37f629bb0ff80b8a82c54edf0ea42bc8a151e1267f0d",
+      "profile_publications/train-00000-of-00001.parquet": "c4b23dca9f290f607efad150ad584c782af5d84f617ca3b8f183db61ea272040",
+      "works/train-00000-of-00001.parquet": "522d57e51db41d3671b2e7fa75c175141ba764b8ae0ed45fe07d21a305275df5"
+    },
+    "size_by_path": {
+      "README.md": 10439,
+      "authorships/train-00000-of-00001.parquet": 19273676,
+      "maps/manifest.json": 3610,
+      "maps/publications.json": 50725387,
+      "people/train-00000-of-00001.parquet": 671828,
+      "profile_publications/train-00000-of-00001.parquet": 260338610,
+      "works/train-00000-of-00001.parquet": 236364630
     }
   },
   "attribution_confirmed": 505,
@@ -208,19 +221,19 @@
     "profile_publications"
   ],
   "dataset_id": "ccm/cmu-engineering-publications",
-  "detail_keywords": 120,
+  "detail_keywords": 121,
   "error_message": null,
   "error_type": null,
-  "excluded_works": 10166,
-  "finished_at_utc": "2026-12-21T21:27:20.091729+00:00",
+  "excluded_works": 9563,
+  "finished_at_utc": "2027-01-01T19:37:17.504651+00:00",
   "held_observation_rows": 0,
   "held_person_observation_rows": 3,
   "held_profile_ids": [],
   "held_source_observation_rows": 0,
-  "keywords": 30,
+  "keywords": 152,
   "layout_version": "global-publications-multilayout-v3",
   "map_artifact_count": 1,
-  "mapped_works": 53626,
+  "mapped_works": 54229,
   "math_coverage": {
     "complete_scholar_profiles": 36,
     "complete_scholar_rows": 4080,
@@ -228,6 +241,12 @@
     "unresolved_scholar_id_people": 29
   },
   "new_embedding_count": 45,
+  "pending_placement_review": {
+    "pending_publication_count": 978,
+    "promoted_count": 603,
+    "public_subset_count": 53,
+    "work_ids_sha256": "a3b4bcfe09d19d6edf946b79b3cf4b8e9a87dd0141e734e1f29966311fdb340f"
+  },
   "people": 2001,
   "person_publication_hold_manifest_sha256": "575d553b9762eefdb92631265f8c374e5be843edf004e44d6cb80297f6bc3395",
   "person_publication_holds": [
@@ -257,7 +276,7 @@
       ]
     }
   ],
-  "prior_revision": "3efd69136884783b2315110c0aa3f1b174339612",
+  "prior_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
   "private_subset_preflight": {
     "private_evidence_limit": "Public verification checks the locally generated receipt and byte hashes; private full capture/review content is verified only by controlled local preflight.",
     "profile_count": 53,
@@ -267,7 +286,7 @@
     "status": "pass",
     "withheld_rows": 6964
   },
-  "producer_commit": "a2ff53c5d17234e14347d4484a5e8d71cbcadfed",
+  "producer_commit": "46c7fb8d0242f0d29d1804ac51806e06618f050d",
   "profile_count": 438,
   "profile_publications": 72076,
   "profile_release_decisions": [
@@ -5882,11 +5901,11 @@
     "legacy_profiles": 284,
     "reconciled_prior_ids": 19
   },
-  "snapshot_commit": "754033c8bed017d98d638d48154c03ad7e0a5aac",
-  "started_at_utc": "2026-12-21T20:56:11.374017+00:00",
+  "snapshot_commit": "6e5f4a0b8e2c2b15c183bec8ce2c40c62b1ed052",
+  "started_at_utc": "2027-01-01T19:36:58.553572+00:00",
   "status": "success",
   "topic_label_review_version": "representative-title-audit-2026-07-19-v1",
   "validated_metadata_corrections": 208,
-  "workflow_url": "https://github.com/cmccomb/map-of-research/actions/runs/50896721932",
+  "workflow_url": "https://github.com/cmccomb/map-of-research/actions/runs/53188446971",
   "works": 66104
 }
