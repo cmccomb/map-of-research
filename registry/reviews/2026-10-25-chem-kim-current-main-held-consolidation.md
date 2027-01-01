@@ -43,6 +43,11 @@ Hyun Ju Kim or Kim Hyuck Joo in the exact byline; see the
 Row 809 remains held. The draft PR #347 body reports older counts; these
 checked fragments supersede its counts.
 
+The [CMU Chemistry faculty profile](https://www.cmu.edu/chemistry/people/faculty/kim.html)
+identifies ORCID `0000-0003-4334-1879` for the existing registry person.
+The published people table requires an exact prior-person review for that
+field change. The Scholar review remains inactive.
+
 ### Parallel byline reviews
 
 PR #287 supplied three notes for exact Scholar citations. The [Davis cavern
