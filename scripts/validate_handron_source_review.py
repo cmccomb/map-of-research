@@ -55,9 +55,10 @@ def validate(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
         "attributed_source_observations_not_works": 6,
         "provisional_work_groups_not_lifetime_count": 3,
         "uncaptured_conference_leads_not_ingested": 3,
+        "verified_meeting_metadata_not_ingested": 1,
         "kilthub_search_hits": 0,
     }
-    assert len(manifest["files"]) == 15
+    assert len(manifest["files"]) == 16
     actual_files = {
         path.name
         for path in source_dir.iterdir()
@@ -82,6 +83,7 @@ def validate(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
             "author-page-papers-2.csv",
             "source-observations-6.csv",
             "uncaptured-conference-leads-3.csv",
+            "jmm-2006-metadata.json",
         }
     }
     assert {row["status"] for row in captures} == {200}
@@ -215,6 +217,18 @@ def validate(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
     assert all(row["graph_eligible"] == "false" for row in leads)
     assert all("denied" in row["capture_status"] for row in leads)
     assert all(row["source_type"].startswith("meeting_") for row in leads)
+    meeting = json.loads((source_dir / "jmm-2006-metadata.json").read_text())
+    lead = next(row for row in leads if row["lead_id"] == meeting["lead_id"])
+    assert meeting["abstract_id"] == "1014-57-845"
+    assert meeting["program_entry"] == 1111
+    assert meeting["program_date"] == "2006-01-14"
+    assert meeting["abstract_received_date"] == "2005-09-25"
+    assert meeting["title"] == lead["title"]
+    assert meeting["authors"] == ["David G. C. Handron"]
+    assert meeting["affiliations"] == ["Carnegie Mellon University"]
+    assert meeting["abstract_url"].split("#", 1)[0] == lead["source_url"]
+    assert meeting["genre"] == lead["source_type"] == "meeting_abstract"
+    assert meeting["abstract_pdf_archived"] is meeting["graph_eligible"] is False
     return {
         "cmu_selected": len(selected),
         "author_listed": len(author_rows),
@@ -222,6 +236,7 @@ def validate(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
         "attributed_source_observations_not_works": len(observations),
         "provisional_work_groups_not_lifetime_count": 3,
         "uncaptured_conference_leads": len(leads),
+        "verified_meeting_metadata_not_ingested": 1,
     }
 
 

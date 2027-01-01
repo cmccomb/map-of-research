@@ -25,7 +25,7 @@
     },
     {
       "request_url": "https://jointmathematicsmeetings.org/meetings/national/jmm/1014-57-845.pdf",
-      "result": "403 to capture client; meeting abstract retained as unresolved lead only"
+      "result": "403 to capture client; indexed abstract and official program metadata verified separately"
     },
     {
       "request_url": "https://scholar.google.com/citations?view_op=search_authors&mauthors=David+Handron&hl=en",
@@ -41,7 +41,8 @@
     "attributed_source_observations_not_works": 6,
     "provisional_work_groups_not_lifetime_count": 3,
     "uncaptured_conference_leads_not_ingested": 3,
-    "kilthub_search_hits": 0
+    "kilthub_search_hits": 0,
+    "verified_meeting_metadata_not_ingested": 1
   },
   "files": {
     "arxiv-author-broad.xml": "6bbf5a005658193221ba3eea0f0228d17c866ef4f69027ea8be97d0cceae86be",
@@ -54,6 +55,7 @@
     "cmu-profile.html": "b2fbb0836bde5a4434ed66fe1f9154ba24615dab1a7ca9c17ce70e565c7a3468",
     "cmu-selected-1.csv": "45b8e0b52aeb4fedf6cfc22222475bfc972f09135605ee15600139f7f3fa5e31",
     "crossref-billiards-doi.json": "4cfc2b0272387249f271a04ce99f631e1113f2eeb0585b6bcf5516aedc4aa23f",
+    "jmm-2006-metadata.json": "423c616c2efa56997f64acd8e917e6e6ba142b8411e15a35e31c05cfc3b5aec1",
     "kilthub-search-page-1.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "kilthub-search-page-2.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "rice-thesis-api.json": "13e50ca530c6e9c74a0e60eab3f9f208ec2fc384c6ffbd9a5ddcdde8ca963c5d",

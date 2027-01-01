@@ -14,6 +14,7 @@ def test_handron_bounded_sources_and_genres_are_preserved():
         "attributed_source_observations_not_works": 6,
         "provisional_work_groups_not_lifetime_count": 3,
         "uncaptured_conference_leads": 3,
+        "verified_meeting_metadata_not_ingested": 1,
     }
 
 
