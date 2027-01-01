@@ -5,22 +5,27 @@ Scholar account is verified. It is separate from `curated_verified` DOI records
 and from Scholar caches. The `author_site` source label preserves that boundary.
 
 `gautam-iyer-2026-10-25.html` is the exact 163,654-byte author page. Its companion
-JSON pins the page SHA-256, extraction CSV and DOI audit SHA-256 values, person
-identity, page selector, 47 expected entries, 20 reviewed linked DOIs, and one
-thesis classification. The raw author title, year, venue, links, and byline stay
-in `source_record_json`. Normalized year uses a linked DOI's publisher-supplied
-publication year only after its exact review; the 27 rows without linked DOI
-keep the author-listed year. Blank venues remain blank.
+JSON pins the page SHA-256, extraction CSV, linked DOI audit, and separate
+unlinked DOI audit SHA-256 values, person identity, page selector, 47 expected
+entries, 20 reviewed linked DOIs, three independently reviewed unlinked DOIs,
+and one thesis classification. The raw author title, year, venue, links, and
+byline stay in `source_record_json`. The three added DOI reviews are explicitly
+marked `independently_verified_unlinked`; their original author-page DOI fields
+remain blank. Normalized year uses the reviewed publisher publication year.
+The other 24 entries without reviewed DOIs keep the author-listed year. Blank
+venues remain blank.
 
-Snapshot building requires `--author-site-capture` explicitly. The resulting
-snapshot marks all 47 rows `author_site`, leaves Scholar ID and fetch time empty,
-and pins the capture manifest checksum. This branch does not build or publish
-a central source snapshot. The publisher currently rejects this source type
-until an exact release gate and a public citation/provenance display are added.
-This draft must remain unmerged until the in-progress Sullivan/Math composite
-release finishes, because schema v7 cannot validate its schema v6 source
-snapshot. A later source rebuild may pair this capture with the 49 reviewed
-Math primary homes in PR #317; that registry change is not part of this draft.
+Snapshot building requires `--author-site-capture` explicitly. The held
+snapshot marks all 47 rows `author_site`, leaves Scholar ID and fetch time
+empty, and pins the capture manifest checksum. The ordinary source remains
+schema 6 and the publisher rejects schema 7. The original Iyer manifest
+still validates with its 20 directly linked DOIs.
+
+[Iyer and Pego's held DOI aliases](iyer-pego-held-doi-aliases.json) link eight
+Scholar observations to seven exact Iyer source rows. Use the held preview
+option on `load_doi_aliases`, then validate all alias rows against the
+snapshot before building local tables. The standard publisher loads the
+release manifest without this option and rejects held author-site aliases.
 
 `theresa-anderson-2026-10-25.json` separately pins all 42 entries in Theresa
 Anderson's CMU hosted "Publications and preprints" section, the exact source
@@ -48,4 +53,4 @@ capture is loaded once, ordered by person ID, and bound in the snapshot
 manifest by person, filename, SHA-256, and exact expected row count. The
 combined Iyer and Anderson source preview has 89 `author_site` rows, while
 the publisher still rejects this source type. A single Path API argument and
-legacy zero- or one-capture manifests remain valid.
+legacy one-capture manifests remain valid with their exact pinned sources.

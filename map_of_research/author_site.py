@@ -9,7 +9,7 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from .registry import Registry
 
@@ -35,6 +35,10 @@ def _url(value: str, *, secure: bool = True) -> str:
     if parsed.scheme not in allowed_schemes or not parsed.netloc:
         raise ValueError(f"Invalid author-site URL: {value}")
     return value
+
+
+def _normalized_title(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", value.casefold())
 
 
 class _AllPublicationsCounter(HTMLParser):
@@ -122,6 +126,41 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
         extracted = list(csv.DictReader(handle))
     with audit_path.open(newline="", encoding="utf-8") as handle:
         audited = {int(item["row_index"]): item for item in csv.DictReader(handle)}
+    unlinked_reviews = {}
+    unlinked_fields = {
+        "expected_unlinked_doi_review_count",
+        "unlinked_doi_audit_json_path",
+        "unlinked_doi_audit_json_sha256",
+    }
+    if unlinked_fields.intersection(manifest):
+        unlinked_path = manifest.get("unlinked_doi_audit_json_path")
+        if (
+            unlinked_path
+            != "registry/reviews/2026-10-25-math-gautam-iyer-unlinked-doi-audit.json"
+            or manifest.get("expected_unlinked_doi_review_count") != 3
+        ):
+            raise ValueError("Author-site unlinked DOI audit scope changed")
+        unlinked_audit_path = repository_root / unlinked_path
+        if _sha256(unlinked_audit_path) != manifest.get(
+            "unlinked_doi_audit_json_sha256"
+        ):
+            raise ValueError(
+                f"Author-site capture file changed: {unlinked_audit_path.name}"
+            )
+        unlinked_audit = json.loads(unlinked_audit_path.read_text(encoding="utf-8"))
+        if (
+            unlinked_audit.get("schema_version") != 1
+            or unlinked_audit.get("source_html_sha256") != manifest["html_sha256"]
+            or unlinked_audit.get("source_extraction_sha256")
+            != manifest["review_csv_sha256"]
+            or len(unlinked_audit.get("records", [])) != 3
+        ):
+            raise ValueError("Author-site unlinked DOI audit scope changed")
+        unlinked_reviews = {
+            int(item["row_index"]): item for item in unlinked_audit["records"]
+        }
+        if set(unlinked_reviews) != {32, 33, 34}:
+            raise ValueError("Author-site unlinked DOI review rows changed")
     reviews = {int(item["row_index"]): item for item in manifest["doi_reviews"]}
     if len(extracted) != 47 or len(audited) != 20 or len(reviews) != 20:
         raise ValueError("Author-site bibliography or DOI review is incomplete")
@@ -178,6 +217,7 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
             raise ValueError("Author-site manuscript identity is duplicated")
         identities.add(native_id)
         review = reviews.get(index)
+        unlinked_review = unlinked_reviews.get(index)
         linked_doi = original["doi_as_linked"].casefold()
         if bool(linked_doi) != bool(review):
             raise ValueError(f"Author-site DOI review coverage changed: {index}")
@@ -203,6 +243,43 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
             ):
                 raise ValueError(f"Author-site DOI source review changed: {index}")
             year = review["publisher_year"]
+        elif unlinked_review is not None:
+            registry_url = _url(unlinked_review["publisher_registry_url"])
+            doi = unlinked_review["doi"]
+            registry_parts = urlparse(registry_url)
+            publisher_authors = unlinked_review["publisher_authors"]
+            evidence_urls = unlinked_review["evidence_urls"]
+            publisher_title = unlinked_review["publisher_title"]
+            if (
+                linked_doi
+                or unlinked_review["review_origin"] != "independently_verified_unlinked"
+                or not DOI_PATTERN.fullmatch(doi)
+                or unlinked_review["author_site_title"] != original["title_as_listed"]
+                or unlinked_review["author_site_authors"]
+                != original["authors_as_listed"]
+                or unlinked_review["author_site_year"] != author_year
+                or unlinked_review["publisher_year"] != author_year
+                or _normalized_title(publisher_title) != _normalized_title(title)
+                or registry_parts.netloc != "api.crossref.org"
+                or unquote(registry_parts.path.rsplit("/", 1)[-1]).casefold() != doi
+                or not re.fullmatch(
+                    r"[0-9a-f]{64}",
+                    unlinked_review["publisher_registry_response_sha256"],
+                )
+                or not isinstance(publisher_authors, list)
+                or len(publisher_authors) != len(authors.split(","))
+                or "Gautam Iyer" not in publisher_authors
+                or "Robert L. Pego" not in publisher_authors
+                or not isinstance(evidence_urls, list)
+                or len(evidence_urls) != 2
+            ):
+                raise ValueError(
+                    f"Author-site unlinked DOI source review changed: {index}"
+                )
+            reviewed_at = dt.datetime.fromisoformat(unlinked_review["reviewed_at_utc"])
+            if reviewed_at.tzinfo is None:
+                raise ValueError("Author-site unlinked DOI review time lacks timezone")
+            year = unlinked_review["publisher_year"]
         else:
             year = author_year
         source_urls = [source_page, manuscript_url]
@@ -211,12 +288,17 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
             source_urls.extend(
                 _url(url) for url in review.get("additional_evidence_urls", [])
             )
+        if unlinked_review is not None:
+            source_urls.append(registry_url)
+            source_urls.extend(_url(url) for url in evidence_urls)
         if index == 22 and review.get("additional_evidence_urls") != [
             COMB_MANUSCRIPT_URL,
             COMB_PUBLISHER_URL,
         ]:
             raise ValueError("Author-site comb-paper title review is missing")
         record = {"author_site_row": original, "doi_review": review}
+        if unlinked_review is not None:
+            record["unlinked_doi_review"] = unlinked_review
         rows.append(
             {
                 "scholar_id": "",
@@ -241,7 +323,8 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
                 ),
                 "fetched_at_utc": "",
                 "source_type": "author_site",
-                "source_doi": linked_doi,
+                "source_doi": linked_doi
+                or (unlinked_review["doi"] if unlinked_review is not None else ""),
                 "source_native_id": native_id,
                 "source_verified_at": captured_at.date().isoformat(),
                 "source_verification_urls": source_urls,

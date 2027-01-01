@@ -15,6 +15,10 @@ from map_of_research.region_continuity import (
     reconcile_region_decisions,
 )
 
+FROZEN_COAUTHOR_WORKS = (
+    Path(__file__).parent / "fixtures/mccomb_coauthor_approved_works.json"
+)
+
 
 def _rows() -> tuple[list[dict], list[dict]]:
     changes = review.load_json(review.DEFAULT_APPROVAL_PATH)["binding_changes"]
@@ -49,7 +53,7 @@ def _validate(monkeypatch, prior: list[dict], current: list[dict], **overrides):
     arguments = {
         "prior_revision": review.PRIOR_REVISION,
         "source_snapshot_sha256": review.SNAPSHOT_SHA256,
-        "curated_works_path": Path("data/curated/works.json"),
+        "curated_works_path": FROZEN_COAUTHOR_WORKS,
         "mccomb_cache_path": Path("cache.json"),
         "martelaro_review_path": review.DEFAULT_MARTELARO_REVIEW_PATH,
         "akinci_review_path": review.DEFAULT_AKINCI_REVIEW_PATH,
@@ -107,6 +111,14 @@ def test_changed_snapshot_or_observation_is_rejected(monkeypatch):
     wrong_identity[0]["author_pub_id"] = "0P9w_S0AAAAJ:wrong-owner-row"
     with pytest.raises(ValueError, match="exact reviewed transition"):
         _validate(monkeypatch, prior, wrong_identity)
+
+
+def test_changed_curated_work_bytes_are_rejected(monkeypatch, tmp_path):
+    prior, current = _rows()
+    updated = tmp_path / FROZEN_COAUTHOR_WORKS.name
+    updated.write_bytes(FROZEN_COAUTHOR_WORKS.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="differs from reviewed source"):
+        _validate(monkeypatch, prior, current, curated_works_path=updated)
 
 
 def test_fourth_binding_is_rejected_even_with_exact_three_approval(monkeypatch):
