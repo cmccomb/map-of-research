@@ -206,6 +206,9 @@ REGISTRY_METADATA_CHANGES = {
             "2026-11-28",
         ),
     },
+    "person-johnalison-b05aef49": {
+        "orcid": ("", "0000-0003-0843-1641"),
+    },
 }
 COUNT_FIELDS = (
     "publication_observation_count",
