@@ -19,6 +19,7 @@ from map_of_research.region_continuity import (
 ROOT = Path(__file__).resolve().parents[1]
 CURATED = ROOT / "data/curated"
 FROZEN_BIO_CURATED = ROOT / "tests/fixtures/bio_approved_works.json"
+FROZEN_BIO_ALIASES = ROOT / "tests/fixtures/bio_approved_doi_aliases.json"
 FROZEN_BIO_PROFILES = ROOT / "tests/fixtures/bio_approved_profiles.json"
 FROZEN_BIO_EXCLUSIONS = ROOT / "tests/fixtures/bio_approved_exclusions.json"
 FROZEN_BIO_HOLDS = ROOT / "tests/fixtures/bio_approved_provisional_holds.json"
@@ -30,7 +31,7 @@ def _inputs() -> dict:
         "prior_revision": approval.PRIOR_REVISION,
         "source_snapshot_commit": approval.SOURCE_COMMIT,
         "source_snapshot_sha256": approval.SOURCE_SHA256,
-        "doi_aliases_path": CURATED / "scholar-doi-aliases.json",
+        "doi_aliases_path": FROZEN_BIO_ALIASES,
         "exclusions_path": FROZEN_BIO_EXCLUSIONS,
         "person_publication_holds_path": CURATED / "person-publication-holds.json",
         "curated_works_path": FROZEN_BIO_CURATED,
@@ -161,6 +162,15 @@ def test_approval_requires_poster_approval():
     inputs = _inputs()
     inputs["poster_loss_approval_path"] = None
     with pytest.raises(ValueError, match="requires the exact poster approval"):
+        approval.load_bio_binding_approval(**inputs)
+
+
+def test_approval_rejects_changed_doi_alias_bytes(tmp_path):
+    inputs = _inputs()
+    updated = tmp_path / FROZEN_BIO_ALIASES.name
+    updated.write_bytes(FROZEN_BIO_ALIASES.read_bytes() + b"\n")
+    inputs["doi_aliases_path"] = updated
+    with pytest.raises(ValueError, match="evidence or release binding changed"):
         approval.load_bio_binding_approval(**inputs)
 
 
