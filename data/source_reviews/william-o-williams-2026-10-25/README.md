@@ -5,8 +5,8 @@ Sciences professor emeritus](https://www.cmu.edu/math/people/faculty/williams.ht
 whose research includes mechanics, thermodynamics, and tensegrity. CMU's faculty
 page calls its eight-item list **Select Publications**. It does not establish a
 complete bibliography. No exact Google Scholar account is verified. **Lifetime
-publication completeness is unestablished.** The 65 crosswalk rows are source
-candidates and manifestations, not 65 distinct works or releasable Scholar rows.
+publication completeness is unestablished.** The original 65 crosswalk rows
+and one Brown dissertation catalog observation remain held source candidates.
 
 The official CMU page and [older researcher page](https://www.math.cmu.edu/~wow/williams.html)
 establish identity and selected titles. The [researcher PDF directory](https://www.math.cmu.edu/~wow/papers/)
@@ -18,6 +18,13 @@ title as his 1965 journal article. The thesis and journal article remain separat
 manifestations while their content relation is unreviewed. The thesis PDF is
 also represented by a hash and first-page facts, without its content.
 
+Brown's historical library catalog separately identifies *Some results in
+continuum thermodynamics*, an Applied Mathematics doctoral dissertation by
+William Orville Williams with Morton E. Gurtin as advisor. Brown's catalog and
+Applied Mathematics alumni list give 1967. CMU's 1966 faculty directory gives
+1966 for the Brown degree. The catalog year is retained for the dissertation
+while the directory year remains visible as institutional evidence. [Brown library catalog](https://library.brown.edu/theses/theses.php?task=search&year%5B%5D=1967), [Brown doctoral alumni](https://appliedmath.brown.edu/community/phd-alumni), [CMU faculty directory](https://iiif.library.cmu.edu/file/1965-70_Ser21_1966_Sep_21_1966/1965-70_Ser21_1966_Sep_21_1966.pdf#page=5)
+
 ## Source accounting
 
 | Source | Frozen evidence | Interpretation |
@@ -28,6 +35,7 @@ also represented by a hash and first-page facts, without its content.
 | [Crossref API](https://api.crossref.org/) | `crossref-57.json.gz`, `crossref-marching.json` | Deposited publisher metadata for 57 indexed DOIs plus the Micheletti–Williams paper omitted by the author filter. |
 | [CMU KiltHub](https://kilthub.cmu.edu/) and [DataCite](https://api.datacite.org/) | `kilthub-search.json`, `kilthub-records.json`, `kilthub-crosswalk-6.csv`, `datacite-cauchy.json` | Six CMU Mathematics Technical Reports and their likely journal-version relationships; repository DOI for one appears in OpenAlex. |
 | [Rice repository](https://repository.rice.edu/handle/1911/88982) | `rice-ms-thesis-item.json`, `rice-thesis-pdf-index.json` | One exact-name 1964 master's thesis. |
+| [Brown historical thesis catalog](https://library.brown.edu/theses/theses.php?task=search&year%5B%5D=1967) | `brown-doctoral-catalog-record.html`, `brown-doctoral-catalog-candidate.csv` | One held 1967 doctoral dissertation catalog observation. |
 | Review crosswalk | `candidate-crosswalk-65.csv` | 60 OpenAlex rows and five other source candidates; all held. |
 
 `manifest.json` gives capture time, source endpoints, exact file hashes, counts,

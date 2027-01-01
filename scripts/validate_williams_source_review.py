@@ -74,6 +74,8 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
     kilthub = _json(root / "kilthub-records.json")
     kilthub_rows = _csv(root / "kilthub-crosswalk-6.csv")
     candidates = _csv(root / "candidate-crosswalk-65.csv")
+    brown_candidates = _csv(root / "brown-doctoral-catalog-candidate.csv")
+    brown_catalog = (root / "brown-doctoral-catalog-record.html").read_text()
     rice = _json(root / "rice-ms-thesis-item.json")
 
     _require(len(selected) == 8, "CMU selected-list length changed")
@@ -153,9 +155,26 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         "Rice thesis year changed",
     )
 
-    _require(len(candidates) == 65, "held candidate row count changed")
+    _require(len(candidates) == 65, "original held candidate row count changed")
+    _require(len(brown_candidates) == 1, "Brown catalog candidate count changed")
+    brown = brown_candidates[0]
+    _require(
+        brown["candidate_id"]
+        == "brown:applied-mathematics:1967:william-orville-williams"
+        and brown["title_as_source"] == "Some results in continuum thermodynamics"
+        and brown["authors_as_deposited"] == "Williams, William Orville"
+        and brown["year_as_source"] == "1967"
+        and brown["reviewed_genre"] == "doctoral_dissertation"
+        and not brown["doi"]
+        and "<b>Williams, William Orville</b> (Ph.D.: Applied Mathematics, 1967)"
+        in brown_catalog
+        and "<b>Title:</b> Some results in continuum thermodynamics" in brown_catalog
+        and "<b>Advisor:</b> Gurtin, Morton E." in brown_catalog,
+        "Brown dissertation evidence or genre changed",
+    )
+    candidates.extend(brown_candidates)
     by_id = {row["candidate_id"]: row for row in candidates}
-    _require(len(by_id) == 65, "candidate IDs are not unique")
+    _require(len(by_id) == 66, "candidate IDs are not unique")
     _require(
         {work["id"] for work in works}.issubset(by_id),
         "OpenAlex rows were dropped from the crosswalk",
@@ -203,7 +222,8 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
             "crossref_deposits_for_openalex_rows": 57,
             "kilthub_technical_reports": 6,
             "rice_masters_theses": 1,
-            "held_candidate_rows": 65,
+            "brown_doctoral_catalog_observations": 1,
+            "held_candidate_rows": 66,
         },
         "manifest counts changed",
     )

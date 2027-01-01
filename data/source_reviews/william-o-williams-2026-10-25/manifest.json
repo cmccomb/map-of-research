@@ -19,7 +19,8 @@
     "crossref_deposits_for_openalex_rows": 57,
     "kilthub_technical_reports": 6,
     "rice_masters_theses": 1,
-    "held_candidate_rows": 65
+    "held_candidate_rows": 66,
+    "brown_doctoral_catalog_observations": 1
   },
   "files": {
     "author-papers-index.html.gz": {
@@ -117,6 +118,18 @@
       "bytes": 384,
       "kind": "derived_thesis_first_page_and_hash",
       "source": "rice-ms-thesis-item.json"
+    },
+    "brown-doctoral-catalog-record.html": {
+      "sha256": "8a883f4abaedf247620db11006c0f8369229832936b89d7ad13cd7cdb178cf93",
+      "bytes": 184,
+      "kind": "historical_catalog_record_excerpt",
+      "source": "https://library.brown.edu/theses/theses.php?task=search&year%5B%5D=1967"
+    },
+    "brown-doctoral-catalog-candidate.csv": {
+      "sha256": "6e816315779a66c9e9171ca81f9be7f1a17890f5dfe87a95108b5e0a582534a5",
+      "bytes": 668,
+      "kind": "derived_held_catalog_candidate",
+      "source": "brown-doctoral-catalog-record.html"
     }
   },
   "collection_notes": [

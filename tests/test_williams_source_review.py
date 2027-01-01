@@ -20,7 +20,7 @@ def test_frozen_observations_have_no_graph_or_publication_path():
 
     assert manifest["verified_scholar_id"] is None
     assert manifest["lifetime_complete"] is False
-    assert len(candidates) == len(loaded) == 65
+    assert len(candidates) == len(loaded) == 66
     assert {row["source_candidate_id"] for row in loaded} == {
         row["candidate_id"] for row in candidates
     }
@@ -33,6 +33,12 @@ def test_frozen_observations_have_no_graph_or_publication_path():
         and row["collaboration_eligible"] is False
         for row in loaded
     )
+    brown = next(
+        row for row in loaded if row["reviewed_genre"] == "doctoral_dissertation"
+    )
+    assert brown["title_as_source"] == "Some results in continuum thermodynamics"
+    assert brown["year_as_source"] == "1967"
+    assert brown["canonical_author_ids"] == []
 
 
 def test_reviewed_book_creators_cannot_become_collaboration_authors():
