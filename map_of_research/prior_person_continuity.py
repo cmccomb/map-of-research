@@ -47,6 +47,9 @@ REGISTRY_METADATA_CHANGES = {
         "scholar_id_source_url": ("", "https://hcii.cmu.edu/people/amy-melniczuk"),
         "scholar_id_verified_at": ("", "2026-11-28"),
     },
+    "person-anthonyweston-79b583d1": {
+        "orcid": ("", "0000-0002-6345-3408"),
+    },
     "person-davidmortensen-c9f495b2": {
         "notes": (
             "Added from an official CMU "
