@@ -633,3 +633,229 @@ def test_publisher_rejects_out_of_source_prior_person_review_path(tmp_path):
             additive_placement_review_path=tmp_path / "placement.json",
             prior_person_continuity_review_path=tmp_path / "elsewhere/review.json",
         )
+
+
+def _registry_case(tmp_path):
+    import csv
+
+    from map_of_research.prior_person_continuity import REGISTRY_METADATA_CHANGES
+    from map_of_research.registry import load_registry
+
+    folder = Path(__file__).resolve().parents[1] / "registry"
+    source = folder / "people.csv"
+    with source.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames
+        people = list(reader)
+    changes = REGISTRY_METADATA_CHANGES
+    for row in people:
+        person_id = row["person_id"]
+        if person_id in changes:
+            row.update(
+                {
+                    field: after
+                    for field, (_, after) in changes[person_id].items()
+                    if not field.startswith("primary_department_")
+                }
+            )
+            homes = {
+                "person-davidmortensen-c9f495b2": (
+                    "institute",
+                    "lti",
+                    "Language Technologies Institute",
+                ),
+                "person-akariasai-648807cd": (
+                    "institute",
+                    "lti",
+                    "Language Technologies Institute",
+                ),
+                "person-bhiksharaj-7525f58e": (
+                    "institute",
+                    "lti",
+                    "Language Technologies Institute",
+                ),
+                "person-arannayebi-88716d67": (
+                    "department",
+                    "mld",
+                    "Machine Learning Department",
+                ),
+                "person-babupillai-ba5cb82d": (
+                    "department",
+                    "csd",
+                    "Computer Science Department",
+                ),
+            }
+            if person_id in homes:
+                home_type, home_id, title = homes[person_id]
+                row.update(
+                    primary_academic_home_type=home_type,
+                    primary_academic_home_id=home_id,
+                    primary_academic_home_title=title,
+                )
+                if not row["primary_academic_home_basis"]:
+                    row["primary_academic_home_basis"] = "single_included_membership"
+    candidate_csv = tmp_path / "people.csv"
+    with candidate_csv.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(people)
+    registry = load_registry(
+        candidate_csv, folder / "memberships.csv", folder / "departments.csv"
+    )
+    prior = []
+    current = []
+    for person_id, delta in changes.items():
+        row = _person(person_id)
+        row.update({field: old for field, (old, _) in delta.items()})
+        prior.append(row)
+        current.append({**row, **{field: new for field, (_, new) in delta.items()}})
+    path = _review(tmp_path)
+    review = json.loads(path.read_text())
+    del review["person_id"]
+    review.update(
+        schema_version=2,
+        decision="allow_exact_registry_metadata",
+        changes={
+            pid: {
+                field: {"before": old, "after": new}
+                for field, (old, new) in delta.items()
+            }
+            for pid, delta in changes.items()
+        },
+    )
+    path.write_text(json.dumps(review))
+    return prior, current, registry, review, path
+
+
+def test_exact_registry_changes_require_parsed_registry_and_all_reviewed_fields(
+    tmp_path,
+):
+    prior, current, registry, review, path = _registry_case(tmp_path)
+    assert (
+        len(
+            _check(prior, current, registry=registry, review_path=path)[
+                "changed_people"
+            ]
+        )
+        == 7
+    )
+    with pytest.raises(ValueError, match="identities"):
+        _check(prior, current, review_path=path)
+    with pytest.raises(ValueError, match="unused"):
+        _check(prior, [prior[0], *current[1:]], registry=registry, review_path=path)
+    unexpected = [{**current[0], "orcid": "unexpected"}, *current[1:]]
+    with pytest.raises(ValueError, match="without review"):
+        _check(prior, unexpected, registry=registry, review_path=path)
+    for pid in review["changes"]:
+        single = {**review, "changes": {pid: review["changes"][pid]}}
+        path.write_text(json.dumps(single))
+        i = next(i for i, row in enumerate(current) if row["person_id"] == pid)
+        assert (
+            _check([prior[i]], [current[i]], registry=registry, review_path=path)[
+                "status"
+            ]
+            == "pass"
+        )
+    path.write_text(json.dumps(review))
+    pid = prior[0]["person_id"]
+    from dataclasses import replace
+
+    missing = replace(
+        registry, people=tuple(p for p in registry.people if p.person_id != pid)
+    )
+    with pytest.raises(ValueError, match="missing from the parsed registry"):
+        _check(prior, current, registry=missing, review_path=path)
+    with pytest.raises(ValueError, match="parsed registry"):
+        stale = replace(
+            registry,
+            people=tuple(
+                replace(person, notes="stale") if person.person_id == pid else person
+                for person in registry.people
+            ),
+        )
+        _check(prior, current, registry=stale, review_path=path)
+
+
+def test_registry_receipt_rejects_unreviewed_values_ids_fields_and_stale_binding(
+    tmp_path,
+):
+    prior, current, registry, review, path = _registry_case(tmp_path)
+    pid = prior[0]["person_id"]
+    for edits, message in (
+        ({"changes": {}}, "identities"),
+        ({"changes": {"unknown": {}}}, "identities"),
+        ({"changes": {**review["changes"], pid: {}}}, "evidence"),
+        (
+            {
+                "changes": {
+                    **review["changes"],
+                    pid: {
+                        **review["changes"][pid],
+                        "orcid": {"before": "", "after": "oops"},
+                    },
+                }
+            },
+            "evidence",
+        ),
+        (
+            {
+                "changes": {
+                    **review["changes"],
+                    pid: {
+                        **review["changes"][pid],
+                        "notes": {"before": "", "after": "oops"},
+                    },
+                }
+            },
+            "evidence",
+        ),
+        ({"person_id": pid}, "binding"),
+        ({"prior_revision": "f" * 40}, "binding"),
+        ({"parent_people_sha256": "f" * 64}, "binding"),
+        ({"source_snapshot_sha256": "f" * 64}, "binding"),
+        ({"producer_commit": "f" * 40}, "binding"),
+        ({"producer_people_registry_sha256": "f" * 64}, "binding"),
+    ):
+        path.write_text(json.dumps({**review, **edits}))
+        with pytest.raises(ValueError, match=message):
+            _check(prior, current, registry=registry, review_path=path)
+
+
+def test_registry_review_rejects_a_hidden_parsed_change_and_accepts_unchanged_others(
+    tmp_path,
+):
+    prior, current, registry, review, path = _registry_case(tmp_path)
+    pid = prior[0]["person_id"]
+    review["changes"] = {pid: review["changes"][pid]}
+    path.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match="omits a parsed registry change"):
+        _check(prior, [current[0], *prior[1:]], registry=registry, review_path=path)
+    # All earlier changes already match the registry.
+    updated_parent = [prior[0], *current[1:]]
+    assert (
+        _check(updated_parent, current, registry=registry, review_path=path)["status"]
+        == "pass"
+    )
+
+
+@pytest.mark.parametrize(
+    "person_id",
+    [
+        "person-arannayebi-88716d67",
+        "person-babupillai-ba5cb82d",
+    ],
+)
+def test_reviewed_department_evidence_must_match_its_typed_home_projection(
+    tmp_path, person_id
+):
+    prior, current, registry, review, path = _registry_case(tmp_path)
+    i = next(i for i, r in enumerate(current) if r["person_id"] == person_id)
+    assert (
+        current[i]["primary_department_source_url"]
+        == current[i]["primary_academic_home_source_url"]
+    )
+    current[i]["primary_department_source_url"] = prior[i][
+        "primary_department_source_url"
+    ]
+    with pytest.raises(ValueError, match="unused or incomplete"):
+        _check(prior, current, registry=registry, review_path=path)

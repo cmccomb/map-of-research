@@ -2791,6 +2791,7 @@ def publish_snapshot(
         prior_works,
         prior_profiles,
         prior_revision=comparison_revision,
+        additive_presentation=additive_placement_review_path is not None,
         sullivan_loss_approval=sullivan_loss_approval,
         sullivan_continuity_addendum=sullivan_continuity_addendum,
         bio_binding_approval=bio_binding_approval,
@@ -2895,6 +2896,7 @@ def publish_snapshot(
             producer_commit=os.environ.get("MAP_PRODUCER_COMMIT", ""),
             producer_people_registry_sha256=sha256_file(people_path),
             review_path=prior_person_continuity_review_path,
+            registry=registry,
         )
     held_topic_parent_artifact = None
     held_topic_parent_map_sha256 = None
