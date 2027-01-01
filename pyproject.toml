@@ -18,6 +18,7 @@ collector = [
   "pandas==3.0.5",
   "pyarrow==25.0.1",
   "scholarly==1.7.11",
+  "docutils>=0.23.1",  # scholarly pulls in Docutils through its documentation theme
 ]
 publisher = [
   "datasets==5.0.1",
@@ -27,6 +28,7 @@ publisher = [
   "pyarrow==25.0.1",
   "scikit-learn==1.9.0",
   "sentence-transformers==6.0.0",
+  "transformers>=5.25.0",  # match the patched floor on producer main
 ]
 dev = [
   "pip-audit==2.10.1",
