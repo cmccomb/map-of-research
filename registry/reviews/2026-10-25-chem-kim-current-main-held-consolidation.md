@@ -43,6 +43,15 @@ Hyun Ju Kim or Kim Hyuck Joo in the exact byline; see the
 Row 809 remains held. The draft PR #347 body reports older counts; these
 checked fragments supersede its counts.
 
+### Parallel byline reviews
+
+PR #287 supplied three notes for exact Scholar citations. The [Davis cavern
+review](2026-10-26-chem-kim-davis-cavern-attribution.md) and [KSTAR review](2026-10-26-chem-kim-kstar-exact-author-exclusion.md)
+corroborate the existing exclusions for rows 203 and 70. The [gastric
+meta-analysis review](2026-10-26-chem-kim-gastric-meta-analysis-hold.md)
+records the original hold on row 24 and the affiliation and ORCID evidence
+that supports the consolidated exclusion.
+
 Main's 1,286 canonical exclusions, including 31 Collins decisions, retain
 their original records, order, and bytes. The canonical exclusion digest is
 `adb6532806737f794d02ea1fed30ad9e03a419abb27b819a7d6a01cbf3122f66`;
