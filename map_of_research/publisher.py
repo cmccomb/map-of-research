@@ -1881,6 +1881,19 @@ def _publish_atomic_release(
                 generated_at_utc=generated_at_utc,
                 reported_faculty_coauthors_by_work=reported_faculty_coauthors_by_work,
             )
+            report_source = {}
+            if (
+                parent_map is not None
+                and reported_faculty_coauthors_by_work
+                and reported_coauthor_evidence_changed(
+                    parent_map, candidate_before_preservation
+                )
+            ):
+                report_source["parent_raw_source_sha256"] = (
+                    _pinned_parent_presentation_source_sha256(
+                        prior_revision=prior_revision, hf_token=hf_token
+                    )
+                )
             tables["works"], preservation_receipt = (
                 preserve_reviewed_additive_presentation(
                     tables["works"],
@@ -1896,6 +1909,7 @@ def _publish_atomic_release(
                     ),
                     review_path=additive_placement_review_path,
                     public_profiles=public_profiles,
+                    **report_source,
                 )
             )
         if (

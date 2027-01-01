@@ -737,7 +737,7 @@ def test_exact_registry_changes_require_parsed_registry_and_all_reviewed_fields(
                 "changed_people"
             ]
         )
-        == 7
+        == 8
     )
     with pytest.raises(ValueError, match="identities"):
         _check(prior, current, review_path=path)
