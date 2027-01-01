@@ -34,6 +34,12 @@ responses and SHA-256 hashes are pinned in `manifest.json`.
   these are **not** ingested source observations and are not asserted to be
   peer-reviewed papers. The 2006 abstract's title differs from the two listed
   papers, making it a useful follow-up lead.
+- The indexed 2006 JMM program and abstract both identify the Euler
+  characteristic presentation as `1014-57-845` and name David G. C. Handron
+  at Carnegie Mellon. The abstract index includes the same institutional
+  email as his current faculty page. These sources establish a held meeting
+  abstract with its own title. The primary PDF still returns HTTP 403 on
+  direct retrieval. [JMM program](https://jointmathematicsmeetings.org/amsmtgs/san-prog.pdf#page=50), [Indexed JMM abstract](https://jointmathematicsmeetings.org/meetings/national/jmm/1014-57-845.pdf#page=1)
 - The author page's Fall 2010 schedule is direct evidence of staleness. Its
   two-item list could have been complete then, but cannot certify his entire
   career through the present.
