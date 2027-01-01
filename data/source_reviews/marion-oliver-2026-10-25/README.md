@@ -31,6 +31,10 @@ pagination, deposited byline, DOI, and identity evidence. All three rows are
 source-only: Scholar, release, map, and collaboration flags are false. The
 loader supplies no canonical work IDs or coauthor IDs. In particular, the two
 Williams relationships do **not** enter the public graph from this review.
+The separate [Williams source review](https://github.com/cmccomb/map-of-research/pull/365)
+also records the 1973 and 1975 works under the same publisher DOIs. A future
+release should retain the observations from each person and group each
+DOI pair under a single work.
 
 ## Boundaries and provenance
 
