@@ -1,0 +1,12 @@
+data/source_reviews/robin-neumayer-2026-10-25/* -text
+data/source_reviews/robin-neumayer-2026-10-25/*.html -diff
+data/source_reviews/robin-neumayer-2026-10-25/*.xml -diff
+data/source_reviews/robin-neumayer-2026-10-25/doi-registry/*.json -text -diff
+registry/reviews/2026-10-25-math-poshen-loh-author-page.html -diff -text
+# Preserve byte-for-byte official arXiv pages in the Iyer version review.
+data/source_reviews/gautam-iyer-row4-2026-10-25/*.html whitespace=-blank-at-eol
+# Exact public HTML capture; preserve its source whitespace byte for byte.
+data/author_sites/gautam-iyer-2026-10-25.html -whitespace
+data/author_sites/theresa-anderson-2026-10-25.html -whitespace
+data/author_sites/theresa-anderson-2026-10-25.cv.pdf binary
+registry/reviews/2026-10-25-math-theresa-anderson-author-page.html -diff -text

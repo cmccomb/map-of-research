@@ -9,6 +9,22 @@ from map_of_research.registry import department_catalog, load_registry, unique_p
 from tests.registry_helpers import write_registry
 
 
+def test_cmu_chemistry_kim_orcid_is_a_registry_identity_only() -> None:
+    registry = load_registry()
+    person = registry.people_by_id["person-hyungjkim-2fcad292"]
+    assert person.display_name == "Hyung J. Kim"
+    assert person.scholar_id == "bC4aq-4AAAAJ"
+    assert person.orcid == "0000-0003-4334-1879"
+    assert (
+        person.homepage_url == "https://www.cmu.edu/chemistry/people/faculty/kim.html"
+    )
+    assert {
+        (membership.department_id, membership.role, membership.included)
+        for membership in registry.memberships
+        if membership.person_id == person.person_id
+    } == {("chem", "faculty", True)}
+
+
 def test_registry_collapses_cross_appointments_with_stable_identity(
     tmp_path: Path,
 ) -> None:
@@ -1477,12 +1493,6 @@ def test_courtesy_corrections_keep_recorded_memberships_and_typed_homes(
     ("person_id", "home_id", "included_ids", "counts"),
     [
         (
-            "person-annlee-3bb27a6a",
-            "stats",
-            {"stats", "mld"},
-            "stats=11;mld=2",
-        ),
-        (
             "person-davidplaut-2f20021e",
             "psychology",
             {"psychology", "ni"},
@@ -1535,6 +1545,35 @@ def test_advisee_count_homes_keep_memberships_and_publish_evidence(
     assert published["primary_academic_home_verified_at"] == "2026-10-24"
     assert published["primary_academic_home_basis"] == "inferred_advisee_count"
     assert person.primary_department_id == home_id
+
+
+def test_ann_lee_named_owner_home_replaces_advisee_inference() -> None:
+    registry = load_registry()
+    person_id = "person-annlee-3bb27a6a"
+    person = registry.people_by_id[person_id]
+    home = registry.primary_affiliation(person_id)
+    assert (home.home_type, home.home_id, home.basis) == (
+        "department",
+        "stats",
+        "reviewed",
+    )
+    assert home.source_url == "https://www.stat.cmu.edu/~annlee/"
+    assert home.verified_at == "2026-10-29"
+    assert person.primary_department_id == ""
+    assert {
+        membership.department_id
+        for membership in registry.memberships
+        if membership.person_id == person_id and membership.included
+    } == {"stats", "mld"}
+    with Path("registry/reviews/2026-10-24-primary-departments.csv").open(
+        newline="", encoding="utf-8"
+    ) as handle:
+        review = next(
+            row for row in csv.DictReader(handle) if row["person_id"] == person_id
+        )
+    assert review["review_status"] == "reviewed"
+    assert review["phd_advisee_counts"] == "stats=11;mld=2"
+    assert review["review_source_urls"] == home.source_url
 
 
 @pytest.mark.parametrize(
@@ -1823,3 +1862,62 @@ def test_five_verified_math_scholars_have_roster_backed_primary_home(
         "mcs",
     )
     assert home.published_fields()["primary_department_id"] == "math"
+
+
+def test_every_included_math_person_has_an_explicit_primary_home() -> None:
+    registry = load_registry()
+    math_ids = {
+        membership.person_id
+        for membership in registry.memberships
+        if membership.department_id == "math" and membership.included
+    }
+    assert len(math_ids) == 65
+    assert all(
+        registry.people_by_id[person_id].primary_department_id
+        or registry.people_by_id[person_id].primary_academic_home_id
+        for person_id in math_ids
+    )
+
+    newly_explicit = {
+        person_id
+        for person_id in math_ids
+        if registry.people_by_id[person_id].primary_department_basis
+        == "single_included_membership"
+    }
+    assert len(newly_explicit) == 49
+    for person_id in newly_explicit:
+        person = registry.people_by_id[person_id]
+        included = [
+            membership
+            for membership in registry.memberships
+            if membership.person_id == person_id and membership.included
+        ]
+        assert len(included) == 1
+        assert person.primary_department_id == included[0].department_id == "math"
+        assert person.primary_department_source_url == included[0].source_url
+        assert person.primary_department_verified_at == included[0].verified_at
+        assert (
+            registry.primary_affiliation(person_id).published_fields()[
+                "primary_department_basis"
+            ]
+            == "single_included_membership"
+        )
+
+    joint_ids = {
+        person_id
+        for person_id in math_ids
+        if sum(
+            membership.included and membership.person_id == person_id
+            for membership in registry.memberships
+        )
+        > 1
+    }
+    assert joint_ids == {
+        "person-gerardpcornuejols-4d013329",
+        "person-jeremyavigad-0d62ce13",
+        "person-johnmackey-544edfa3",
+        "person-johnplehoczky-091b9734",
+        "person-manuelblum-943b6e0a",
+        "person-nicholasboffi-177af5e2",
+        "person-robertfsekerka-8dacf315",
+    }
