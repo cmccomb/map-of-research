@@ -1,6 +1,6 @@
 # Verified work records
 
-`works.json` holds 26 faculty observations for 17 verified DOI works and four
+`works.json` holds reviewed faculty observations for verified DOI works and
 source-identified conference records. These include the Tetali–Erdős papers,
 Mathematics–Engineering collaborations, and five Donahue items recovered from
 independent sources. Each row names a CMU faculty person, its DOI or stable
@@ -8,7 +8,25 @@ source-native identifier, verification URLs and date, and any external
 coauthor IDs. Paul Erdős is an external coauthor, not a CMU faculty registry
 member.
 
-The snapshot builder validates this file, records its checksum in the manifest,
+`reported-faculty-coauthors.json` records exact one-sided coauthor reports from
+released Scholar rows. The collection workflow copies it into the frozen
+source checkout; the snapshot manifest pins its own filename and checksum,
+independently of the curated-works checksum and DOI-binding approvals.
+Each entry pins the reporting person, Scholar ID, publication ID, raw
+observation ID, current work ID, exact raw title and byline, a target included
+faculty ID, and a primary byline source URL and review date. The publisher rejects a
+changed, excluded, duplicate, or unused report. A reviewed report adds
+provenance to the map point for collaboration edges; it does not create an
+authorship or increase the target person's mapped-publication count. This
+keeps partial publication histories labeled as such. Automated name matches
+are review leads only; see the [MCS pilot review](../../registry/reviews/2026-10-30-mcs-reported-coauthors-pilot.md).
+An explicit person-publication hold bars a reported edge for that target.
+If the target later gains a direct eligible observation on the same work, the
+report is superseded and the publisher requires its removal or fresh review.
+An ineligible target observation on the work also blocks the report, so a
+one-sided edge cannot override an explicit exclusion decision.
+
+The snapshot builder validates `works.json`, records its checksum in the manifest,
 and retains `curated_verified` separately from `scholar` observations. Dataset
 normalization merges observations with the same DOI. It also merges a later
 Scholar observation lacking a DOI only when its normalized title and year
@@ -26,22 +44,11 @@ Curated records have no current Scholar ID or Scholar fetch time.
 
 `scholar-doi-aliases.json` records exact, reviewed links between Scholar rows
 and a published DOI. It distinguishes a `preprint_of` row from a
-`version_of_record` row when Scholar lists both; `same_work` records an exact
-DOI identity where the Scholar version is unspecified. The publisher checks each row
+`version_of_record` row when Scholar lists both. The publisher checks each row
 ID, observed title and year, source DOI, and exclusion state before applying
 the alias. It preserves both raw Scholar observations and joins them to one
 published work, including a matching curated DOI observation when present.
-The six Iyer–Pego cross-source aliases additionally pin the complete Scholar
-source-record hash, the exact Iyer author-site observation ID and DOI, its
-title, year, source-record hash, and the checksum of the 47-entry author-site
-capture. A changed or absent target fails validation. The aliases apply only
-to the six enumerated Scholar publication IDs, never to a title or year rule.
-The [Iyer–Pego review](../../registry/reviews/2026-10-25-math-gautam-iyer-pego-aliases.md)
-records the exact evidence and the two held version families.
-The version-of-record title, year, and venue supply that work's display.
-For a pinned Iyer DOI target paired with a Scholar preprint, the reviewed
-author-site journal year and venue supply the canonical DOI work display;
-the raw Scholar preprint metadata stays in its observation. See
+The version-of-record title, year, and venue supply that work's display. See
 the [Walkington review](../../registry/reviews/2026-10-25-math-walkington-version-alias.md),
 the [Math version-pair review](../../registry/reviews/2026-10-25-math-scholar-version-pairs.md),
 the [three further Math version pairs](../../registry/reviews/2026-10-25-math-three-more-version-pairs.md),
@@ -73,6 +80,31 @@ When a verified Google Scholar profile exists, its visible profile rows are the
 primary source for that person's publications. Curated DOI observations fill
 specific gaps and remain labeled `curated_verified`; an official CMU page
 verifies identity or an individual DOI record, not Scholar completeness.
+
+`person-publication-holds.json` records a reviewed person-level visibility hold
+when the saved source has only individually verified works and no complete
+publication history. It binds the stable person ID, frozen snapshot SHA-256,
+immutable prior Hub revision, exact DOI, `author_pub_id`, observation ID, and
+prior work binding for every held row. The trusted publisher rejects stale
+source or parent evidence and any unused or unrelated loss approval. It keeps
+those rows in the frozen raw snapshot while omitting that person's
+contributions from public tables and maps. Other faculty observations of the
+same DOI remain public. The public `people` table and map faculty catalog state
+“Publication history pending full capture” for the held person.
+
+Jonathan Simone's 11-row batch is a whole visible author-site bibliography for
+a CMU Math researcher with no verified Scholar account. It is pinned to source
+review commit `3efca3dfe67eecc89884bc82b2e90521a1657f86`, with each row
+retaining its source URLs, candidate-file hash, arXiv identifier, and genre.
+The eight DOI articles each combine their journal and arXiv versions into one
+work. One accepted preprint and one older standalone preprint use arXiv native
+IDs. The separately listed dissertation uses
+`publication_type: doctoral_dissertation`; normalization keeps it as a mapped
+work without making a coauthor edge. The CV-only manuscript marked “in
+preparation” is not curated. If a verified Scholar account appears, reconcile
+its complete visible profile against this batch before treating Scholar as the
+publication ground truth. See the [source review](../source_reviews/jonathan-simone-2026-10-25/README.md)
+and [integration review](../../registry/reviews/2026-10-25-math-simone-whole-author-site-integration.md).
 
 ## Reviewed Scholar observations
 

@@ -11,7 +11,7 @@ import pytest
 
 from map_of_research.dataset import build_dataset_tables
 from map_of_research.doi_aliases import (
-    DEFAULT_DOI_ALIASES_PATH,
+    HELD_AUTHOR_SITE_DOI_ALIASES_PATH,
     load_doi_aliases,
     validate_doi_aliases,
 )
@@ -38,7 +38,9 @@ def _fixture_frame():
 
 
 def _iyer_aliases():
-    all_aliases = load_doi_aliases(DEFAULT_DOI_ALIASES_PATH)
+    all_aliases = load_doi_aliases(
+        HELD_AUTHOR_SITE_DOI_ALIASES_PATH, allow_held_author_site=True
+    )
     selected = {
         key: value for key, value in all_aliases.items() if key[1] in REVIEWED_IDS
     }
@@ -183,7 +185,7 @@ def test_pinned_alias_rejects_changed_capture(tmp_path) -> None:
     ],
 )
 def test_pinned_alias_loader_rejects_invalid_target(tmp_path, field, value) -> None:
-    source = json.loads(DEFAULT_DOI_ALIASES_PATH.read_text(encoding="utf-8"))
+    source = json.loads(HELD_AUTHOR_SITE_DOI_ALIASES_PATH.read_text(encoding="utf-8"))
     entry = next(
         item for item in source["aliases"] if item["author_pub_id"] in REVIEWED_IDS
     )
@@ -195,7 +197,7 @@ def test_pinned_alias_loader_rejects_invalid_target(tmp_path, field, value) -> N
     path = tmp_path / "aliases.json"
     path.write_text(json.dumps(source), encoding="utf-8")
     with pytest.raises(ValueError, match="pinned Scholar|target"):
-        load_doi_aliases(path)
+        load_doi_aliases(path, allow_held_author_site=True)
 
 
 def test_pinned_raw_record_hashes_match_exact_fixture() -> None:
@@ -211,3 +213,22 @@ def test_pinned_raw_record_hashes_match_exact_fixture() -> None:
         ).hexdigest()
         assert scholar_hash == alias.observed_source_record_sha256
         assert target_hash == target.source_record_sha256
+
+
+def test_explicit_held_option_is_required_for_pinned_aliases() -> None:
+    with pytest.raises(ValueError, match="explicit held preview"):
+        load_doi_aliases(HELD_AUTHOR_SITE_DOI_ALIASES_PATH)
+
+
+def test_same_work_relationship_requires_a_pinned_target(tmp_path) -> None:
+    source = json.loads(HELD_AUTHOR_SITE_DOI_ALIASES_PATH.read_text(encoding="utf-8"))
+    entry = next(
+        item for item in source["aliases"] if item["relationship"] == "same_work"
+    )
+    entry.pop("target_observation")
+    entry.pop("observed_source_record_sha256")
+    source["aliases"] = [entry]
+    path = tmp_path / "aliases.json"
+    path.write_text(json.dumps(source), encoding="utf-8")
+    with pytest.raises(ValueError, match="exact author-site target"):
+        load_doi_aliases(path, allow_held_author_site=True)

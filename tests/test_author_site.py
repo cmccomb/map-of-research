@@ -29,6 +29,32 @@ def _registry():
     )
 
 
+def test_original_capture_manifest_keeps_the_twenty_linked_dois(tmp_path: Path) -> None:
+    manifest = json.loads(CAPTURE.read_text(encoding="utf-8"))
+    for field in (
+        "expected_unlinked_doi_review_count",
+        "unlinked_doi_audit_json_path",
+        "unlinked_doi_audit_json_sha256",
+    ):
+        manifest.pop(field)
+    capture_dir = tmp_path / "data/author_sites"
+    capture_dir.mkdir(parents=True)
+    shutil.copyfile(
+        CAPTURE.parent / manifest["html_file"], capture_dir / manifest["html_file"]
+    )
+    for field in ("review_csv_path", "doi_audit_csv_path"):
+        relative = Path(manifest[field])
+        output = tmp_path / relative
+        output.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, output)
+    capture_path = capture_dir / CAPTURE.name
+    capture_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    rows = load_author_site_rows(capture_path, _registry())
+    assert len(rows) == 47
+    assert sum(bool(row["source_doi"]) for row in rows) == 20
+
+
 def test_whole_iyer_capture_retains_raw_and_reviewed_metadata() -> None:
     rows = load_author_site_rows(CAPTURE, _registry())
     assert len(rows) == len({row["author_pub_id"] for row in rows}) == 47
@@ -124,7 +150,7 @@ def test_author_site_snapshot_rejects_false_provenance(
     else:
         frame.loc[0, field] = value
     with pytest.raises(ValueError, match=message):
-        _validate_frame(frame)
+        _validate_frame(frame, allow_author_site_candidate=True)
 
 
 def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> None:
@@ -140,7 +166,7 @@ def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> No
         manifest_path=manifest_path,
     )
     assert manifest["author_site_rows"] == 47
-    assert manifest["curated_work_rows"] == 28
+    assert manifest["publication_rows"] - manifest["curated_work_rows"] == 47
     frame, _ = validate_snapshot(
         snapshot_path,
         manifest_path,
@@ -149,8 +175,8 @@ def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> No
         departments_path=ROOT / "registry/departments.csv",
         author_site_path=CAPTURE,
     )
-    assert len(frame) == 75
-    with pytest.raises(ValueError, match="Author-site capture does not match"):
+    assert len(frame) == manifest["publication_rows"]
+    with pytest.raises(ValueError, match="Snapshot data schema is unsupported"):
         validate_snapshot(
             snapshot_path,
             manifest_path,
@@ -174,7 +200,7 @@ def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> No
         )
     frame = frame.drop(index=frame.index[frame["source_type"] == "author_site"][0])
     frame.to_parquet(snapshot_path, index=False, engine="pyarrow")
-    saved_manifest["publication_rows"] = 74
+    saved_manifest["publication_rows"] = len(frame)
     saved_manifest["snapshot_sha256"] = hashlib.sha256(
         snapshot_path.read_bytes()
     ).hexdigest()
@@ -198,6 +224,7 @@ def test_author_site_snapshot_is_explicit_and_source_bound(tmp_path: Path) -> No
         ("csv", "capture file changed"),
         ("audit", "capture file changed"),
         ("unlinked_audit", "capture file changed"),
+        ("unlinked_scope", "unlinked DOI audit scope changed"),
         ("unlinked_rows", "unlinked DOI audit scope changed"),
         ("unlinked_indices", "unlinked DOI review rows changed"),
         ("unlinked_doi", "unlinked DOI source review changed"),
@@ -245,6 +272,8 @@ def test_author_site_rejects_changed_capture_or_review(
         csv_path.write_bytes(csv_path.read_bytes() + b"changed")
     elif change == "audit":
         audit_path.write_bytes(audit_path.read_bytes() + b"changed")
+    elif change == "unlinked_scope":
+        source_manifest.pop("unlinked_doi_audit_json_path")
     elif change == "unlinked_audit":
         unlinked_audit_path.write_bytes(unlinked_audit_path.read_bytes() + b"changed")
     elif change in {

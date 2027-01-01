@@ -11,7 +11,7 @@ import pytest
 
 from map_of_research.dataset import build_dataset_tables
 from map_of_research.doi_aliases import (
-    DEFAULT_DOI_ALIASES_PATH,
+    HELD_AUTHOR_SITE_DOI_ALIASES_PATH,
     load_doi_aliases,
     validate_doi_aliases,
 )
@@ -35,7 +35,9 @@ def _rows():
 
 
 def _aliases():
-    all_aliases = load_doi_aliases(DEFAULT_DOI_ALIASES_PATH)
+    all_aliases = load_doi_aliases(
+        HELD_AUTHOR_SITE_DOI_ALIASES_PATH, allow_held_author_site=True
+    )
     selected = {
         key: alias for key, alias in all_aliases.items() if key[1] in SCHOLAR_IDS
     }
@@ -170,7 +172,7 @@ def test_published_display_needs_exact_target_review(review_change) -> None:
     ],
 )
 def test_loader_rejects_unpinned_published_display(tmp_path, published_display) -> None:
-    source = json.loads(DEFAULT_DOI_ALIASES_PATH.read_text(encoding="utf-8"))
+    source = json.loads(HELD_AUTHOR_SITE_DOI_ALIASES_PATH.read_text(encoding="utf-8"))
     entry = next(
         item for item in source["aliases"] if item["author_pub_id"] == SCHOLAR_IDS[0]
     )
@@ -180,7 +182,7 @@ def test_loader_rejects_unpinned_published_display(tmp_path, published_display) 
     path = tmp_path / "aliases.json"
     path.write_text(json.dumps(source), encoding="utf-8")
     with pytest.raises(ValueError, match="published display"):
-        load_doi_aliases(path)
+        load_doi_aliases(path, allow_held_author_site=True)
 
 
 def test_conflicting_displays_or_missing_target_cannot_build_work() -> None:

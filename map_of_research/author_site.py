@@ -69,16 +69,19 @@ class _AllPublicationsCounter(HTMLParser):
 
 
 def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, object]]:
-    """Return all 47 Iyer observations only if every capture and review pin matches."""
+    """Return a complete, pinned author bibliography for the selected person."""
 
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    if manifest.get("person_id") == "person-theresaanderson-5ed760a9":
+        from .anderson_author_site import load_anderson_author_site_rows
+
+        return load_anderson_author_site_rows(path, registry)
     if (
         manifest.get("schema_version") != AUTHOR_SITE_SCHEMA_VERSION
         or manifest.get("source_type") != "author_site"
         or manifest.get("person_id") != IYER_PERSON_ID
         or manifest.get("expected_entry_count") != 47
         or manifest.get("expected_doi_review_count") != 20
-        or manifest.get("expected_unlinked_doi_review_count") != 3
         or manifest.get("release_state") != "staged_for_explicit_promotion"
         or manifest.get("scholar_account_status") != "no_verified_account"
         or manifest.get("html_file") != "gautam-iyer-2026-10-25.html"
@@ -86,8 +89,6 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
         != "registry/reviews/2026-10-25-math-gautam-iyer-author-site.csv"
         or manifest.get("doi_audit_csv_path")
         != "registry/reviews/2026-10-25-math-gautam-iyer-doi-audit.csv"
-        or manifest.get("unlinked_doi_audit_json_path")
-        != "registry/reviews/2026-10-25-math-gautam-iyer-unlinked-doi-audit.json"
     ):
         raise ValueError("Author-site capture identity or exact scope changed")
     person = registry.people_by_id.get(IYER_PERSON_ID)
@@ -110,12 +111,10 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
     repository_root = path.parent.parent.parent
     csv_path = repository_root / manifest["review_csv_path"]
     audit_path = repository_root / manifest["doi_audit_csv_path"]
-    unlinked_audit_path = repository_root / manifest["unlinked_doi_audit_json_path"]
     for source, field in (
         (html_path, "html_sha256"),
         (csv_path, "review_csv_sha256"),
         (audit_path, "doi_audit_csv_sha256"),
-        (unlinked_audit_path, "unlinked_doi_audit_json_sha256"),
     ):
         if _sha256(source) != manifest[field]:
             raise ValueError(f"Author-site capture file changed: {source.name}")
@@ -127,27 +126,43 @@ def load_author_site_rows(path: Path, registry: Registry) -> list[dict[str, obje
         extracted = list(csv.DictReader(handle))
     with audit_path.open(newline="", encoding="utf-8") as handle:
         audited = {int(item["row_index"]): item for item in csv.DictReader(handle)}
-    unlinked_audit = json.loads(unlinked_audit_path.read_text(encoding="utf-8"))
-    if (
-        unlinked_audit.get("schema_version") != 1
-        or unlinked_audit.get("source_html_sha256") != manifest["html_sha256"]
-        or unlinked_audit.get("source_extraction_sha256")
-        != manifest["review_csv_sha256"]
-        or len(unlinked_audit.get("records", [])) != 3
-    ):
-        raise ValueError("Author-site unlinked DOI audit scope changed")
-    unlinked_reviews = {
-        int(item["row_index"]): item for item in unlinked_audit["records"]
+    unlinked_reviews = {}
+    unlinked_fields = {
+        "expected_unlinked_doi_review_count",
+        "unlinked_doi_audit_json_path",
+        "unlinked_doi_audit_json_sha256",
     }
-    if set(unlinked_reviews) != {32, 33, 34}:
-        raise ValueError("Author-site unlinked DOI review rows changed")
+    if unlinked_fields.intersection(manifest):
+        unlinked_path = manifest.get("unlinked_doi_audit_json_path")
+        if (
+            unlinked_path
+            != "registry/reviews/2026-10-25-math-gautam-iyer-unlinked-doi-audit.json"
+            or manifest.get("expected_unlinked_doi_review_count") != 3
+        ):
+            raise ValueError("Author-site unlinked DOI audit scope changed")
+        unlinked_audit_path = repository_root / unlinked_path
+        if _sha256(unlinked_audit_path) != manifest.get(
+            "unlinked_doi_audit_json_sha256"
+        ):
+            raise ValueError(
+                f"Author-site capture file changed: {unlinked_audit_path.name}"
+            )
+        unlinked_audit = json.loads(unlinked_audit_path.read_text(encoding="utf-8"))
+        if (
+            unlinked_audit.get("schema_version") != 1
+            or unlinked_audit.get("source_html_sha256") != manifest["html_sha256"]
+            or unlinked_audit.get("source_extraction_sha256")
+            != manifest["review_csv_sha256"]
+            or len(unlinked_audit.get("records", [])) != 3
+        ):
+            raise ValueError("Author-site unlinked DOI audit scope changed")
+        unlinked_reviews = {
+            int(item["row_index"]): item for item in unlinked_audit["records"]
+        }
+        if set(unlinked_reviews) != {32, 33, 34}:
+            raise ValueError("Author-site unlinked DOI review rows changed")
     reviews = {int(item["row_index"]): item for item in manifest["doi_reviews"]}
-    if (
-        len(extracted) != 47
-        or len(audited) != 20
-        or len(reviews) != 20
-        or len(unlinked_reviews) != 3
-    ):
+    if len(extracted) != 47 or len(audited) != 20 or len(reviews) != 20:
         raise ValueError("Author-site bibliography or DOI review is incomplete")
     output_types = {
         int(item["row_index"]): item["publication_type"]
