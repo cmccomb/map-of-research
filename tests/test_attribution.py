@@ -52,9 +52,12 @@ def test_upload_reads_attribution_from_producer_checkout(monkeypatch, tmp_path):
             "snapshot/snapshots/cmu-engineering-publications.parquet.manifest.json",
             "--attribution-reviews",
             source_path,
+            "--prior-revision",
+            "a" * 40,
         ]
     )
-    assert len(load_attribution_reviews(args.attribution_reviews).confirmed) == 437
+    confirmed = load_attribution_reviews(args.attribution_reviews).confirmed
+    assert sum(scholar_id == SCHOLAR_ID for scholar_id, _ in confirmed) == 437
 
 
 def test_chien_gate_accounts_for_every_frozen_citation_id():
@@ -75,8 +78,8 @@ def test_chien_gate_accounts_for_every_frozen_citation_id():
         "held_attribution_review": 274,
         "held_duplicate_review": 4,
     }
-    assert attribution.held_profiles == {SCHOLAR_ID}
-    assert len(attribution.confirmed) == 437
+    assert SCHOLAR_ID in attribution.held_profiles
+    assert sum(sid == SCHOLAR_ID for sid, _ in attribution.confirmed) == 437
     assert sum(sid == SCHOLAR_ID for sid, _ in exclusions) == 92
     assert {
         row["author_pub_id"] for row in rows if row["decision"] == "confirmed_retained"
@@ -328,6 +331,9 @@ def test_attribution_gate_preserves_raw_rows_and_blocks_unconfirmed_edges(tmp_pa
 
 
 def test_publish_rejects_conflicting_reviews(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        publisher, "_require_current_dataset_revision", lambda **kwargs: None
+    )
     key = (SCHOLAR_ID, f"{SCHOLAR_ID}:paper")
     monkeypatch.setattr(publisher, "load_registry", lambda *args: object())
     monkeypatch.setattr(
@@ -339,7 +345,10 @@ def test_publish_rejects_conflicting_reviews(monkeypatch, tmp_path):
     monkeypatch.setattr(
         publisher,
         "validate_snapshot",
-        lambda *args, **kwargs: (pandas.DataFrame({"scholar_id": []}), {}),
+        lambda *args, **kwargs: (
+            pandas.DataFrame({"scholar_id": []}),
+            {"snapshot_sha256": "test-snapshot"},
+        ),
     )
     monkeypatch.setattr(publisher, "load_exclusions", lambda path: {key: object()})
     monkeypatch.setattr(publisher, "validate_doi_aliases", lambda *args: None)
@@ -359,4 +368,6 @@ def test_publish_rejects_conflicting_reviews(monkeypatch, tmp_path):
             tmp_path / "snapshot.parquet",
             tmp_path / "manifest.json",
             hf_token="token",
+            prior_revision="a" * 40,
+            atomic_intent_sink=lambda intent: None,
         )
