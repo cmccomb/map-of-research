@@ -425,10 +425,9 @@ def build_snapshot(
     frame = pandas.DataFrame(rows)
     _validate_frame(frame)
     frame["year"] = frame["year"].astype("Int64")
-    frame.sort_values(
+    frame = frame.sort_values(
         ["scholar_id", "title", "author_pub_id"],
         key=lambda column: column.astype(str).str.casefold(),
-        inplace=True,
         ignore_index=True,
     )
 
