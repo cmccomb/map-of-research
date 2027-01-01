@@ -140,6 +140,13 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         {item["doi"] for item in candidates} == EXPECTED_DOIS,
         "candidate DOI set changed",
     )
+    held_fields = {
+        "scholar_account_verified": "False",
+        "lifetime_complete": "False",
+        "release_eligible": "False",
+        "map_eligible": "False",
+        "collaboration_eligible": "False",
+    }
     for row in candidates:
         doi = row["doi"]
         publisher = crossref[doi]
@@ -151,21 +158,51 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         _require(row["authors_as_deposited"] == deposited, "publisher byline")
         _require(row["reviewed_genre"] == "research_article", "genre")
         _require(
-            all(
-                row[field] == "False"
-                for field in (
-                    "scholar_account_verified",
-                    "lifetime_complete",
-                    "release_eligible",
-                    "map_eligible",
-                    "collaboration_eligible",
-                )
-            ),
+            all(row[field] == value for field, value in held_fields.items()),
             "candidate escaped hold",
         )
     _require(
         sum("Williams" in row["authors_as_deposited"] for row in candidates) == 2,
         "Williams coauthor observation count changed",
+    )
+    dissertation = _json(root / "cmu-doctoral-catalog-record.json")
+    _require(
+        dissertation["catalog_id"] == "alma991001591399704436"
+        and dissertation["record_url"]
+        == manifest["files"]["cmu-doctoral-catalog-record.json"]["source"]
+        and dissertation["catalog_id"] in dissertation["record_url"]
+        and dissertation["author_as_cataloged"] == "Oliver, Marion L."
+        and dissertation["adviser"] == "Morton E. Gurtin"
+        and dissertation["authoring_body"]
+        == "Carnegie Mellon University Department of Mathematics"
+        and dissertation["year"] == "1971"
+        and dissertation["genre"] == "dissertation"
+        and dissertation["full_text_captured"] is False,
+        "CMU dissertation catalog evidence changed",
+    )
+    article_doi = dissertation["same_title_article_doi"]
+    _require(
+        article_doi == "10.1007/bf00255666"
+        and dissertation["title_as_cataloged"].removesuffix(".")
+        == crossref[article_doi]["title"][0],
+        "dissertation and article title comparison changed",
+    )
+    candidates.append(
+        {
+            "candidate_id": dissertation["catalog_id"],
+            "doi": "",
+            "title_as_publisher": dissertation["title_as_cataloged"],
+            "published_year": dissertation["year"],
+            "journal": "",
+            "volume": "",
+            "pages": "",
+            "authors_as_deposited": dissertation["author_as_cataloged"],
+            "publisher_source_url": dissertation["record_url"],
+            "identity_evidence": "cmu_libraries_dissertation_catalog",
+            "reviewed_genre": dissertation["genre"],
+            **held_fields,
+            "review_note": "Held separately from the matching-title article.",
+        }
     )
     _require(
         _json(root / "kilthub-author-search.json") == []
@@ -181,6 +218,7 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         manifest["counts"]
         == {
             "exact_research_article_candidates": 3,
+            "dissertation_catalog_candidates": 1,
             "with_william_o_williams": 2,
             "openalex_name_search_results": 6,
             "excluded_medical_namesake_clusters": 2,
@@ -203,6 +241,8 @@ def load_held_candidates(root: Path = REVIEW_ROOT) -> list[dict]:
             "doi": row["doi"],
             "title_as_publisher": row["title_as_publisher"],
             "authors_as_deposited": row["authors_as_deposited"],
+            "reviewed_genre": row["reviewed_genre"],
+            "source_url": row["publisher_source_url"],
             "canonical_work_id": None,
             "canonical_author_ids": [],
             "scholar_publication_id": None,
@@ -220,7 +260,7 @@ def main() -> None:
     args = parser.parse_args()
     manifest, rows = validate_review(args.review_dir)
     print(
-        f"{manifest['person_id']}: {len(rows)} research article observations, "
+        f"{manifest['person_id']}: {len(rows)} article and dissertation observations, "
         "all held; lifetime completeness unestablished"
     )
 

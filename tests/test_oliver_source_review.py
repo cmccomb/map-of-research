@@ -20,8 +20,14 @@ def test_exact_publication_candidates_remain_held() -> None:
 
     assert manifest["lifetime_complete"] is False
     assert manifest["verified_scholar_id"] is None
-    assert {row["doi"] for row in rows} == EXPECTED_DOIS
-    assert len(loaded) == 3
+    assert {row["doi"] for row in rows if row["doi"]} == EXPECTED_DOIS
+    assert len(loaded) == 4
+    dissertation = next(
+        row for row in loaded if row["reviewed_genre"] == "dissertation"
+    )
+    assert dissertation["source_candidate_id"] == "alma991001591399704436"
+    assert dissertation["doi"] == ""
+    assert dissertation["title_as_publisher"] == "On balanced interactions in mixtures."
     assert sum("Williams" in row["authors_as_deposited"] for row in loaded) == 2
     assert all(row["canonical_work_id"] is None for row in loaded)
     assert all(row["canonical_author_ids"] == [] for row in loaded)

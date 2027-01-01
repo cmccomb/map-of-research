@@ -7,7 +7,7 @@
   "official_profile_url": "https://www.cmu.edu/math/people/faculty/oliver.html",
   "official_role": "Teaching Professor Emeritus, CMU Qatar",
   "official_department": "Mathematical Sciences",
-  "identity_basis": "CMU Mathematics archive names Marion Leon Oliver; publisher names Marion L. Oliver with Carnegie Mellon Mathematics affiliation; OpenAlex exact cluster has the three matching article rows.",
+  "identity_basis": "CMU Mathematics archive names Marion Leon Oliver; publisher names Marion L. Oliver with Carnegie Mellon Mathematics affiliation; OpenAlex exact cluster has the three matching article rows; CMU Libraries catalogs Marion L. Oliver's 1971 Mathematics dissertation.",
   "verified_scholar_id": null,
   "lifetime_complete": false,
   "release_eligible": false,
@@ -20,7 +20,8 @@
     "excluded_medical_namesake_clusters": 2,
     "unresolved_name_collision_clusters": 2,
     "kilthub_exact_author_results": 0,
-    "kilthub_exact_title_results": 0
+    "kilthub_exact_title_results": 0,
+    "dissertation_catalog_candidates": 1
   },
   "files": {
     "candidate-crosswalk-3.csv": {
@@ -35,6 +36,12 @@
       "kind": "derived_identity_pdf_index",
       "source": "https://iiif.library.cmu.edu/file/1967-71_Ser5_1970_Sep_9_1970/1967-71_Ser5_1970_Sep_9_1970.pdf"
     },
+    "cmu-doctoral-catalog-record.json": {
+      "sha256": "14576127ee6c10306710d1bc6d7849a95285116aa97d719fac830c64f74d16df",
+      "bytes": 581,
+      "kind": "derived_official_dissertation_catalog_record",
+      "source": "https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991001591399704436&context=L&vid=01CMU_INST:01CMU&lang=en"
+    },
     "cmu-profile.html.gz": {
       "sha256": "52cc7036bfb1fb6cf0cd7465f5729c328e9ab25fc4166df4ad410fd7498a6acc",
       "bytes": 6180,
@@ -48,8 +55,8 @@
       "source": "https://www.cmu.edu/math/news-events/articles/20231218_cmuq-marion-retirement.html"
     },
     "context-review.json": {
-      "sha256": "8ea0f65750abb160f7e159398c7a82f2b7e0ae9bc08cecd61ab6aaa5ec251170",
-      "bytes": 1445,
+      "sha256": "262087135c04722d61083376eac75eb5e452fc1a4441feef58b433ba443d8352",
+      "bytes": 1602,
       "kind": "derived_context_and_scholar_audit",
       "source": "Official CMU sources and prior registry Math audit"
     },
@@ -105,8 +112,8 @@
   "limitations": [
     "No verified Google Scholar account.",
     "No researcher-owned or official complete bibliography was located.",
-    "CMU confirms a doctorate but a named dissertation record was not located.",
-    "The three 1972–1975 articles are an observed lower bound; later publication history is not established.",
+    "The CMU dissertation is represented by catalog metadata only.",
+    "The dissertation and three 1972–1975 articles are an observed lower bound; later publication history is not established.",
     "Name-only searches collide with different medical researchers."
   ]
 }
