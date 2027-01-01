@@ -3396,6 +3396,22 @@
       "basis": "Springer's first-edition table of contents gives the complete container title and chapter page range. The captured venue is truncated.",
       "evidence_url": "https://link.springer.com/book/10.1007/978-0-387-48278-1",
       "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "MPxFaHYAAAAJ",
+      "author_pub_id": "MPxFaHYAAAAJ:e5wmG9Sq2KIC",
+      "expected": {
+        "title": "Geometry-Dependent Cytotoxicity of Silver Nanoparticles Modulates Apoptotic Signaling in HCT-116 Colorectal Cancer Cells",
+        "year": null,
+        "venue": "Frontiers in Nanotechnology 8, 1959898, 0"
+      },
+      "corrected": {
+        "year": 2026,
+        "venue": "Frontiers in Nanotechnology 8, article 1959898 (2026)"
+      },
+      "basis": "The Frontiers version of record assigns 2026, volume 8, article 1959898, and DOI 10.3389/fnano.2026.1959898 to the exact three-author paper; Scholar omits the year and ends its venue with 0.",
+      "evidence_url": "https://www.frontiersin.org/journals/nanotechnology/articles/10.3389/fnano.2026.1959898/abstract",
+      "verified_at": "2026-10-30"
     }
   ]
 }
