@@ -262,7 +262,7 @@ topic hierarchy from visible works.
 
 ## Local development
 
-Use Python 3.12 or newer.
+Use Python 3.13 or newer.
 
 ```bash
 python -m pip install --editable '.[collector,publisher,dev]'
