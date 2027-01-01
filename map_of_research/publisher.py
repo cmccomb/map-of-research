@@ -11,6 +11,7 @@ import math
 import os
 import subprocess
 import tempfile
+from collections import Counter
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,9 @@ from .atomic_release import AtomicReleaseReconciliationRequired, commit_atomic_r
 from .attribution import (
     DEFAULT_ATTRIBUTION_REVIEWS_PATH,
     load_attribution_reviews,
+)
+from .bio_binding_approval import (
+    PRIOR_REVISION as BIO_BINDING_PRIOR_REVISION,
 )
 from .bio_binding_approval import load_bio_binding_approval
 from .bio_release_gate import (
@@ -59,10 +63,23 @@ from .chem_region_review import (
     DEFAULT_CHEM_REGION_REVIEW_PATH,
     load_chem_region_review,
 )
-from .composite_region import (
-    HISTORICAL_REVISION as COMPOSITE_HISTORICAL_REVISION,
+from .coauthor_binding_approval import (
+    DEFAULT_AKINCI_REVIEW_PATH,
+    DEFAULT_MARTELARO_REVIEW_PATH,
+    validate_exact_coauthor_bindings,
+)
+from .coauthor_binding_approval import (
+    DEFAULT_APPROVAL_PATH as DEFAULT_COAUTHOR_BINDING_APPROVAL_PATH,
+)
+from .coauthor_binding_approval import (
+    PRIOR_REVISION as COAUTHOR_BINDING_PRIOR_REVISION,
+)
+from .coauthor_binding_approval import (
+    SNAPSHOT_SHA256 as COAUTHOR_BINDING_SNAPSHOT_SHA256,
 )
 from .composite_region import (
+    BLANK_TOPICS,
+    COORDINATE_FIELDS,
     MATH_REVIEW_MANIFEST_SHA256,
     SULLIVAN_PERSON_ID,
     TOPIC_FIELDS,
@@ -75,12 +92,15 @@ from .composite_region import (
     validate_composite_staged_works,
 )
 from .composite_region import (
+    HISTORICAL_REVISION as COMPOSITE_HISTORICAL_REVISION,
+)
+from .composite_region import (
     PRESENTATION_FIELDS as COMPOSITE_PRESENTATION_FIELDS,
 )
 from .composite_region import (
     VARIANT_FIELDS as COMPOSITE_VARIANT_FIELDS,
 )
-from .contexts import DEFAULT_CONTEXTS_PATH, load_contexts
+from .contexts import AUTHORED_PUBLICATION_TYPES, DEFAULT_CONTEXTS_PATH, load_contexts
 from .corrections import (
     DEFAULT_CORRECTIONS_PATH,
     apply_corrections,
@@ -92,7 +112,7 @@ from .coverage import (
     DEFAULT_PRIOR_ID_CROSSWALK_PATH,
     validate_coverage,
 )
-from .dataset import build_dataset_tables
+from .dataset import build_dataset_tables, normalize_title
 from .doi_aliases import (
     DEFAULT_DOI_ALIASES_PATH,
     ReviewedDoiAlias,
@@ -128,6 +148,13 @@ from .mccomb_continuity import (
     SNAPSHOT_SHA256 as MCCOMB_CONTINUITY_SNAPSHOT_SHA256,
 )
 from .mccomb_continuity import validate_exact_mccomb_continuity
+from .pending_publications import (
+    PENDING_MAP_SCHEMA_VERSION,
+    build_pending_publications,
+    carry_forward_parent_pending_works,
+    parent_pending_region_protection_ids,
+    require_parent_pending_list_preserved,
+)
 from .person_publication_holds import (
     DEFAULT_PERSON_PUBLICATION_HOLDS_PATH,
     load_person_publication_holds,
@@ -136,6 +163,28 @@ from .person_publication_holds import (
     validate_person_hold_losses,
 )
 from .poster_loss_approval import load_poster_loss_approval
+from .presentation_drift import (
+    REGION_PRESENTATION_FIELDS,
+    RETAINED_WORK_GROWTH_FIELDS,
+    RETAINED_WORK_PRESENTATION_FIELDS,
+    PresentationDriftError,
+    compare_presentation,
+    preserve_additive_report_presentation,
+    preserve_deletion_only_presentation,
+    preserve_reviewed_additive_presentation,
+    preserve_reviewed_blank_map_source_urls,
+    reported_coauthor_evidence_changed,
+    require_excluded_additive_staged_works,
+    require_held_additive_staged_works,
+    require_presentation_review,
+    require_preserved_additive_artifact,
+    require_preserved_additive_staged_works,
+)
+from .prior_person_continuity import (
+    read_pinned_prior_people,
+    require_prior_person_continuity,
+    require_staged_people_equal,
+)
 from .private_subset_preflight import require_private_preflight_receipt
 from .profile_releases import (
     DEFAULT_PROFILE_RELEASES_PATH,
@@ -149,7 +198,7 @@ from .provisional_holds import (
     require_no_provisional_hold_contributions,
     validate_provisional_holds,
 )
-from .public_subsets import require_public_subset_boundary
+from .public_subsets import ids_sha256, require_public_subset_boundary
 from .quality import QUALITY_ASSESSMENT_VERSION
 from .region_continuity import (
     PRIOR_OBSERVATION_FIELDS,
@@ -175,11 +224,19 @@ from .registry import (
     load_registry,
     validate_included_scholar_primary_homes,
 )
+from .reported_faculty_coauthors import (
+    apply_reported_faculty_coauthors,
+    require_reported_source_sync,
+)
 from .scs_four_topic_hold import (
     PRIOR_WORK_FIELDS as SCS_TOPIC_HOLD_PRIOR_WORK_FIELDS,
 )
 from .scs_four_topic_hold import apply_scs_four_topic_holds
-from .snapshot import DEFAULT_MAX_AGE_DAYS, validate_snapshot
+from .snapshot import (
+    DEFAULT_MAX_AGE_DAYS,
+    DEFAULT_REPORTED_FACULTY_COAUTHORS_PATH,
+    validate_snapshot,
+)
 from .sullivan_continuity_addendum import (
     DEFAULT_ADDENDUM_PATH as DEFAULT_SULLIVAN_CONTINUITY_ADDENDUM_PATH,
 )
@@ -519,6 +576,7 @@ def _existing_work_state(
         "work_match_method",
         "map_eligible",
         "map_region_outlier",
+        "map_region_documented_override",
         "map_exclusion_reasons",
         "department_ids",
         "quality_assessment_version",
@@ -526,6 +584,8 @@ def _existing_work_state(
         "topic_label_review_version",
         "map_region_audit_version",
         "layout_version",
+        *COORDINATE_FIELDS,
+        *BLANK_TOPICS,
     )
     try:
         return list(
@@ -541,6 +601,240 @@ def _existing_work_state(
         return []
     except Exception as error:
         raise RuntimeError("Could not read published works for order reuse") from error
+
+
+def _validate_reviewed_canonical_bindings(
+    profiles: Any,
+    contexts: Mapping[tuple[str, str], Any],
+    prior_work_state: Sequence[Mapping[str, Any]],
+) -> None:
+    """Bind an exact new observation only to a matching eligible parent work."""
+
+    required_columns = {
+        "scholar_id",
+        "author_pub_id",
+        "title",
+        "work_id",
+        "work_match_method",
+    }
+    if not required_columns <= set(profiles.columns):
+        return
+    selected_keys = set(
+        zip(
+            profiles["scholar_id"].astype(str),
+            profiles["author_pub_id"].astype(str),
+            strict=True,
+        )
+    )
+    bindings = {
+        key: context
+        for key, context in contexts.items()
+        if context.canonical_work_id and key in selected_keys
+    }
+    if not bindings:
+        return
+    prior_by_id = {str(row.get("work_id") or ""): row for row in prior_work_state}
+    if len(prior_by_id) != len(prior_work_state):
+        raise ValueError("Canonical binding parent has duplicate work IDs")
+    for (scholar_id, author_pub_id), context in bindings.items():
+        rows = profiles.loc[
+            (profiles["scholar_id"].astype(str) == scholar_id)
+            & (profiles["author_pub_id"].astype(str) == author_pub_id)
+        ]
+        if len(rows) != 1:
+            raise ValueError("Canonical binding must match one selected observation")
+        row = rows.iloc[0]
+        prior = prior_by_id.get(context.canonical_work_id)
+        if (
+            prior is None
+            or not bool(prior.get("map_eligible"))
+            or normalize_title(str(row["title"]))
+            != normalize_title(str(prior.get("title") or ""))
+            or str(row["work_id"]) != context.canonical_work_id
+            or str(row["work_match_method"]) != "reviewed_canonical_binding"
+        ):
+            raise ValueError(
+                "Canonical binding needs an exact-title eligible parent work"
+            )
+        prior_doi = str(prior.get("doi") or "").casefold()
+        if prior_doi and context.verified_doi and prior_doi != context.verified_doi:
+            raise ValueError("Canonical binding DOI conflicts with parent work")
+
+
+def _reviewed_new_generic_placement_work_ids(
+    profiles: Any,
+    works: Any,
+    contexts: Mapping[tuple[str, str], Any],
+    prior_work_state: Sequence[Mapping[str, Any]],
+    review_path: Path,
+    *,
+    prior_revision: str,
+    source_snapshot_sha256: str,
+) -> frozenset[str]:
+    """Keep exact reviewed new source works in the candidate pending set.
+
+    The full additive gate subsequently checks the whole manifest and holds
+    these works off the spatial map. This only prevents a refitted topic region
+    from making a selected source observation disappear before that review.
+    Authored contexts are protected only when their exact selected identity,
+    reviewed metadata, collaboration eligibility, and placement hold agree.
+    """
+
+    review = load_json(review_path)
+    if not isinstance(review, Mapping) or not isinstance(
+        review.get("new_points"), list
+    ):
+        raise ValueError("Generic placement review lacks exact new work decisions")
+    selected_ids = set(profiles["author_pub_id"].astype(str))
+    if (
+        review.get("prior_revision") != prior_revision
+        or review.get("source_snapshot_sha256") != source_snapshot_sha256
+        or review.get("selected_ids_sha256") != ids_sha256(selected_ids)
+    ):
+        raise ValueError("Generic placement review source or parent changed")
+    prior_ids = [str(row.get("work_id") or "") for row in prior_work_state]
+    current_ids = works["work_id"].astype(str).tolist()
+    decisions = review["new_points"]
+    review_ids = [
+        str(item.get("work_id") or "") if isinstance(item, Mapping) else ""
+        for item in decisions
+    ]
+    prior_id_set = set(prior_ids)
+    current_id_set = set(current_ids)
+    if (
+        not prior_ids
+        or "" in prior_ids
+        or len(prior_id_set) != len(prior_ids)
+        or "" in current_ids
+        or len(current_id_set) != len(current_ids)
+        or (not review_ids and current_id_set != prior_id_set)
+        or "" in review_ids
+        or len(set(review_ids)) != len(review_ids)
+        or set(review_ids) & prior_id_set
+        or not set(review_ids) <= current_id_set
+    ):
+        raise ValueError("Generic placement review has stale or duplicate work IDs")
+    all_held_ids = {
+        str(item["work_id"])
+        for item in decisions
+        if item.get("decision") == "hold_pending_placement"
+        and item.get("coordinates") is None
+    }
+    required_work_fields = {
+        "work_id",
+        "publication_type",
+        "doi",
+        "collaboration_eligible",
+        "map_eligible",
+        "title",
+        "year",
+    }
+    if not required_work_fields <= set(works.columns):
+        raise ValueError("Generic placement review lacks work eligibility fields")
+    works_by_id = works.set_index("work_id")[
+        [
+            "publication_type",
+            "doi",
+            "collaboration_eligible",
+            "map_eligible",
+            "title",
+            "year",
+        ]
+    ].to_dict("index")
+    protected: set[str] = set()
+    held_binding_counts = Counter(
+        str(row.work_id)
+        for row in profiles.itertuples(index=False)
+        if str(row.work_id) in all_held_ids
+    )
+    protected_binding_counts: Counter[str] = Counter()
+    for row in profiles.itertuples(index=False):
+        work_id = str(row.work_id)
+        context = contexts.get((str(row.scholar_id), str(row.author_pub_id)))
+        if context is None:
+            if (
+                work_id in all_held_ids
+                and row.publication_type in AUTHORED_PUBLICATION_TYPES
+            ):
+                raise ValueError("Authored placement review lacks exact source context")
+            continue
+        if work_id in prior_id_set:
+            continue
+        if context.publication_type == "publication":
+            if (
+                row.source_type != "scholar"
+                or row.publication_type != "publication"
+                or row.work_match_method != "profile_publication"
+                or row.doi != ""
+                or bool(row.collaboration_eligible)
+            ):
+                raise ValueError("Generic placement review has ineligible source work")
+            if not bool(row.map_eligible):
+                if work_id in all_held_ids:
+                    raise ValueError(
+                        "Generic placement review has ineligible source work"
+                    )
+                continue
+            work = works_by_id[work_id]
+            if (
+                work["publication_type"] != "publication"
+                or work["doi"] != ""
+                or bool(work["collaboration_eligible"])
+                or not bool(work["map_eligible"])
+            ):
+                raise ValueError(
+                    "Generic placement review has ineligible canonical work"
+                )
+            if work_id not in all_held_ids:
+                raise ValueError(
+                    "Selected generic work lacks all-held placement review"
+                )
+        elif (
+            context.publication_type in AUTHORED_PUBLICATION_TYPES
+            and work_id in all_held_ids
+        ):
+            reviewed_doi = context.verified_doi
+            reviewed_collaboration = getattr(context, "collaboration_eligible", None)
+            expected_match_method = (
+                "reviewed_context_doi" if reviewed_doi else "normalized_title_year"
+            )
+            if (
+                type(reviewed_collaboration) is not bool
+                or row.source_type != "scholar"
+                or row.publication_type != context.publication_type
+                or row.work_match_method != expected_match_method
+                or row.doi != reviewed_doi
+                or type(row.collaboration_eligible) is not bool
+                or row.collaboration_eligible is not reviewed_collaboration
+                or row.map_eligible is not True
+                or context.map_eligible is not True
+                or str(getattr(row, "title", "")).strip() != context.expected_title
+                or _year_key(getattr(row, "year", None)) != context.expected_year
+            ):
+                raise ValueError("Authored placement review has ineligible source work")
+            work = works_by_id[work_id]
+            if (
+                work["publication_type"] != context.publication_type
+                or work["doi"] != reviewed_doi
+                or type(work["collaboration_eligible"]) is not bool
+                or work["collaboration_eligible"] is not reviewed_collaboration
+                or work["map_eligible"] is not True
+                or str(work["title"]).strip() != context.expected_title
+                or _year_key(work["year"]) != context.expected_year
+            ):
+                raise ValueError(
+                    "Authored placement review has ineligible canonical work"
+                )
+        else:
+            continue
+        protected.add(work_id)
+        protected_binding_counts[work_id] += 1
+    if any(
+        protected_binding_counts[work_id] != held_binding_counts[work_id]
+        for work_id in protected
+    ):
+        raise ValueError("Pending placement review has an unreviewed work binding")
+    return frozenset(protected)
 
 
 def _year_key(value: Any) -> int | None:
@@ -847,6 +1141,8 @@ def build_map_artifact(
     *,
     generated_at_utc: str,
     publication_hold_reasons: Mapping[str, str] | None = None,
+    reported_faculty_coauthors_by_work: Mapping[str, list[dict[str, str]]]
+    | None = None,
 ) -> dict[str, Any]:
     """Build the full work-centric artifact without changing global coordinates."""
 
@@ -871,6 +1167,13 @@ def build_map_artifact(
     keyword_metadata: dict[str, dict[str, Any]] = {}
     for row, memberships in selected_rows:
         collaboration_eligible = bool(getattr(row, "collaboration_eligible", True))
+        reported_coauthors = list(
+            (reported_faculty_coauthors_by_work or {}).get(str(row.work_id), [])
+        )
+        if reported_coauthors and not collaboration_eligible:
+            raise ValueError(
+                "Reported faculty coauthor work lost collaboration eligibility"
+            )
         for coauthor in (
             _as_list(getattr(row, "external_coauthors", []))
             if collaboration_eligible
@@ -995,6 +1298,11 @@ def build_map_artifact(
                 "source_verification_urls": list(
                     _as_list(getattr(row, "source_verification_urls", []))
                 ),
+                **(
+                    {"reported_faculty_coauthors": reported_coauthors}
+                    if reported_coauthors
+                    else {}
+                ),
                 "external_coauthor_ids": list(
                     _as_list(getattr(row, "external_coauthor_ids", []))
                 )
@@ -1005,6 +1313,11 @@ def build_map_artifact(
             }
         )
     points.sort(key=lambda point: point["work_id"])
+    unused_reports = set(reported_faculty_coauthors_by_work or {}).difference(
+        {point["work_id"] for point in points}
+    )
+    if unused_reports:
+        raise ValueError("Reported faculty coauthor assertion has no mapped point")
 
     keyword_members: dict[str, list[dict[str, Any]]] = {}
     for point in points:
@@ -1186,12 +1499,22 @@ def _write_map_artifacts(
     dataset_commits: Mapping[str, str],
     continuity_receipt: Mapping[str, Any] | None = None,
     publication_hold_reasons: Mapping[str, str] | None = None,
+    reported_faculty_coauthors_by_work: Mapping[str, list[dict[str, str]]]
+    | None = None,
+    pending_publications: list[dict[str, Any]] | None = None,
+    retained_blank_source_url_parent: Mapping[str, Any] | None = None,
+    retained_blank_source_url_work_ids: list[str] | None = None,
 ) -> tuple[Path, Path, dict[str, Any]]:
     """Render both map files before the Hub is touched."""
 
     maps_dir.mkdir(parents=True, exist_ok=True)
+    artifact_schema_version = (
+        PENDING_MAP_SCHEMA_VERSION
+        if pending_publications is not None
+        else MAP_SCHEMA_VERSION
+    )
     map_manifest: dict[str, Any] = {
-        "schema_version": MAP_SCHEMA_VERSION,
+        "schema_version": artifact_schema_version,
         "quality_assessment_version": QUALITY_ASSESSMENT_VERSION,
         "keyword_model_version": KEYWORD_MODEL_VERSION,
         "topic_label_review_version": TOPIC_LABEL_REVIEW_VERSION,
@@ -1212,7 +1535,18 @@ def _write_map_artifacts(
         registry,
         generated_at_utc=generated_at_utc,
         publication_hold_reasons=publication_hold_reasons,
+        reported_faculty_coauthors_by_work=reported_faculty_coauthors_by_work,
     )
+    if retained_blank_source_url_parent is not None:
+        artifact = preserve_reviewed_blank_map_source_urls(
+            artifact,
+            retained_blank_source_url_parent,
+            retained_blank_source_url_work_ids,
+        )
+    if pending_publications is not None:
+        artifact["schema_version"] = artifact_schema_version
+        artifact["pending_publications"] = pending_publications
+        artifact["pending_publication_count"] = len(pending_publications)
     artifact_path = maps_dir / MAP_ARTIFACT_NAME
     artifact_path.write_text(
         json.dumps(artifact, ensure_ascii=False, separators=(",", ":")),
@@ -1229,12 +1563,72 @@ def _write_map_artifacts(
         "keyword_levels": artifact["keyword_levels"],
         "file": artifact_path.name,
     }
+    if pending_publications is not None:
+        map_manifest["artifact"]["pending_publication_count"] = len(
+            pending_publications
+        )
     manifest_path = maps_dir / "manifest.json"
     manifest_path.write_text(
         json.dumps(map_manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return artifact_path, manifest_path, artifact
+
+
+def _pinned_parent_map(
+    *, prior_revision: str, hf_token: str
+) -> tuple[dict[str, Any], str]:
+    """Read the immutable parent map used by the presentation-drift gate."""
+
+    from huggingface_hub import hf_hub_download
+
+    parent_path = Path(
+        hf_hub_download(
+            REPO_ID,
+            f"maps/{MAP_ARTIFACT_NAME}",
+            repo_type="dataset",
+            revision=prior_revision,
+            token=hf_token or None,
+        )
+    )
+    parent = load_json(parent_path)
+    if not isinstance(parent, dict):
+        raise ValueError("Pinned parent map is not an object")
+    return parent, sha256_file(parent_path)
+
+
+def _pinned_parent_presentation_source_sha256(
+    *, prior_revision: str, hf_token: str
+) -> str:
+    """Read the raw source recorded by the immutable parent map manifest."""
+
+    from huggingface_hub import hf_hub_download
+
+    manifest_path = Path(
+        hf_hub_download(
+            REPO_ID,
+            "maps/manifest.json",
+            repo_type="dataset",
+            revision=prior_revision,
+            token=hf_token or None,
+        )
+    )
+    manifest = load_json(manifest_path)
+    presentation = (
+        manifest.get("presentation_drift") if isinstance(manifest, dict) else None
+    )
+    source_sha256 = (
+        presentation.get("source_snapshot_sha256")
+        if isinstance(presentation, dict)
+        else None
+    )
+    if not (
+        isinstance(source_sha256, str)
+        and len(source_sha256) == 64
+        and all(character in "0123456789abcdef" for character in source_sha256)
+    ):
+        raise ValueError("Pinned parent map manifest lacks its raw source SHA-256")
+    return source_sha256
 
 
 def _to_hub_dataset(frame: Any) -> Any:
@@ -1386,6 +1780,14 @@ def _publish_atomic_release(
     approved_person_hold_losses: frozenset[tuple[str, str, str, str]] = frozenset(),
     held_topic_parent_artifact: Mapping[str, Any] | None = None,
     held_topic_parent_map_sha256: str | None = None,
+    reported_faculty_coauthors_by_work: Mapping[str, list[dict[str, str]]]
+    | None = None,
+    enforce_presentation_drift: bool = False,
+    presentation_drift_approval_path: Path | None = None,
+    preserve_deletion_presentation: bool = False,
+    additive_placement_review_path: Path | None = None,
+    parent_pending_work_ids: Sequence[str] = (),
+    prior_person_continuity_receipt: Mapping[str, Any] | None = None,
 ) -> tuple[str, dict[str, Any]]:
     """Stage every output, run Bio gates, then commit seven files once."""
 
@@ -1393,8 +1795,19 @@ def _publish_atomic_release(
 
     if atomic_intent_sink is None:
         raise ValueError("Live publish requires a durable prewrite intent sink")
+    if additive_placement_review_path is not None and not enforce_presentation_drift:
+        raise ValueError("Additive placement requires pinned presentation review")
     prior_revision = require_revision(prior_revision)
-    bio_release = source_manifest["snapshot_sha256"] == BIO_SOURCE_SHA256
+    frozen_bio_source = source_manifest["snapshot_sha256"] == BIO_SOURCE_SHA256
+    if additive_placement_review_path is not None and (
+        frozen_bio_source
+        or composite_plan is not None
+        or held_topic_parent_artifact is not None
+    ):
+        raise ValueError("Additive placement is restricted to ordinary releases")
+    if frozen_bio_source and prior_revision != BIO_BINDING_PRIOR_REVISION:
+        raise ValueError("Frozen Bio source requires its exact historical Hub parent")
+    bio_release = frozen_bio_source
     bio_source_changed = bio_scholar_source_changed(
         source_frame, prior_profiles, registry, prior_people
     )
@@ -1425,6 +1838,149 @@ def _publish_atomic_release(
             tables["works"], baselines["repair_works"], repair_manifest
         )
 
+    parent_map = None
+    parent_map_sha256 = None
+    preservation_receipt = None
+    if enforce_presentation_drift:
+        parent_map, parent_map_sha256 = _pinned_parent_map(
+            prior_revision=prior_revision,
+            hf_token=hf_token,
+        )
+        if additive_placement_review_path is not None:
+            if presentation_drift_approval_path is not None:
+                raise ValueError(
+                    "Additive placement and refit approvals cannot be combined"
+                )
+            if prior_works is None:
+                raise ValueError("Additive placement needs pinned parent works")
+            public_profiles = tables["profile_publications"]
+            if "author_pub_id" not in public_profiles.columns:
+                raise ValueError("Additive placement lacks selected source IDs")
+            selected_ids = public_profiles["author_pub_id"].astype(str).tolist()
+            current_id_counts = Counter(selected_ids)
+            prior_id_counts = Counter(
+                str(row["author_pub_id"]) for row in prior_profiles
+            )
+            if (
+                not selected_ids
+                or public_profiles["author_pub_id"].isna().any()
+                or any(not value.strip() for value in selected_ids)
+                or any(
+                    count > max(1, prior_id_counts[author_pub_id])
+                    for author_pub_id, count in current_id_counts.items()
+                )
+            ):
+                raise ValueError(
+                    "Additive placement has missing or duplicate source IDs "
+                    "beyond parent"
+                )
+            selected_ids_digest = ids_sha256(set(selected_ids))
+            candidate_before_preservation = build_map_artifact(
+                tables["works"],
+                registry,
+                generated_at_utc=generated_at_utc,
+                reported_faculty_coauthors_by_work=reported_faculty_coauthors_by_work,
+            )
+            report_source = {}
+            if (
+                parent_map is not None
+                and reported_faculty_coauthors_by_work
+                and reported_coauthor_evidence_changed(
+                    parent_map, candidate_before_preservation
+                )
+            ):
+                report_source["parent_raw_source_sha256"] = (
+                    _pinned_parent_presentation_source_sha256(
+                        prior_revision=prior_revision, hf_token=hf_token
+                    )
+                )
+            tables["works"], preservation_receipt = (
+                preserve_reviewed_additive_presentation(
+                    tables["works"],
+                    prior_works,
+                    parent_map,
+                    candidate_before_preservation,
+                    prior_revision=prior_revision,
+                    source_snapshot_sha256=str(source_manifest["snapshot_sha256"]),
+                    selected_ids_sha256=selected_ids_digest,
+                    parent_map_sha256=parent_map_sha256,
+                    reported_coauthor_source_sha256=str(
+                        source_manifest.get("reported_faculty_coauthors_sha256", "")
+                    ),
+                    review_path=additive_placement_review_path,
+                    public_profiles=public_profiles,
+                    **report_source,
+                )
+            )
+        if (
+            preserve_deletion_presentation
+            and additive_placement_review_path is None
+            and presentation_drift_approval_path is None
+        ):
+            if prior_works is None:
+                raise ValueError("Deletion-only preservation needs pinned parent works")
+            candidate_before_preservation = build_map_artifact(
+                tables["works"],
+                registry,
+                generated_at_utc=generated_at_utc,
+                reported_faculty_coauthors_by_work=reported_faculty_coauthors_by_work,
+            )
+            if reported_coauthor_evidence_changed(
+                parent_map, candidate_before_preservation
+            ):
+                parent_source_sha256 = _pinned_parent_presentation_source_sha256(
+                    prior_revision=prior_revision, hf_token=hf_token
+                )
+                tables["works"], preservation_receipt = (
+                    preserve_additive_report_presentation(
+                        tables["works"],
+                        prior_works,
+                        parent_map,
+                        candidate_before_preservation,
+                        source_snapshot_sha256=str(source_manifest["snapshot_sha256"]),
+                        parent_source_snapshot_sha256=parent_source_sha256,
+                    )
+                )
+            else:
+                tables["works"], preservation_receipt = (
+                    preserve_deletion_only_presentation(
+                        tables["works"],
+                        prior_works,
+                        parent_map,
+                        candidate_before_preservation,
+                    )
+                )
+
+    pending_publications = None
+    if additive_placement_review_path is not None:
+        if not isinstance(preservation_receipt, Mapping):
+            raise ValueError("Additive pending publication receipt is missing")
+        held_ids = preservation_receipt.get("held_new_work_ids")
+        if not isinstance(held_ids, list):
+            raise ValueError("Additive pending work IDs are missing")
+        pending_publications = build_pending_publications(
+            tables["works"],
+            tables["profile_publications"],
+            release_receipt or [],
+            registry,
+            sorted(set(held_ids) | set(parent_pending_work_ids)),
+        )
+        if parent_map is None:
+            raise ValueError("Additive parent pending list lacks pinned map")
+        require_parent_pending_list_preserved(
+            parent_map, pending_publications, parent_pending_work_ids
+        )
+
+    # Every ordinary atomic publish writes people, even without an additive
+    # placement review. Never let omission of that flag bypass person parity.
+    if (
+        enforce_presentation_drift
+        and not bio_release
+        and composite_plan is None
+        and not isinstance(prior_person_continuity_receipt, Mapping)
+    ):
+        raise ValueError("Ordinary release lacks prior-person continuity gate")
+
     with tempfile.TemporaryDirectory(prefix="map-of-research-atomic-release-") as temp:
         root = Path(temp)
         staged: dict[str, tuple[Any, Path]] = {}
@@ -1436,6 +1992,16 @@ def _publish_atomic_release(
             dataset.to_parquet(str(path))
             staged[config_name] = (dataset, path)
             files[f"{config_name}/{path.name}"] = path
+        if prior_person_continuity_receipt is not None:
+            require_staged_people_equal(
+                staged["people"][1], tables["people"].to_dict("records")
+            )
+        if additive_placement_review_path is not None:
+            require_held_additive_staged_works(staged["works"][1], preservation_receipt)
+            require_excluded_additive_staged_works(
+                staged["works"][1], preservation_receipt
+            )
+            require_preserved_additive_staged_works(staged["works"][1], prior_works)
         held_table_counts = None
         if held_topic_parent_artifact is not None:
             import datasets
@@ -1470,7 +2036,42 @@ def _publish_atomic_release(
                 <= set(tables["people"].columns)
                 else {}
             ),
+            reported_faculty_coauthors_by_work=reported_faculty_coauthors_by_work,
+            pending_publications=pending_publications,
+            retained_blank_source_url_parent=(
+                parent_map if additive_placement_review_path is not None else None
+            ),
+            retained_blank_source_url_work_ids=(
+                preservation_receipt.get("retained_blank_source_url_work_ids", [])
+                if additive_placement_review_path is not None
+                else None
+            ),
         )
+        presentation_receipt = None
+        if enforce_presentation_drift:
+            if additive_placement_review_path is not None:
+                require_preserved_additive_artifact(
+                    parent_map, artifact, preservation_receipt
+                )
+            presentation_report = compare_presentation(
+                parent_map,
+                artifact,
+                prior_revision=prior_revision,
+                source_snapshot_sha256=str(source_manifest["snapshot_sha256"]),
+                parent_map_sha256=parent_map_sha256,
+                candidate_map_sha256=sha256_file(artifact_path),
+            )
+            presentation_receipt = require_presentation_review(
+                presentation_report,
+                presentation_drift_approval_path,
+            )
+            map_manifest = load_json(map_manifest_path)
+            if not isinstance(map_manifest, dict):
+                raise ValueError("Staged map manifest is not an object")
+            map_manifest["presentation_drift"] = presentation_receipt
+            if preservation_receipt is not None:
+                map_manifest["presentation_preservation"] = preservation_receipt
+            atomic_write_json(map_manifest_path, map_manifest)
         require_public_subset_boundary(tables, release_receipt or [], artifact=artifact)
         files["maps/publications.json"] = artifact_path
         files["maps/manifest.json"] = map_manifest_path
@@ -1608,6 +2209,12 @@ def _publish_atomic_release(
                 "parent_map_sha256": held_topic_parent_map_sha256,
                 "exact_table_rows": held_table_counts,
             }
+        if presentation_receipt is not None:
+            gate["presentation_drift"] = presentation_receipt
+            if preservation_receipt is not None:
+                gate["presentation_preservation"] = preservation_receipt
+        if prior_person_continuity_receipt is not None:
+            gate["prior_person_continuity"] = dict(prior_person_continuity_receipt)
         return commit_atomic_release(
             files,
             prewrite_gate=gate,
@@ -1664,6 +2271,10 @@ def publish_snapshot(
     sullivan_crosswalk_path: Path = DEFAULT_SULLIVAN_CROSSWALK_PATH,
     mccomb_continuity_path: Path = DEFAULT_MCCOMB_CONTINUITY_PATH,
     mccomb_crosswalk_path: Path = DEFAULT_MCCOMB_CROSSWALK_PATH,
+    coauthor_binding_approval_path: Path = DEFAULT_COAUTHOR_BINDING_APPROVAL_PATH,
+    presentation_drift_approval_path: Path | None = None,
+    additive_placement_review_path: Path | None = None,
+    prior_person_continuity_review_path: Path | None = None,
     curated_works_path: Path = DEFAULT_CURATED_WORKS_PATH,
     math_region_review_path: Path = DEFAULT_REGION_REVIEW_PATH,
     chem_region_review_path: Path = DEFAULT_CHEM_REGION_REVIEW_PATH,
@@ -1673,6 +2284,20 @@ def publish_snapshot(
     if prior_revision is None:
         raise ValueError("Live publish requires an immutable prior Hub revision")
     require_revision(prior_revision)
+    if (
+        additive_placement_review_path is not None
+        and region_comparison_revision not in (None, prior_revision)
+    ):
+        raise ValueError("Additive placement requires the exact parent comparison")
+    expected_person_review_path = (
+        snapshot_path.parent.parent
+        / "data/curated/scholar-prior-person-continuity-review.json"
+    )
+    if prior_person_continuity_review_path is not None and (
+        prior_person_continuity_review_path.resolve()
+        != expected_person_review_path.resolve()
+    ):
+        raise ValueError("Prior-person review must be source-relative")
     if atomic_release is False:
         raise ValueError("Live publish requires one atomic Hub commit")
     if atomic_intent_sink is None:
@@ -1692,7 +2317,13 @@ def publish_snapshot(
         people_path=people_path,
         memberships_path=memberships_path,
         departments_path=departments_path,
+        curated_path=curated_works_path,
     )
+    if "source_type" in frame and (frame["source_type"] == "author_site").any():
+        raise ValueError(
+            "Author-site observations require an exact reviewed release gate "
+            "before publication"
+        )
     sullivan_transition = (
         prior_revision == SULLIVAN_PRIOR_REVISION
         and manifest["snapshot_sha256"] == SULLIVAN_SOURCE_SHA256
@@ -1700,6 +2331,8 @@ def publish_snapshot(
     if sullivan_transition and not source_commit:
         raise ValueError("Sullivan release needs its exact source commit")
     frozen_bio_source = manifest["snapshot_sha256"] == BIO_SOURCE_SHA256
+    if frozen_bio_source and prior_revision != BIO_BINDING_PRIOR_REVISION:
+        raise ValueError("Frozen Bio source requires its exact historical Hub parent")
     if require_bio_release and not frozen_bio_source:
         raise ValueError("Bio release source differs from the frozen snapshot")
     if region_comparison_revision is not None:
@@ -1867,14 +2500,21 @@ def publish_snapshot(
         hf_token=hf_token,
         revision=prior_revision,
     )
+    prior_work_state = (
+        _existing_work_state(hf_token=hf_token, revision=prior_revision)
+        if existing_layouts
+        or additive_placement_review_path is not None
+        or any(context.canonical_work_id for context in contexts.values())
+        else []
+    )
+    _validate_reviewed_canonical_bindings(
+        tables["profile_publications"], contexts, prior_work_state
+    )
     layout_reused = False
     if existing_layouts:
         reuse = _reusable_work_order(
             tables["works"],
-            _existing_work_state(
-                hf_token=hf_token,
-                revision=prior_revision,
-            ),
+            prior_work_state,
             existing_layouts,
             doi_aliases,
         )
@@ -1886,8 +2526,51 @@ def publish_snapshot(
         existing_layouts=existing_layouts,
     )
     tables["works"] = add_publication_keywords(tables["works"])
+    pending_generic_work_ids = (
+        _reviewed_new_generic_placement_work_ids(
+            tables["profile_publications"],
+            tables["works"],
+            contexts,
+            prior_work_state,
+            additive_placement_review_path,
+            prior_revision=prior_revision,
+            source_snapshot_sha256=str(manifest["snapshot_sha256"]),
+        )
+        if additive_placement_review_path is not None
+        else frozenset()
+    )
+    protected_pending_work_ids = (
+        pending_generic_work_ids
+        | parent_pending_region_protection_ids(prior_work_state)
+        if additive_placement_review_path is not None
+        else frozenset()
+    )
     tables["works"] = exclude_low_information_regions(
-        tables["works"], doi_aliases=doi_aliases
+        tables["works"],
+        doi_aliases=doi_aliases,
+        pending_placement_review_work_ids=protected_pending_work_ids,
+    )
+    producer_reports_path = (
+        people_path.parent.parent / DEFAULT_REPORTED_FACULTY_COAUTHORS_PATH
+    )
+    frozen_reports_path = (
+        snapshot_path.parent.parent / DEFAULT_REPORTED_FACULTY_COAUTHORS_PATH
+    )
+    has_frozen_reports = require_reported_source_sync(
+        producer_reports_path, frozen_reports_path
+    )
+    reported_coauthors_by_work, reported_coauthor_receipt = (
+        apply_reported_faculty_coauthors(
+            tables["works"],
+            tables["profile_publications"],
+            tables["authorships"],
+            registry,
+            source_path=frozen_reports_path,
+            source_sha256=str(manifest.get("reported_faculty_coauthors_sha256", "")),
+            held_person_ids=frozenset(item.person_id for item in person_holds),
+        )
+        if has_frozen_reports
+        else ({}, [])
     )
     comparison_revision = region_comparison_revision or prior_revision
     chem_carryforward = (
@@ -1901,14 +2584,27 @@ def publish_snapshot(
                 *SCS_TOPIC_HOLD_PRIOR_WORK_FIELDS,
                 *(CHEM_CARRYFORWARD_WORK_FIELDS if chem_carryforward else ()),
                 *(
+                    RETAINED_WORK_PRESENTATION_FIELDS
+                    + RETAINED_WORK_GROWTH_FIELDS
+                    + ("observation_count",)
+                    if additive_placement_review_path is not None
+                    else ()
+                ),
+                *(
                     ("map_exclusion_reasons",)
                     if (
                         comparison_revision != prior_revision
                         or composite_plan is not None
+                        or additive_placement_review_path is not None
                     )
                     else ()
                 ),
-                *(COMPOSITE_PRESENTATION_FIELDS if composite_plan is not None else ()),
+                *COMPOSITE_PRESENTATION_FIELDS,
+                *(
+                    REGION_PRESENTATION_FIELDS
+                    if additive_placement_review_path is not None
+                    else ()
+                ),
                 *(TOPIC_FIELDS if held_observation_ids else ()),
                 *(COMPOSITE_VARIANT_FIELDS if composite_plan is not None else ()),
                 *(
@@ -1954,8 +2650,27 @@ def publish_snapshot(
             revision=prior_revision,
         )
     )
+    prior_people_full = None
+    parent_people_sha256 = None
+    ordinary_person_gate = (
+        comparison_revision == prior_revision
+        and not frozen_bio_source
+        and composite_plan is None
+    )
+    if ordinary_person_gate:
+        prior_people_full, parent_people_sha256 = read_pinned_prior_people(
+            repo_id=REPO_ID, prior_revision=prior_revision, hf_token=hf_token
+        )
     if not prior_works or not prior_profiles:
         raise RuntimeError("Pinned prior dataset lacks region continuity tables")
+    parent_pending_work_ids: list[str] = []
+    if additive_placement_review_path is not None:
+        tables["works"], parent_pending_work_ids = carry_forward_parent_pending_works(
+            tables["works"],
+            tables["profile_publications"],
+            prior_works,
+            prior_profiles,
+        )
     approved_person_hold_losses = validate_person_hold_losses(
         person_holds,
         prior_revision=prior_revision,
@@ -2060,6 +2775,26 @@ def publish_snapshot(
         and manifest["snapshot_sha256"] == MCCOMB_CONTINUITY_SNAPSHOT_SHA256
         else None
     )
+    coauthor_binding_approval = (
+        validate_exact_coauthor_bindings(
+            coauthor_binding_approval_path,
+            prior_revision=prior_revision,
+            source_snapshot_sha256=str(manifest["snapshot_sha256"]),
+            curated_works_path=curated_works_path,
+            mccomb_cache_path=cache_dir / "0P9w_S0AAAAJ.json",
+            martelaro_review_path=(
+                people_path.parent / "reviews" / DEFAULT_MARTELARO_REVIEW_PATH.name
+            ),
+            akinci_review_path=(
+                people_path.parent / "reviews" / DEFAULT_AKINCI_REVIEW_PATH.name
+            ),
+            prior_profiles=prior_profiles,
+            current_profiles=tables["profile_publications"].to_dict("records"),
+        )
+        if prior_revision == COAUTHOR_BINDING_PRIOR_REVISION
+        and manifest["snapshot_sha256"] == COAUTHOR_BINDING_SNAPSHOT_SHA256
+        else None
+    )
     tables["works"], scs_four_topic_holds = apply_scs_four_topic_holds(
         tables["works"],
         tables["profile_publications"],
@@ -2075,10 +2810,12 @@ def publish_snapshot(
         prior_works,
         prior_profiles,
         prior_revision=comparison_revision,
+        additive_presentation=additive_placement_review_path is not None,
         sullivan_loss_approval=sullivan_loss_approval,
         sullivan_continuity_addendum=sullivan_continuity_addendum,
         bio_binding_approval=bio_binding_approval,
         mccomb_continuity=mccomb_continuity,
+        coauthor_binding_approval=coauthor_binding_approval,
         approved_person_hold_losses=approved_person_hold_losses,
         composite_plan=composite_plan,
         historical_works=historical_works,
@@ -2162,6 +2899,24 @@ def publish_snapshot(
     )
     require_no_provisional_hold_contributions(tables, provisional_holds)
     require_public_subset_boundary(tables, release_receipt)
+    prior_person_continuity_receipt = None
+    if ordinary_person_gate:
+        prior_person_continuity_receipt = require_prior_person_continuity(
+            prior_people_full,
+            tables["people"].to_dict("records"),
+            prior_profiles,
+            tables["profile_publications"].to_dict("records"),
+            tables["authorships"].to_dict("records"),
+            tables["works"].to_dict("records"),
+            release_receipt,
+            prior_revision=prior_revision,
+            parent_people_sha256=parent_people_sha256,
+            source_snapshot_sha256=str(manifest["snapshot_sha256"]),
+            producer_commit=os.environ.get("MAP_PRODUCER_COMMIT", ""),
+            producer_people_registry_sha256=sha256_file(people_path),
+            review_path=prior_person_continuity_review_path,
+            registry=registry,
+        )
     held_topic_parent_artifact = None
     held_topic_parent_map_sha256 = None
     if (
@@ -2195,6 +2950,7 @@ def publish_snapshot(
                 tables["works"],
                 registry,
                 generated_at_utc=str(manifest["created_at_utc"]),
+                reported_faculty_coauthors_by_work=reported_coauthors_by_work,
             ),
             held_observation_ids=held_observation_ids,
         )
@@ -2253,11 +3009,18 @@ def publish_snapshot(
         atomic_intent_sink=atomic_intent_sink,
         require_bio_release=require_bio_release,
         composite_plan=composite_plan,
-        prior_works=prior_works if composite_plan is not None else None,
+        prior_works=prior_works,
         prior_artifact=prior_artifact,
         approved_person_hold_losses=approved_person_hold_losses,
         held_topic_parent_artifact=held_topic_parent_artifact,
         held_topic_parent_map_sha256=held_topic_parent_map_sha256,
+        reported_faculty_coauthors_by_work=reported_coauthors_by_work,
+        enforce_presentation_drift=True,
+        presentation_drift_approval_path=presentation_drift_approval_path,
+        preserve_deletion_presentation=True,
+        additive_placement_review_path=additive_placement_review_path,
+        parent_pending_work_ids=parent_pending_work_ids,
+        prior_person_continuity_receipt=prior_person_continuity_receipt,
     )
     dataset_commits = dict.fromkeys(DATASET_CONFIGS, artifact_commit)
     related_mask = (
@@ -2282,6 +3045,8 @@ def publish_snapshot(
         "private_subset_preflight": private_subset_preflight,
         "person_publication_hold_manifest_sha256": person_hold_manifest_sha256,
         "person_publication_holds": person_hold_receipt,
+        "reported_faculty_coauthors": reported_coauthor_receipt,
+        "reported_faculty_coauthor_count": len(reported_coauthor_receipt),
         "held_person_observation_rows": sum(
             item["held_source_rows"] for item in person_hold_receipt
         ),
@@ -2540,6 +3305,27 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_MCCOMB_CONTINUITY_PATH,
         help="Exact source-pinned McComb rekeys and corrected-year binding",
     )
+    parser.add_argument(
+        "--coauthor-binding-approval",
+        type=Path,
+        default=DEFAULT_COAUTHOR_BINDING_APPROVAL_PATH,
+        help="Exact Hub5073 McComb work bindings backed by curated coauthors",
+    )
+    parser.add_argument(
+        "--presentation-drift-approval",
+        type=Path,
+        help="Exact-parent reviewed approval for material map refit",
+    )
+    parser.add_argument(
+        "--additive-placement-review",
+        type=Path,
+        help="Review placement or map hold for each new work point",
+    )
+    parser.add_argument(
+        "--prior-person-continuity-review",
+        type=Path,
+        help="Source-bound exact-parent review of prior people provenance",
+    )
     parser.add_argument("--max-age-days", type=int, default=DEFAULT_MAX_AGE_DAYS)
     parser.add_argument("--math-cache-dir", type=Path)
     parser.add_argument("--math-capture-dir", type=Path)
@@ -2657,6 +3443,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             historical_loss_approval_path=args.approved_poster_loss,
             bio_binding_approval_path=args.bio_binding_approval,
             mccomb_continuity_path=args.mccomb_continuity_approval,
+            coauthor_binding_approval_path=args.coauthor_binding_approval,
+            presentation_drift_approval_path=args.presentation_drift_approval,
+            additive_placement_review_path=args.additive_placement_review,
+            prior_person_continuity_review_path=args.prior_person_continuity_review,
             source_cache_dir=args.scholar_cache_dir,
             primary_home_baseline_path=args.primary_home_baseline,
             prior_revision=args.prior_revision,
@@ -2701,6 +3491,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         LOGGER.exception("Snapshot publication failed")
         if isinstance(error, RegionReleaseDiffError):
             status["region_continuity"] = error.receipt
+        if isinstance(error, PresentationDriftError):
+            status["presentation_drift"] = error.receipt
         if isinstance(error, AtomicReleaseReconciliationRequired):
             status["atomic_release_reconciliation"] = error.receipt
         status.update(

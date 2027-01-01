@@ -14,10 +14,12 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import traceback
 from pathlib import Path
 from typing import Any
 
+from map_of_research.presentation_drift import PresentationDriftError
 from map_of_research.region_continuity import RegionReleaseDiffError
 
 
@@ -41,6 +43,93 @@ def _git_head(path: Path) -> str:
 
 def _require_clean_tracked_files(path: Path) -> None:
     subprocess.run(["git", "-C", str(path), "diff", "--quiet", "HEAD"], check=True)
+
+
+def _require_producer_imports(
+    producer: Path, commit: str, modules: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Reject an unrelated editable install before reading Hub state or publishing.
+
+    Actions installs a wheel into site-packages, while local previews often use
+    an editable checkout. A wheel is accepted only when its entire Python package
+    matches the pinned producer checkout byte for byte.
+    """
+
+    expected_root = (producer / "map_of_research").resolve()
+    listed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(producer),
+            "ls-tree",
+            "-r",
+            "-z",
+            "--name-only",
+            commit,
+            "--",
+            "map_of_research",
+        ],
+        capture_output=True,
+        check=True,
+    ).stdout
+    committed_sources = {
+        Path(name.decode("utf-8")): _committed_file_bytes(
+            producer, commit, name.decode("utf-8")
+        )
+        for name in listed.split(b"\0")
+        if name and name.endswith(b".py")
+    }
+    checkout_sources = {
+        path.relative_to(producer): path.read_bytes()
+        for path in expected_root.rglob("*.py")
+    }
+    if (
+        Path("map_of_research/__init__.py") not in committed_sources
+        or checkout_sources != committed_sources
+    ):
+        raise ValueError("Producer package differs from its pinned Git commit")
+    loaded_modules = sys.modules if modules is None else modules
+    package = loaded_modules.get("map_of_research")
+    package_file = getattr(package, "__file__", None)
+    if not package_file or not expected_root.is_dir():
+        raise ValueError("Cannot verify the imported producer package")
+    actual_root = Path(package_file).resolve().parent
+    if actual_root == expected_root:
+        mode = "producer_checkout"
+    elif "site-packages" in actual_root.parts:
+        actual_sources = {
+            Path("map_of_research") / path.relative_to(actual_root): path.read_bytes()
+            for path in actual_root.rglob("*.py")
+        }
+        if actual_sources != committed_sources:
+            raise ValueError("Installed producer package differs from pinned commit")
+        mode = "byte_identical_installed_package"
+    else:
+        raise ValueError(
+            "Imported producer package comes from another editable checkout"
+        )
+
+    package_paths = [Path(path).resolve() for path in getattr(package, "__path__", ())]
+    if package_paths != [actual_root]:
+        raise ValueError("Imported producer package has an unexpected search path")
+    loaded = 0
+    for name, module in tuple(loaded_modules.items()):
+        if name != "map_of_research" and not name.startswith("map_of_research."):
+            continue
+        module_file = getattr(module, "__file__", None)
+        if not module_file:
+            raise ValueError(f"Cannot verify imported producer module {name}")
+        relative = (
+            Path("__init__.py")
+            if name == "map_of_research"
+            else Path(*name.split(".")[1:]).with_suffix(".py")
+        )
+        if Path(module_file).resolve() != (actual_root / relative).resolve():
+            raise ValueError(
+                f"Imported producer module comes from another checkout: {name}"
+            )
+        loaded += 1
+    return {"mode": mode, "loaded_modules_checked": loaded}
 
 
 def _committed_file_bytes(checkout: Path, commit: str, relative_path: str) -> bytes:
@@ -155,6 +244,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--prior-revision", required=True)
     parser.add_argument("--region-comparison-revision", required=True)
     parser.add_argument("--require-bio-release", action="store_true")
+    parser.add_argument("--additive-placement-review", type=Path)
+    parser.add_argument("--prior-person-continuity-review", type=Path)
     return parser.parse_args()
 
 
@@ -228,6 +319,9 @@ def main() -> int:
         _require_clean_tracked_files(producer)
         _require_clean_tracked_files(snapshot)
         _require_clean_tracked_files(receipt_checkout)
+        receipt["producer_import_provenance"] = _require_producer_imports(
+            producer, args.producer_commit
+        )
         baseline_bytes = _require_receipt_lineage(
             snapshot,
             receipt_checkout,
@@ -250,14 +344,15 @@ def main() -> int:
             or baseline.get("artifact_commit") != args.prior_revision
         ):
             raise ValueError("Successful source receipt differs from the Hub parent")
-        for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN"):
-            os.environ.pop(name, None)
+        token = os.environ.get("HF_TOKEN", "").strip()
+        if not token:
+            raise ValueError("Read-only preview requires an OIDC read token")
         os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
         os.environ.pop("MAP_DURABLE_INTENT_REPO", None)
         os.environ.pop("MAP_DURABLE_INTENT_BRANCH", None)
         os.environ["MAP_PRODUCER_COMMIT"] = args.producer_commit
         os.environ["MAP_SOURCE_COMMIT"] = args.snapshot_commit
-        api = HfApi(token=None)
+        api = HfApi(token=token)
         before = api.repo_info(publisher.REPO_ID, repo_type="dataset").sha
         receipt["hub_head_before"] = before
         if before != args.prior_revision:
@@ -325,7 +420,7 @@ def main() -> int:
             publisher.publish_snapshot(
                 raw,
                 manifest,
-                hf_token=None,
+                hf_token=token,
                 people_path=producer / "registry/people.csv",
                 memberships_path=producer / "registry/memberships.csv",
                 departments_path=producer / "registry/departments.csv",
@@ -357,6 +452,9 @@ def main() -> int:
                 mccomb_continuity_path=(
                     curated / "mccomb-exact-continuity-20261029.json"
                 ),
+                coauthor_binding_approval_path=(
+                    curated / "mccomb-coauthor-bindings-5073.json"
+                ),
                 mccomb_crosswalk_path=(
                     reviews / "2026-10-29-mccomb-prior-id-crosswalk.json"
                 ),
@@ -379,13 +477,17 @@ def main() -> int:
                 curated_works_path=curated / "works.json",
                 math_region_review_path=curated / "scholar-region-review.json",
                 chem_region_review_path=curated / "scholar-chem-region-review.json",
+                additive_placement_review_path=args.additive_placement_review,
+                prior_person_continuity_review_path=(
+                    args.prior_person_continuity_review
+                ),
             )
         except AtomicReleaseReconciliationRequired as error:
             if not isinstance(error.__cause__, FirstHubWriteIntercepted):
                 raise
         else:
             raise AssertionError("Publisher returned without an intercepted write")
-        after = HfApi(token=None).repo_info(publisher.REPO_ID, repo_type="dataset").sha
+        after = HfApi(token=token).repo_info(publisher.REPO_ID, repo_type="dataset").sha
         receipt["hub_head_after"] = after
         if after != before or receipt["blocked_hub_write_calls"] != 1:
             raise RuntimeError("Hub moved or preview did not block exactly one write")
@@ -397,6 +499,8 @@ def main() -> int:
         receipt["error"] = str(error)[:1000]
         if isinstance(error, RegionReleaseDiffError):
             receipt["region_release_diff"] = error.receipt
+        if isinstance(error, PresentationDriftError):
+            receipt["presentation_drift"] = error.receipt
         receipt["traceback"] = traceback.format_exc(limit=12)
         return 1
     finally:

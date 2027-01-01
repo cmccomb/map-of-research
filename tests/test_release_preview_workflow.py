@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -13,6 +14,7 @@ from types import ModuleType, SimpleNamespace
 import pytest
 
 import map_of_research
+from map_of_research.presentation_drift import PresentationDriftError
 from map_of_research.region_continuity import RegionReleaseDiffError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,12 +61,144 @@ def test_hosted_preview_coverage_uses_upload_prior_id_crosswalks():
     assert crosswalks(preview) == crosswalks(upload)
 
 
+def test_hosted_preview_uses_the_uploads_source_review_manifests():
+    """The Linux rehearsal must exercise the same additive review as upload."""
+
+    upload = (ROOT / ".github/workflows/upload.yml").read_text()
+    preview = (ROOT / ".github/workflows/release-preview.yml").read_text()
+    checkout = preview.split("- name: Check out collected snapshot", 1)[1].split(
+        "- name: Check out current upload receipts", 1
+    )[0]
+    stage = preview.split(
+        "- name: Stage and validate the seven-file release without uploading", 1
+    )[1].split("- name: Save inspectable preview receipt", 1)[0]
+
+    for name, option in (
+        ("scholar-additive-placement-review.json", "--additive-placement-review"),
+        (
+            "scholar-prior-person-continuity-review.json",
+            "--prior-person-continuity-review",
+        ),
+    ):
+        assert name in upload
+        assert f"data/curated/{name}" in checkout
+        assert f"snapshot/data/curated/{name}" in stage
+        assert option in stage
+    assert "use_additive_presentation_review:" in preview
+    assert '"$USE_ADDITIVE_PRESENTATION_REVIEW" = "true"' in stage
+    assert 'if [ -f "$PERSON_REVIEW" ]; then' in stage
+    assert '"${REVIEW_ARGS[@]}"' in stage
+
+
 def _load_script():
     spec = importlib.util.spec_from_file_location("preview_atomic_release", SCRIPT)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _imported_package(root: Path) -> dict[str, ModuleType]:
+    package = ModuleType("map_of_research")
+    package.__file__ = str(root / "__init__.py")
+    package.__path__ = [str(root)]
+    publisher = ModuleType("map_of_research.publisher")
+    publisher.__file__ = str(root / "publisher.py")
+    return {"map_of_research": package, "map_of_research.publisher": publisher}
+
+
+def _pinned_test_producer(tmp_path: Path) -> tuple[Path, Path, str]:
+    producer = tmp_path / "producer"
+    package = producer / "map_of_research"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "publisher.py").write_text("trusted = True\n", encoding="utf-8")
+    _git(producer, "init", "-q")
+    _git(producer, "config", "user.name", "Preview Test")
+    _git(producer, "config", "user.email", "preview@example.test")
+    _git(producer, "add", "map_of_research")
+    _git(producer, "commit", "-qm", "pinned package")
+    return producer, package, _git(producer, "rev-parse", "HEAD")
+
+
+def test_preview_accepts_imports_from_pinned_producer_checkout(tmp_path):
+    preview = _load_script()
+    producer, package, commit = _pinned_test_producer(tmp_path)
+    assert preview._require_producer_imports(
+        producer, commit, _imported_package(package)
+    ) == {
+        "mode": "producer_checkout",
+        "loaded_modules_checked": 2,
+    }
+
+
+def test_preview_accepts_only_byte_identical_installed_package(tmp_path):
+    preview = _load_script()
+    producer, package, commit = _pinned_test_producer(tmp_path)
+    installed = tmp_path / "venv/lib/python3.12/site-packages/map_of_research"
+    shutil.copytree(package, installed)
+    assert preview._require_producer_imports(
+        producer, commit, _imported_package(installed)
+    ) == {"mode": "byte_identical_installed_package", "loaded_modules_checked": 2}
+    (installed / "publisher.py").write_text("trusted = False\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="differs from pinned commit"):
+        preview._require_producer_imports(
+            producer, commit, _imported_package(installed)
+        )
+
+
+def test_preview_rejects_other_editable_checkout_even_with_identical_bytes(tmp_path):
+    preview = _load_script()
+    producer, package, commit = _pinned_test_producer(tmp_path)
+    other = tmp_path / "other/map_of_research"
+    shutil.copytree(package, other)
+    with pytest.raises(ValueError, match="another editable checkout"):
+        preview._require_producer_imports(producer, commit, _imported_package(other))
+
+
+def test_preview_rejects_untracked_or_changed_package_python(tmp_path):
+    preview = _load_script()
+    producer, package, commit = _pinned_test_producer(tmp_path)
+    modules = _imported_package(package)
+    extra = package / "untracked.py"
+    extra.write_text("surprise = True\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="differs from its pinned Git commit"):
+        preview._require_producer_imports(producer, commit, modules)
+    extra.unlink()
+    (package / "publisher.py").write_text("trusted = False\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="differs from its pinned Git commit"):
+        preview._require_producer_imports(producer, commit, modules)
+
+
+def test_preview_rejects_wheel_matching_dirty_checkout_instead_of_commit(tmp_path):
+    preview = _load_script()
+    producer, package, commit = _pinned_test_producer(tmp_path)
+    (package / "publisher.py").write_text("trusted = False\n", encoding="utf-8")
+    installed = tmp_path / "venv/lib/python3.12/site-packages/map_of_research"
+    shutil.copytree(package, installed)
+    with pytest.raises(ValueError, match="differs from its pinned Git commit"):
+        preview._require_producer_imports(
+            producer, commit, _imported_package(installed)
+        )
+
+
+def test_preview_rejects_missing_or_mixed_import_origins(tmp_path):
+    preview = _load_script()
+    producer, package, commit = _pinned_test_producer(tmp_path)
+    with pytest.raises(ValueError, match="Cannot verify the imported producer"):
+        preview._require_producer_imports(producer, commit, {})
+    modules = _imported_package(package)
+    modules["map_of_research"].__path__ = [str(tmp_path / "other")]
+    with pytest.raises(ValueError, match="unexpected search path"):
+        preview._require_producer_imports(producer, commit, modules)
+    modules = _imported_package(package)
+    del modules["map_of_research.publisher"].__file__
+    with pytest.raises(ValueError, match="Cannot verify imported producer module"):
+        preview._require_producer_imports(producer, commit, modules)
+    modules = _imported_package(package)
+    modules["map_of_research.publisher"].__file__ = str(tmp_path / "other.py")
+    with pytest.raises(ValueError, match="module comes from another checkout"):
+        preview._require_producer_imports(producer, commit, modules)
 
 
 def _git(checkout: Path, *args: str) -> str:
@@ -201,8 +335,14 @@ def _run_preview(
     approval: bool = False,
     binding_approval: bool = False,
     region_diff: bool = False,
+    presentation_diff: bool = False,
     require_bio_release: bool | None = None,
     chem_manifest_present: bool = True,
+    additive_placement_review: Path | None = None,
+    prior_person_continuity_review: Path | None = None,
+    presentation_gate_failure: bool = False,
+    import_origin_mismatch: bool = False,
+    authenticated_read: bool = True,
 ):
     preview = _load_script()
     producer = tmp_path / "producer"
@@ -246,8 +386,14 @@ def _run_preview(
         prior_revision=PARENT,
         region_comparison_revision=PARENT,
         require_bio_release=require_bio_release,
+        additive_placement_review=additive_placement_review,
+        prior_person_continuity_review=prior_person_continuity_review,
     )
     monkeypatch.setattr(preview, "_parse_args", lambda: args)
+    if authenticated_read:
+        monkeypatch.setenv("HF_TOKEN", "oidc-read-token")
+    else:
+        monkeypatch.delenv("HF_TOKEN", raising=False)
     monkeypatch.setattr(
         preview,
         "_git_head",
@@ -256,13 +402,25 @@ def _run_preview(
         ),
     )
     monkeypatch.setattr(preview, "_require_clean_tracked_files", lambda path: None)
+    if import_origin_mismatch:
+
+        def reject_imports(_producer, _commit):
+            raise ValueError(
+                "Imported producer package comes from another editable checkout"
+            )
+
+        monkeypatch.setattr(preview, "_require_producer_imports", reject_imports)
+    else:
+        monkeypatch.setattr(
+            preview, "_require_producer_imports", lambda _producer, _commit: {}
+        )
     monkeypatch.setattr(
         preview, "_require_receipt_lineage", lambda *args, **kwargs: success_bytes
     )
 
     class FakeHfApi:
         def __init__(self, token=None):
-            assert token is None
+            assert token == "oidc-read-token"
 
         def repo_info(self, repo_id, repo_type):
             assert repo_id == "ccm/cmu-engineering-publications"
@@ -280,6 +438,7 @@ def _run_preview(
         pass
 
     def fake_publish(*_args, atomic_intent_sink, **kwargs):
+        assert kwargs["hf_token"] == "oidc-read-token"
         approval_path = producer / "data/curated/bio-mcmanus-poster-loss-approval.json"
         assert kwargs["historical_loss_approval_path"] == (
             approval_path if approval and require_bio_release else None
@@ -292,6 +451,16 @@ def _run_preview(
         assert kwargs["person_publication_holds_path"] == (
             producer / "data/curated/person-publication-holds.json"
         )
+        assert kwargs["additive_placement_review_path"] == additive_placement_review
+        assert (
+            kwargs["prior_person_continuity_review_path"]
+            == prior_person_continuity_review
+        )
+        if presentation_gate_failure:
+            raise PresentationDriftError(
+                {"candidate_map_content_sha256": "f" * 64},
+                "new points lack reviewed placement",
+            )
         if region_diff:
             raise RegionReleaseDiffError(
                 {
@@ -301,6 +470,14 @@ def _run_preview(
                         {"observation": "person-a/scholar-a/citation-a/scholar"}
                     ],
                 }
+            )
+        if presentation_diff:
+            raise PresentationDriftError(
+                {
+                    "material_reasons": ["retained_point_movement"],
+                    "status": "review_required",
+                },
+                "material drift lacks a reviewed approval",
             )
         chem_manifest = kwargs["chem_region_review_path"]
         assert chem_manifest == curated / "scholar-chem-region-review.json"
@@ -328,7 +505,7 @@ def _run_preview(
             }
         )
         try:
-            FakeHfApi().create_commit(
+            FakeHfApi(token="oidc-read-token").create_commit(
                 repo_id="ccm/cmu-engineering-publications",
                 repo_type="dataset",
                 parent_commit=PARENT,
@@ -371,6 +548,70 @@ def test_no_write_preview_passes_only_at_pinned_seven_file_boundary(
     assert receipt["local_atomic_intent"]["prewrite_gate"]["status"] == "pass"
 
 
+def test_preview_rejects_wrong_import_before_any_hub_access(monkeypatch, tmp_path):
+    code, receipt = _run_preview(
+        monkeypatch, tmp_path, fail_before_write=False, import_origin_mismatch=True
+    )
+    assert code == 1
+    assert receipt["status"] == "failed_before_hub_write"
+    assert "another editable checkout" in receipt["error"]
+    assert "hub_head_before" not in receipt
+    assert receipt["blocked_hub_write_calls"] == receipt["hub_writes_completed"] == 0
+
+
+def test_preview_requires_authenticated_hub_reads(monkeypatch, tmp_path):
+    code, receipt = _run_preview(
+        monkeypatch,
+        tmp_path,
+        fail_before_write=False,
+        authenticated_read=False,
+    )
+    assert code == 1
+    assert receipt["status"] == "failed_before_hub_write"
+    assert receipt["error"] == "Read-only preview requires an OIDC read token"
+    assert receipt["blocked_hub_write_calls"] == receipt["hub_writes_completed"] == 0
+
+
+def test_no_write_preview_forwards_additive_placement_review(monkeypatch, tmp_path):
+    review = tmp_path / "review.json"
+    code, receipt = _run_preview(
+        monkeypatch,
+        tmp_path,
+        fail_before_write=False,
+        additive_placement_review=review,
+    )
+    assert code == 0
+    assert receipt["status"] == "passed_no_upload"
+
+
+def test_no_write_preview_forwards_prior_person_continuity_review(
+    monkeypatch, tmp_path
+):
+    review = tmp_path / "person-review.json"
+    code, receipt = _run_preview(
+        monkeypatch,
+        tmp_path,
+        fail_before_write=False,
+        prior_person_continuity_review=review,
+    )
+    assert code == 0
+    assert receipt["status"] == "passed_no_upload"
+
+
+def test_no_write_preview_records_unapproved_additive_candidate(monkeypatch, tmp_path):
+    code, receipt = _run_preview(
+        monkeypatch,
+        tmp_path,
+        fail_before_write=False,
+        additive_placement_review=tmp_path / "absent-review.json",
+        presentation_gate_failure=True,
+    )
+    assert code == 1
+    assert receipt["status"] == "failed_before_hub_write"
+    assert receipt["presentation_drift"]["candidate_map_content_sha256"] == "f" * 64
+    assert receipt["blocked_hub_write_calls"] == receipt["hub_writes_completed"] == 0
+
+
 def test_no_write_preview_fails_job_when_release_gate_fails(monkeypatch, tmp_path):
     code, receipt = _run_preview(monkeypatch, tmp_path, fail_before_write=True)
     assert code == 1
@@ -390,6 +631,21 @@ def test_no_write_preview_records_exact_region_diff_before_write(monkeypatch, tm
     assert receipt["region_release_diff"]["unapproved_mapped_binding_changes"] == [
         {"observation": "person-a/scholar-a/citation-a/scholar"}
     ]
+
+
+def test_no_write_preview_records_exact_presentation_diff_before_write(
+    monkeypatch, tmp_path
+):
+    code, receipt = _run_preview(
+        monkeypatch, tmp_path, fail_before_write=False, presentation_diff=True
+    )
+    assert code == 1
+    assert receipt["status"] == "failed_before_hub_write"
+    assert receipt["blocked_hub_write_calls"] == 0
+    assert receipt["presentation_drift"] == {
+        "material_reasons": ["retained_point_movement"],
+        "status": "review_required",
+    }
 
 
 def test_no_write_preview_passes_one_time_bio_loss_approval(monkeypatch, tmp_path):
@@ -434,7 +690,7 @@ def test_hosted_preview_has_read_only_permissions_and_upload_lane_lock():
     )
     upload = (ROOT / ".github/workflows/upload.yml").read_text(encoding="utf-8")
     assert "permissions:\n  contents: read" in workflow
-    assert "id-token: write" not in workflow
+    assert "id-token: write" in workflow
     assert "persist-credentials: false" in workflow
     assert "--bio-binding-approval" in upload
     assert "fetch-depth: 0" in workflow
@@ -445,7 +701,14 @@ def test_hosted_preview_has_read_only_permissions_and_upload_lane_lock():
     assert 'HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"' in workflow
     assert "central-publication-upload-v1" in workflow
     assert "central-publication-upload-v1" in upload
+    assert "cache: pip" not in workflow
+    assert "cache: pip" not in upload
     assert "preview_atomic_release.py" in workflow
+    assert "no_write_preview:" in upload
+    assert 'if [ "$NO_WRITE_PREVIEW" = "true" ]; then' in upload
+    assert "source/scripts/preview_atomic_release.py" in upload
+    assert "env.NO_WRITE_PREVIEW != 'true'" in upload
+    assert "Save authenticated no-write preview" in upload
     assert "map-validate-math-coverage" in workflow
     assert "map-validate-scholar-coverage" in workflow
     assert (
@@ -454,5 +717,6 @@ def test_hosted_preview_has_read_only_permissions_and_upload_lane_lock():
     assert "validate_primary_homes.py" in workflow
     assert "upload-artifact@" in workflow
     assert "git push" not in workflow
-    assert "hf auth token" not in workflow
+    assert 'HF_TOKEN="$(hf auth token)"' in workflow
+    assert "HF_OIDC_RESOURCE: datasets/ccm/cmu-engineering-publications" in workflow
     assert "MAP_DURABLE_INTENT_REPO" not in workflow
