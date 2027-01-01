@@ -90,7 +90,7 @@ def test_trusted_job_keeps_normal_and_chemistry_paths_mutually_exclusive() -> No
     assert job["environment"] == "huggingface"
     assert "inputs.release_mode || 'snapshot'" in job["env"]["RELEASE_MODE"]
     assert "inputs.no_write_preview || false" in job["env"]["NO_WRITE_PREVIEW"]
-    assert steps["Set up Python"]["with"] == {"python-version": "3.12"}
+    assert steps["Set up Python"]["with"] == {"python-version": "3.13"}
 
     snapshot_only = (
         "Check out collected snapshot",
