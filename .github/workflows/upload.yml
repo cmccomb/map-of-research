@@ -10,13 +10,14 @@ on:
   workflow_dispatch:
     inputs:
       release_mode:
-        description: Publish the normal snapshot or the exact reviewed Chemistry delta
+        description: Publish the snapshot or an exact reviewed Chemistry or pending-placement release
         required: true
         default: snapshot
         type: choice
         options:
           - snapshot
           - chemistry
+          - pending-placement
       snapshot_ref:
         description: Git ref containing the validated raw snapshot
         required: true
@@ -43,11 +44,19 @@ on:
         default: false
         type: boolean
       expected_parent_revision:
-        description: Exact live Hub parent for a Chemistry delta dispatch
+        description: Exact live Hub parent for a reviewed release dispatch
         required: false
         type: string
       reviewed_producer_commit:
-        description: Exact reviewed main commit for a Chemistry delta dispatch
+        description: Exact reviewed main commit for a reviewed release dispatch
+        required: false
+        type: string
+      pending_placement_review:
+        description: Approved pending-placement review file on producer main
+        required: false
+        type: string
+      reviewed_frontend_commit:
+        description: Deployed map commit verified against the pending-placement preview
         required: false
         type: string
 
@@ -75,11 +84,13 @@ jobs:
           EXPECTED_PARENT_REVISION: ${{ inputs.expected_parent_revision }}
           REVIEWED_PRODUCER_COMMIT: ${{ inputs.reviewed_producer_commit }}
           RESTORE_PRIOR_REGIONS: ${{ inputs.restore_prior_regions }}
+          PENDING_PLACEMENT_REVIEW: ${{ inputs.pending_placement_review }}
+          REVIEWED_FRONTEND_COMMIT: ${{ inputs.reviewed_frontend_commit }}
         run: |
           set -euo pipefail
           case "$RELEASE_MODE" in
             snapshot) ;;
-            chemistry)
+            chemistry|pending-placement)
               test "$GITHUB_EVENT_NAME" = workflow_dispatch || exit 1
               test "$GITHUB_REF" = refs/heads/main || exit 1
               [[ "$REVIEWED_PRODUCER_COMMIT" =~ ^[0-9a-f]{40}$ ]] || exit 1
@@ -89,6 +100,15 @@ jobs:
               ;;
             *) exit 1 ;;
           esac
+          if [ "$RELEASE_MODE" = pending-placement ]; then
+            [[ "$PENDING_PLACEMENT_REVIEW" =~ ^data/curated/pending-placement-review-[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9-]+)?\.json$ ]]
+            [[ "$SNAPSHOT_REF" =~ ^[0-9a-f]{40}$ ]]
+            if [ "$NO_WRITE_PREVIEW" != true ]; then
+              [[ "$REVIEWED_FRONTEND_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+              curl --fail --silent --show-error --max-time 20 https://cmccomb.com/map-of-eng/ > deployed-map.html
+              grep -Fq "assets/map-core.js?v=${REVIEWED_FRONTEND_COMMIT:0:12}" deployed-map.html
+            fi
+          fi
       - name: Check out trusted publisher
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,7 +133,7 @@ jobs:
             status
           sparse-checkout-cone-mode: false
       - name: Check out current upload receipts
-        if: ${{ env.RELEASE_MODE == 'snapshot' }}
+        if: ${{ env.RELEASE_MODE == 'snapshot' || env.RELEASE_MODE == 'pending-placement' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: automation/map-snapshot
@@ -121,6 +141,17 @@ jobs:
           persist-credentials: true
           sparse-checkout: |
             status
+          sparse-checkout-cone-mode: false
+      - name: Check out pending placement source
+        if: ${{ env.RELEASE_MODE == 'pending-placement' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SNAPSHOT_REF }}
+          path: snapshot
+          persist-credentials: false
+          sparse-checkout: |
+            snapshots/cmu-engineering-publications.parquet
+            status/browser-public-subset-current.json
           sparse-checkout-cone-mode: false
       - name: Check out reviewed prior upload receipt
         if: ${{ env.RELEASE_MODE == 'snapshot' && github.event_name == 'workflow_dispatch' && inputs.restore_prior_regions }}
@@ -163,7 +194,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install trusted publisher
-        if: ${{ env.RELEASE_MODE == 'snapshot' }}
+        if: ${{ env.RELEASE_MODE == 'snapshot' || env.RELEASE_MODE == 'pending-placement' }}
         run: python -m pip install './source[publisher]'
       - name: Install exact Chemistry producer
         if: ${{ env.RELEASE_MODE == 'chemistry' }}
@@ -341,8 +372,32 @@ jobs:
             --person-publication-holds source/data/curated/person-publication-holds.json \
             --provisional-holds source/data/curated/scholar-provisional-holds.json \
             --status-file receipt/status/last-upload.json
+      - name: Validate and publish reviewed pending placements
+        if: ${{ env.RELEASE_MODE == 'pending-placement' }}
+        env:
+          HF_OIDC_RESOURCE: datasets/ccm/cmu-engineering-publications
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+          MAP_DURABLE_INTENT_REPO: receipt
+          MAP_DURABLE_INTENT_BRANCH: automation/map-snapshot
+          EXPECTED_PARENT_REVISION: ${{ inputs.expected_parent_revision }}
+          PENDING_PLACEMENT_REVIEW: ${{ inputs.pending_placement_review }}
+        run: |
+          set -euo pipefail
+          HF_TOKEN="$(hf auth token)"
+          test -n "$HF_TOKEN"
+          export HF_TOKEN
+          review="source/$PENDING_PLACEMENT_REVIEW"
+          jq -e --arg parent "$EXPECTED_PARENT_REVISION" '.prior_revision == $parent' "$review" > /dev/null
+          publish_args=()
+          if [ "$NO_WRITE_PREVIEW" != true ]; then
+            publish_args+=(--publish)
+          fi
+          python source/scripts/publish_pending_placements.py \
+            --review "$review" --source snapshot --producer source \
+            --status-dir receipt/status --output-dir pending-preview \
+            "${publish_args[@]}"
       - name: Record upload receipt
-        if: ${{ always() && env.RELEASE_MODE == 'snapshot' && env.NO_WRITE_PREVIEW != 'true' }}
+        if: ${{ always() && (env.RELEASE_MODE == 'snapshot' || env.RELEASE_MODE == 'pending-placement') && env.NO_WRITE_PREVIEW != 'true' }}
         working-directory: receipt
         env:
           RESTORE_PRIOR_REGIONS: ${{ github.event_name == 'workflow_dispatch' && inputs.restore_prior_regions || false }}
@@ -381,6 +436,14 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
+      - name: Save pending placement release verification
+        if: ${{ env.RELEASE_MODE == 'pending-placement' && env.NO_WRITE_PREVIEW == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pending-placement-no-write-preview
+          path: pending-preview/verified-stage.json
+          if-no-files-found: error
+          retention-days: 3
       - name: Validate, checkpoint remotely, and publish Chemistry delta
         if: ${{ env.RELEASE_MODE == 'chemistry' }}
         env:
