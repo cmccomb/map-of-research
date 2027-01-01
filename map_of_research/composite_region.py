@@ -1,15 +1,18 @@
-"""One source-bound Bernhard repair with the later exact Math review.
+"""One source-bound Sullivan release with the exact Math Bernhard review.
 
-The historical manifest supplies decisions only for the 249 rows outside the
-Math review.  The 31 Math decisions take precedence.  Every affected work and
-Scholar observation must still be the one present in the immutable bb88 parent.
+The historical manifest identifies 280 rows for provenance checks. Only the
+31 Math rows have individual review decisions; the other 249 retain their
+published bb88 region decisions and payloads.
 """
 
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
 import math
+import struct
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -37,13 +40,16 @@ SULLIVAN_DELTA_FIXTURE_SHA256 = (
 SULLIVAN_NONWORK_FIXTURE_SHA256 = (
     "05413a0c47034d0fb6d292c6a55f64ec1bc49942771b93f6926f0a326302c26d"
 )
+SULLIVAN_EMBEDDING_FIXTURE_SHA256 = (
+    "2075403d441769b6d1603423594b7962fa5056fb057721af2c1aff7183c13c46"
+)
 MATH_EXCLUSIONS_SHA256 = (
     "adb6532806737f794d02ea1fed30ad9e03a419abb27b819a7d6a01cbf3122f66"
 )
 MATH_HOLDS_SHA256 = "d52bbf51d65b8922b2dbde1d51afe4e287ce3a5818f460a96f69181e8c8197b0"
 BASELINE_MAP_SHA256 = "358e23af6774ea4fd53bab5ed8b55fdd1891a4e7730c0924d74e428e94cd4a88"
 BASELINE_MAP_POINTS = 42925
-FINAL_MAP_POINTS = 42850
+FINAL_MAP_POINTS = 42909
 COORDINATE_FIELDS = ("x", "y", "tsne_x", "tsne_y")
 TOPIC_FIELDS = (
     "keyword_id",
@@ -76,6 +82,7 @@ BLANK_TOPICS = {
     field: False if field.endswith("_label_reviewed") else "" for field in TOPIC_FIELDS
 }
 SULLIVAN_PERSON_ID = "person-sullivan-589c9545"
+SULLIVAN_SCHOLAR_ID = "wXSgFr4AAAAJ"
 SULLIVAN_POINT_FIELDS = frozenset(
     {
         "title",
@@ -152,6 +159,81 @@ def _load_stage_fixture(
     return fixture
 
 
+def load_reviewed_sullivan_embeddings(
+    curated_dir: Path, *, source_commit: str, source_sha256: str, hub_parent: str
+) -> dict[tuple[str, str], list[float]]:
+    """Reuse the 70 exact vectors in the reviewed first-write-intercepted stage.
+
+    SentenceTransformer returns slightly different float32 values across CPU
+    platforms and batch shapes. These source-bound values keep the existing
+    exact works and profile-publications digests meaningful on hosted Linux.
+    """
+
+    name = "sullivan-reviewed-new-embeddings.json"
+    raw = (curated_dir / name).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != SULLIVAN_EMBEDDING_FIXTURE_SHA256:
+        raise ValueError("Reviewed Sullivan embedding fixture bytes changed")
+    fixture = json.loads(raw)
+    if (
+        fixture.get("schema_version") != 1
+        or fixture.get("status") != "first-write-intercepted-no-upload-stage"
+        or source_commit != SOURCE_COMMIT
+        or fixture.get("source_commit") != SOURCE_COMMIT
+        or source_sha256 != SOURCE_SHA256
+        or fixture.get("source_snapshot_sha256") != SOURCE_SHA256
+        or hub_parent != BASELINE_REVISION
+        or fixture.get("hub_parent") != BASELINE_REVISION
+        or fixture.get("producer_commit_at_stage")
+        != "514254a8118c28ea3f145c9a30f6f89b589ec550"
+        or fixture.get("staged_profile_publications_sha256")
+        != "d9f7202470c927fde0b7e776bbea0b32d9192eae38516c7f187926f4fde3b5ba"
+        or fixture.get("embedding_dimension") != 768
+        or fixture.get("embedding_encoding") != "float32-little-endian-base64"
+        or fixture.get("new_embedding_count") != 70
+        or not isinstance(fixture.get("rows"), list)
+        or len(fixture["rows"]) != 70
+    ):
+        raise ValueError("Reviewed Sullivan embedding provenance changed")
+    vectors: dict[tuple[str, str], list[float]] = {}
+    observation_ids: set[str] = set()
+    for row in fixture["rows"]:
+        key = (row.get("author_pub_id"), row.get("title"))
+        encoded = row.get("embedding_float32_le_base64")
+        observation_id = row.get("observation_id")
+        try:
+            raw_vector = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, TypeError, ValueError) as error:
+            raise ValueError(
+                "Reviewed Sullivan embedding encoding is invalid"
+            ) from error
+        if len(raw_vector) != 768 * 4 or hashlib.sha256(
+            raw_vector
+        ).hexdigest() != row.get("embedding_sha256"):
+            raise ValueError("Reviewed Sullivan embedding bytes changed")
+        values = list(struct.unpack("<768f", raw_vector))
+        if (
+            not isinstance(key[0], str)
+            or not key[0].startswith(f"{SULLIVAN_SCHOLAR_ID}:")
+            or not isinstance(key[1], str)
+            or not key[1]
+            or key in vectors
+            or not isinstance(observation_id, str)
+            or not observation_id.startswith("observation-")
+            or observation_id in observation_ids
+            or not isinstance(row.get("work_id"), str)
+            or not row["work_id"].startswith("work-")
+            or any(
+                type(value) not in (int, float) or not math.isfinite(value)
+                for value in values
+            )
+            or not 0.99 < math.sqrt(sum(value * value for value in values)) < 1.01
+        ):
+            raise ValueError("Reviewed Sullivan embedding row is invalid")
+        vectors[key] = values
+        observation_ids.add(observation_id)
+    return vectors
+
+
 @dataclass(frozen=True)
 class CompositeRegionPlan:
     restore: frozenset[str]
@@ -161,26 +243,18 @@ class CompositeRegionPlan:
 
     @property
     def gains(self) -> frozenset[str]:
-        math_ids = {item.work_id for item in self.math}
         return frozenset(
-            (self.restore - math_ids)
-            | {
-                item.work_id
-                for item in self.math
-                if item.visible and item.transition == "restore"
-            }
+            item.work_id
+            for item in self.math
+            if item.visible and item.transition == "restore"
         )
 
     @property
     def losses(self) -> frozenset[str]:
-        math_ids = {item.work_id for item in self.math}
         return frozenset(
-            (self.reexclude - math_ids)
-            | {
-                item.work_id
-                for item in self.math
-                if not item.visible and item.transition == "reexclude"
-            }
+            item.work_id
+            for item in self.math
+            if not item.visible and item.transition == "reexclude"
         )
 
 
@@ -231,8 +305,8 @@ def load_composite_region_plan(
     ):
         raise ValueError("Math review does not exactly override the historical repair")
     plan = CompositeRegionPlan(frozenset(restore), frozenset(reexclude), math, digest)
-    if len(plan.gains) != 99 or len(plan.losses) != 156:
-        raise ValueError("Composite repair does not have exact +99/-156 scope")
+    if len(plan.gains) != 4 or len(plan.losses) != 2:
+        raise ValueError("Composite Math review does not have exact +4/-2 scope")
     return plan
 
 
@@ -348,28 +422,23 @@ def apply_composite_region_decisions(
                 )
             visible = math_decision.visible
         else:
-            visible = work_id in plan.restore
-        if visible:
-            output.at[index, "map_eligible"] = True
-            output.at[index, "map_region_outlier"] = False
-            output.at[index, "map_exclusion_reasons"] = [
-                reason
-                for reason in current["map_exclusion_reasons"]
-                if reason != "low_information_region"
-            ]
-        elif math_decision is None:
-            output.at[index, "map_eligible"] = False
-            output.at[index, "map_region_outlier"] = True
-            output.at[index, "map_exclusion_reasons"] = [
-                *[
+            # The historical decision is evidence of which row changed in the
+            # earlier rollout, not permission to change it again. Preserve the
+            # immutable bb88 decision, including the ordered reason list.
+            for field in WORK_REGION_FIELDS:
+                output.at[index, field] = old[field]
+            visible = bool(old["map_eligible"])
+        if math_decision is not None:
+            if visible:
+                output.at[index, "map_eligible"] = True
+                output.at[index, "map_region_outlier"] = False
+                output.at[index, "map_exclusion_reasons"] = [
                     reason
                     for reason in current["map_exclusion_reasons"]
                     if reason != "low_information_region"
-                ],
-                "low_information_region",
-            ]
-        else:
-            output.at[index, "map_eligible"] = False
+                ]
+            else:
+                output.at[index, "map_eligible"] = False
         if bool(output.at[index, "map_eligible"]) != visible:
             raise ValueError(f"Composite repair visibility drift: {work_id}")
     old_visible = {item for item in affected if bool(prior_works[item]["map_eligible"])}
@@ -380,7 +449,7 @@ def apply_composite_region_decisions(
         final_visible - old_visible != plan.gains
         or old_visible - final_visible != plan.losses
     ):
-        raise ValueError("Composite repair work ID delta exceeds +99/-156")
+        raise ValueError("Composite Math work ID delta exceeds +4/-2")
     return output
 
 
@@ -410,6 +479,9 @@ def freeze_composite_presentation(
 
     old = {str(row["work_id"]): row for row in prior_works}
     old_points = {str(point["work_id"]): point for point in prior_artifact["points"]}
+    unreviewed_bernhard = (plan.restore | plan.reexclude) - {
+        item.work_id for item in plan.math
+    }
     if len(old) != len(prior_works) or not set(old_points).issubset(old):
         raise ValueError("Composite presentation baseline work IDs repeat or disappear")
     transient = (
@@ -451,7 +523,9 @@ def freeze_composite_presentation(
                     raise ValueError(f"Missing frozen map coordinate: {work_id}")
                 elif not visible:
                     output.at[index, field] = math.nan
-        if map_selected and work_id in old_points:
+        if prior is not None and work_id in unreviewed_bernhard:
+            topics = {field: prior[field] for field in TOPIC_FIELDS}
+        elif map_selected and work_id in old_points:
             if prior is None or any(
                 prior[field] != old_points[work_id]["keyword_ids"][position]
                 for position, field in enumerate(("keyword_id", "detail_keyword_id"))
@@ -492,7 +566,7 @@ def validate_composite_map_points(
         raise ValueError("Composite map has no points")
     new_points = {str(point["work_id"]): point for point in new_list}
     if len(new_points) != len(new_list) or len(new_points) != FINAL_MAP_POINTS:
-        raise ValueError("Composite map lacks exact 42,850 unique points")
+        raise ValueError("Composite map lacks exact 42,909 unique points")
     gains = new_points.keys() - old_points.keys()
     losses = old_points.keys() - new_points.keys()
     old_sullivan = {
@@ -508,8 +582,8 @@ def validate_composite_map_points(
     if old_sullivan | new_sullivan != set(fixture["sullivan_work_id_union"]):
         raise ValueError("Sullivan source work IDs differ from reviewed f8 stage")
     if (
-        len(gains) != 110
-        or len(losses) != 185
+        len(gains) != 15
+        or len(losses) != 31
         or not plan.gains.issubset(gains)
         or not plan.losses.issubset(losses)
         or len(gains - plan.gains) != 11
@@ -520,9 +594,7 @@ def validate_composite_map_points(
         or losses - plan.losses != set(fixture["removed_sullivan_map_work_ids"])
         or candidate.get("point_count") != FINAL_MAP_POINTS
     ):
-        raise ValueError(
-            "Composite map point IDs exceed 99/156 repair and 11/29 Sullivan"
-        )
+        raise ValueError("Composite map point IDs exceed 4/2 Math and 11/29 Sullivan")
     old_works = {str(row["work_id"]): row for row in prior_works}
     digest_exclusions = frozenset(fixture["map_digest_excluded_fields"])
     expected_shared_sullivan = fixture[
@@ -697,10 +769,12 @@ def validate_composite_staged_works(
     staged = parquet.ParquetFile(staged_path)
     if not baseline.schema_arrow.equals(staged.schema_arrow):
         raise ValueError("Composite staged works schema differs from bb88")
+    math = {item.work_id: item for item in plan.math}
     expected: dict[str, str] = {}
     prior_topics: dict[str, dict[str, Any]] = {}
-    affected = plan.restore | plan.reexclude
-    math = {item.work_id: item for item in plan.math}
+    prior_regions: dict[str, dict[str, Any]] = {}
+    affected = frozenset(math)
+    all_affected = plan.restore | plan.reexclude
     hidden_math = {work_id for work_id, item in math.items() if not item.visible}
     exclusion_path = curated_dir / "scholar-exclusions.json"
     if (
@@ -728,8 +802,11 @@ def validate_composite_staged_works(
                     ),
                 )
             )
-            if work_id in affected:
+            if work_id in all_affected:
                 prior_topics[work_id] = {field: row[field] for field in TOPIC_FIELDS}
+                prior_regions[work_id] = {
+                    field: row[field] for field in WORK_REGION_FIELDS
+                }
     seen: set[str] = set()
     new_ids: set[str] = set()
     for batch in staged.iter_batches(batch_size=128):
@@ -787,11 +864,11 @@ def validate_composite_staged_works(
                 for field, value in FULLERENES_REVIEW_FIELDS.items()
             ):
                 raise ValueError("Fullerenes exact attribution review drifted")
-            if work_id in affected:
+            if work_id in all_affected:
                 target = (
                     math[work_id].visible
                     if work_id in math
-                    else work_id in plan.restore
+                    else bool(prior_regions[work_id]["map_eligible"])
                 )
                 if bool(row.get("map_eligible")) != target:
                     raise ValueError(
@@ -816,19 +893,21 @@ def validate_composite_staged_works(
                         or row["map_exclusion_reasons"] != reasons
                     ):
                         raise ValueError(f"Staged Math region reason drift: {work_id}")
-                elif bool(row["map_region_outlier"]) != (
-                    work_id in plan.reexclude
-                ) or row["map_exclusion_reasons"] != (
-                    ["low_information_region"] if work_id in plan.reexclude else []
+                elif any(
+                    row[field] != prior_regions[work_id][field]
+                    for field in WORK_REGION_FIELDS
                 ):
-                    raise ValueError(f"Staged Bernhard region reason drift: {work_id}")
-                expected_topics = (
-                    UNCLASSIFIED_TOPICS
-                    if work_id in plan.gains
-                    else prior_topics[work_id]
-                    if target
-                    else BLANK_TOPICS
-                )
+                    raise ValueError(
+                        f"Unreviewed Bernhard region decision drift: {work_id}"
+                    )
+                if work_id not in math:
+                    expected_topics = prior_topics[work_id]
+                elif work_id in plan.gains:
+                    expected_topics = UNCLASSIFIED_TOPICS
+                elif target:
+                    expected_topics = prior_topics[work_id]
+                else:
+                    expected_topics = BLANK_TOPICS
                 if any(row[field] != expected_topics[field] for field in TOPIC_FIELDS):
                     raise ValueError(f"Staged Bernhard/Math topic drift: {work_id}")
             if work_id in hidden_math:
