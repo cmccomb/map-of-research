@@ -127,6 +127,12 @@ def _work_identity(
         value = f"profile-publication:{row.scholar_id}\0{row.author_pub_id}"
         return _hash_id("work", value), "profile_publication", ""
     native_id = _clean_text(getattr(row, "source_native_id", ""))
+    if (
+        getattr(row, "source_type", "scholar") == "author_site"
+        and not native_id
+        and not _doi(getattr(row, "source_doi", ""))
+    ):
+        raise ValueError("Author-site observation lacks its source-native ID")
     if native_id and not _doi(getattr(row, "source_doi", "")):
         return _hash_id("work", f"native:{native_id}"), "source_native_id", ""
     doi = _doi(
@@ -431,7 +437,12 @@ def build_dataset_tables(
         context = (contexts or {}).get(key)
         if context is not None:
             _validate_authored_context(row, context)
-        source_publication_type = _curated_publication_type(row)
+        if row.source_type == "author_site":
+            source_publication_type = (
+                _clean_text(row.source_output_type) or "publication"
+            )
+        else:
+            source_publication_type = _curated_publication_type(row)
         observation_ids.append(_observation_identity(row))
         alias = reviewed_aliases.get(key)
         if (
@@ -544,6 +555,7 @@ def build_dataset_tables(
         exclusion_reasons.append(stable_reasons)
         collaboration_eligibility.append(
             not stable_reasons
+            and row.source_type != "author_site"
             and (
                 context is None
                 or context.publication_type == "conference_presentation"

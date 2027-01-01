@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from .author_site import load_author_site_rows
 from .collector import CACHE_SCHEMA_VERSION
 from .doi import DOI_PATTERN
 from .io import atomic_write_json, load_json, sha256_file
@@ -30,7 +31,9 @@ from .registry import (
 )
 
 SNAPSHOT_SCHEMA_VERSION = 6
-NEUMAYER_CANDIDATE_SCHEMA_VERSION = 7
+HELD_SOURCE_SNAPSHOT_SCHEMA_VERSION = 7
+NEUMAYER_CANDIDATE_SCHEMA_VERSION = HELD_SOURCE_SNAPSHOT_SCHEMA_VERSION
+NEUMAYER_PERSON_ID = "person-robinneumayer-a5f54a8c"
 MANIFEST_SCHEMA_VERSION = 1
 DEFAULT_CACHE_DIR = Path("data/authors")
 DEFAULT_CURATED_WORKS_PATH = Path("data/curated/works.json")
@@ -349,7 +352,12 @@ def _load_profile_cache(path: Path, profile: AuthorProfile) -> dict[str, Any]:
     return cache
 
 
-def _validate_frame(frame: Any, *, allow_neumayer_candidate: bool = False) -> None:
+def _validate_frame(
+    frame: Any,
+    *,
+    allow_neumayer_candidate: bool = False,
+    allow_author_site_candidate: bool = False,
+) -> None:
     missing = REQUIRED_COLUMNS.difference(frame.columns)
     if missing:
         raise ValueError(f"Snapshot is missing columns: {sorted(missing)}")
@@ -358,8 +366,10 @@ def _validate_frame(frame: Any, *, allow_neumayer_candidate: bool = False) -> No
     if frame[["scholar_id", "author_pub_id"]].isnull().any().any():
         raise ValueError("Snapshot publication identities cannot be null")
     allowed_types = {"scholar", "curated_verified"}
+    if allow_neumayer_candidate or allow_author_site_candidate:
+        allowed_types.add("author_site")
     if allow_neumayer_candidate:
-        allowed_types.update({"author_site", "researcher_cv"})
+        allowed_types.add("researcher_cv")
     if not frame["source_type"].isin(allowed_types).all():
         raise ValueError("Snapshot contains an unknown source type")
     if frame.loc[frame["source_type"] == "scholar", "scholar_id"].eq("").any():
@@ -371,13 +381,26 @@ def _validate_frame(frame: Any, *, allow_neumayer_candidate: bool = False) -> No
         raise ValueError(
             "Curated observations need exactly one DOI or source_native_id"
         )
+    author_site = frame.loc[frame["source_type"] == "author_site"]
+    if not author_site.empty and "source_citation_count_known" not in frame:
+        raise ValueError("Author-site source citation provenance is missing")
+    if not author_site.empty and (
+        author_site["scholar_id"].ne("").any()
+        or author_site["fetched_at_utc"].ne("").any()
+        or author_site["source_native_id"].eq("").any()
+        or author_site["source_citation_count_known"].any()
+    ):
+        raise ValueError("Author-site observations cannot claim Scholar provenance")
     if allow_neumayer_candidate:
-        bibliography = frame.loc[
-            frame["source_type"].isin({"author_site", "researcher_cv"})
-        ]
+        bibliography_mask = frame["source_type"].isin({"author_site", "researcher_cv"})
+        if allow_author_site_candidate:
+            bibliography_mask &= frame["person_id"].eq(NEUMAYER_PERSON_ID) | frame[
+                "source_type"
+            ].eq("researcher_cv")
+        bibliography = frame.loc[bibliography_mask]
         if (
             len(bibliography) != 31
-            or bibliography["person_id"].ne("person-robinneumayer-a5f54a8c").any()
+            or bibliography["person_id"].ne(NEUMAYER_PERSON_ID).any()
             or bibliography["scholar_id"].ne("").any()
             or bibliography["source_native_id"].eq("").any()
             or bibliography["source_review_state"].ne("source_only_release_held").any()
@@ -402,6 +425,96 @@ def _validate_frame(frame: Any, *, allow_neumayer_candidate: bool = False) -> No
         raise ValueError("Snapshot contains a negative citation count")
 
 
+def _author_site_paths(
+    value: Path | Sequence[Path] | None,
+) -> tuple[Path, ...]:
+    if value is None:
+        return ()
+    if isinstance(value, (str, Path)):
+        return (Path(value),)
+    return tuple(Path(path) for path in value)
+
+
+def _author_site_specs(paths: Sequence[Path]) -> list[dict[str, Any]]:
+    """Identify each capture without depending on CLI argument order."""
+
+    specs: list[dict[str, Any]] = []
+    person_ids: set[str] = set()
+    filenames: set[str] = set()
+    for path in paths:
+        manifest = load_json(path)
+        if not isinstance(manifest, dict):
+            raise ValueError("Author-site capture manifest must be an object")
+        person_id = manifest.get("person_id")
+        row_count = manifest.get("expected_entry_count")
+        if (
+            not isinstance(person_id, str)
+            or not person_id
+            or not isinstance(row_count, int)
+            or row_count < 1
+        ):
+            raise ValueError("Author-site capture identity or row count is invalid")
+        if person_id in person_ids:
+            raise ValueError(f"Duplicate author-site person: {person_id}")
+        if path.name in filenames:
+            raise ValueError(f"Duplicate author-site manifest filename: {path.name}")
+        person_ids.add(person_id)
+        filenames.add(path.name)
+        specs.append(
+            {
+                "person_id": person_id,
+                "file": path.name,
+                "sha256": sha256_file(path),
+                "rows": row_count,
+                "path": path,
+            }
+        )
+    return sorted(specs, key=lambda item: item["person_id"])
+
+
+def _capture_metadata(specs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {key: spec[key] for key in ("person_id", "file", "sha256", "rows")}
+        for spec in specs
+    ]
+
+
+def _load_author_site_captures(
+    specs: Sequence[Mapping[str, Any]], registry: Registry
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    native_ids: set[str] = set()
+    for spec in specs:
+        captured = load_author_site_rows(spec["path"], registry)
+        if len(captured) != spec["rows"] or any(
+            row["person_id"] != spec["person_id"] for row in captured
+        ):
+            raise ValueError(f"Incomplete author-site capture: {spec['person_id']}")
+        for row in captured:
+            native_id = str(row["source_native_id"])
+            if native_id in native_ids:
+                raise ValueError(f"Duplicate author-site native ID: {native_id}")
+            native_ids.add(native_id)
+        rows.extend(captured)
+    return rows
+
+
+def _source_value(value: Any) -> Any:
+    """Normalize parquet's array and nullable scalars for exact row comparison."""
+
+    import pandas
+
+    if isinstance(value, Mapping):
+        return {key: _source_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_source_value(item) for item in value]
+    if hasattr(value, "tolist"):
+        return _source_value(value.tolist())
+    if pandas.isna(value):
+        return None
+    return value
+
+
 def build_snapshot(
     *,
     people_path: Path = DEFAULT_PEOPLE_PATH,
@@ -411,18 +524,21 @@ def build_snapshot(
     curated_path: Path | None = None,
     reported_coauthors_path: Path | None = None,
     neumayer_source_path: Path | None = None,
+    author_site_path: Path | Sequence[Path] | None = None,
     snapshot_path: Path = DEFAULT_SNAPSHOT_PATH,
     manifest_path: Path = DEFAULT_MANIFEST_PATH,
     now: dt.datetime | None = None,
 ) -> dict[str, Any]:
     """Build one normalized row per unique profile publication."""
 
-    if neumayer_source_path is not None and (
+    capture_specs = _author_site_specs(_author_site_paths(author_site_path))
+    held_candidate = bool(capture_specs) or neumayer_source_path is not None
+    if held_candidate and (
         snapshot_path.resolve() == DEFAULT_SNAPSHOT_PATH.resolve()
         or manifest_path.resolve() == DEFAULT_MANIFEST_PATH.resolve()
     ):
         raise ValueError(
-            "Held Neumayer candidates need separate snapshot and manifest paths"
+            "Held source candidates need separate snapshot and manifest paths"
         )
 
     import pandas
@@ -458,8 +574,13 @@ def build_snapshot(
 
         rows.extend(load_neumayer_candidate_rows(neumayer_source_path, registry))
 
+    rows.extend(_load_author_site_captures(capture_specs, registry))
     frame = pandas.DataFrame(rows)
-    _validate_frame(frame, allow_neumayer_candidate=neumayer_source_path is not None)
+    _validate_frame(
+        frame,
+        allow_neumayer_candidate=neumayer_source_path is not None,
+        allow_author_site_candidate=bool(capture_specs),
+    )
     frame["year"] = frame["year"].astype("Int64")
     frame = frame.sort_values(
         ["scholar_id", "title", "author_pub_id"],
@@ -483,8 +604,8 @@ def build_snapshot(
 
     manifest = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
-        "snapshot_schema_version": NEUMAYER_CANDIDATE_SCHEMA_VERSION
-        if neumayer_source_path is not None
+        "snapshot_schema_version": HELD_SOURCE_SNAPSHOT_SCHEMA_VERSION
+        if held_candidate
         else SNAPSHOT_SCHEMA_VERSION,
         "status": "success",
         "created_at_utc": created_at.astimezone(dt.UTC).isoformat(),
@@ -529,6 +650,17 @@ def build_snapshot(
             "release_state": "source_only_release_held",
             "publisher_allowed": False,
         }
+    if capture_specs:
+        manifest.update(
+            author_site_capture_file=capture_specs[0]["file"]
+            if len(capture_specs) == 1
+            else "",
+            author_site_capture_sha256=capture_specs[0]["sha256"]
+            if len(capture_specs) == 1
+            else "",
+            author_site_captures=_capture_metadata(capture_specs),
+            author_site_rows=sum(spec["rows"] for spec in capture_specs),
+        )
     atomic_write_json(manifest_path, manifest)
     return manifest
 
@@ -545,6 +677,7 @@ def validate_snapshot(
     curated_path: Path | None = None,
     reported_coauthors_path: Path | None = None,
     neumayer_source_path: Path | None = None,
+    author_site_path: Path | Sequence[Path] | None = None,
 ) -> tuple[Any, dict[str, Any]]:
     """Validate snapshot provenance and contents before any upload."""
 
@@ -573,9 +706,10 @@ def validate_snapshot(
         raise ValueError(f"Snapshot manifest is missing fields: {sorted(missing)}")
     if manifest["schema_version"] != MANIFEST_SCHEMA_VERSION:
         raise ValueError("Snapshot manifest schema is unsupported")
+    capture_specs = _author_site_specs(_author_site_paths(author_site_path))
     expected_schema = (
-        NEUMAYER_CANDIDATE_SCHEMA_VERSION
-        if neumayer_source_path is not None
+        HELD_SOURCE_SNAPSHOT_SCHEMA_VERSION
+        if capture_specs or neumayer_source_path is not None
         else SNAPSHOT_SCHEMA_VERSION
     )
     if manifest["snapshot_schema_version"] != expected_schema:
@@ -612,6 +746,26 @@ def validate_snapshot(
             "Reported faculty coauthor source differs from snapshot manifest"
         )
 
+    if capture_specs:
+        legacy_file = capture_specs[0]["file"] if len(capture_specs) == 1 else ""
+        legacy_sha = capture_specs[0]["sha256"] if len(capture_specs) == 1 else ""
+        if (
+            manifest.get("author_site_capture_file") != legacy_file
+            or manifest.get("author_site_capture_sha256") != legacy_sha
+        ):
+            raise ValueError("Author-site capture does not match the snapshot manifest")
+        if "author_site_captures" in manifest:
+            if manifest["author_site_captures"] != _capture_metadata(capture_specs):
+                raise ValueError(
+                    "Author-site capture list does not match the snapshot manifest"
+                )
+        elif len(capture_specs) > 1:
+            raise ValueError(
+                "Legacy snapshot manifest cannot bind multiple author sites"
+            )
+    elif manifest.get("author_site_captures") or manifest.get("author_site_rows"):
+        raise ValueError("Author-site captures need explicit validation input")
+
     created_at = dt.datetime.fromisoformat(str(manifest["created_at_utc"]))
     if created_at.tzinfo is None:
         raise ValueError("Snapshot timestamp must include a timezone")
@@ -637,7 +791,11 @@ def validate_snapshot(
     elif candidate is not None:
         raise ValueError("Neumayer candidate needs explicit validation input")
     frame = pandas.read_parquet(snapshot_path, engine="pyarrow")
-    _validate_frame(frame, allow_neumayer_candidate=neumayer_source_path is not None)
+    _validate_frame(
+        frame,
+        allow_neumayer_candidate=neumayer_source_path is not None,
+        allow_author_site_candidate=bool(capture_specs),
+    )
     if neumayer_source_path is not None:
         from .neumayer_source import load_neumayer_candidate_rows
 
@@ -645,6 +803,7 @@ def validate_snapshot(
         expected_rows = load_neumayer_candidate_rows(neumayer_source_path, registry)
         candidate_rows = frame.loc[
             frame["source_type"].isin({"author_site", "researcher_cv"})
+            & frame["person_id"].eq(NEUMAYER_PERSON_ID)
         ].set_index("author_pub_id")
         for expected in expected_rows:
             if expected["author_pub_id"] not in candidate_rows.index:
@@ -683,6 +842,36 @@ def validate_snapshot(
     curated_rows = int((frame["source_type"] == "curated_verified").sum())
     if curated_rows != int(manifest["curated_work_rows"]):
         raise ValueError("Snapshot curated row count does not match the manifest")
+    if capture_specs:
+        registry = load_registry(people_path, memberships_path, departments_path)
+        expected_rows = _load_author_site_captures(capture_specs, registry)
+        observed = frame.loc[frame["source_type"].eq("author_site")]
+        if neumayer_source_path is not None:
+            observed = observed.loc[observed["person_id"].ne(NEUMAYER_PERSON_ID)]
+        if len(observed) != manifest.get("author_site_rows"):
+            raise ValueError(
+                "Snapshot author-site row count does not match the manifest"
+            )
+        if observed["source_native_id"].duplicated().any():
+            raise ValueError("Snapshot has duplicate author-site native IDs")
+        for spec in capture_specs:
+            person_rows = observed.loc[observed["person_id"] == spec["person_id"]]
+            if len(person_rows) != spec["rows"]:
+                person = registry.people_by_id[spec["person_id"]].display_name.split()[
+                    -1
+                ]
+                raise ValueError(f"Incomplete {person} author-site profile")
+        actual = {row.author_pub_id: row for row in observed.itertuples(index=False)}
+        if {row["author_pub_id"] for row in expected_rows} != set(actual):
+            raise ValueError("Snapshot author-site observation identities changed")
+        for source_row in expected_rows:
+            observed_row = actual[source_row["author_pub_id"]]
+            if any(
+                _source_value(source_value)
+                != _source_value(getattr(observed_row, field))
+                for field, source_value in source_row.items()
+            ):
+                raise ValueError("Snapshot author-site observation changed")
     if int(manifest["cached_profiles"]) > int(manifest["registry_profiles"]):
         raise ValueError("Snapshot contains more profiles than the registry")
     return frame, manifest
@@ -705,6 +894,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--curated-works", type=Path)
     parser.add_argument("--reported-faculty-coauthors", type=Path)
     parser.add_argument("--neumayer-source", type=Path)
+    parser.add_argument("--author-site-capture", type=Path, action="append")
     parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT_PATH)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST_PATH)
     return parser
@@ -720,6 +910,7 @@ def build_main(argv: Sequence[str] | None = None) -> int:
         curated_path=args.curated_works,
         reported_coauthors_path=args.reported_faculty_coauthors,
         neumayer_source_path=args.neumayer_source,
+        author_site_path=args.author_site_capture,
         snapshot_path=args.snapshot,
         manifest_path=args.manifest,
     )
@@ -746,6 +937,7 @@ def validate_main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--curated-works", type=Path)
     parser.add_argument("--reported-faculty-coauthors", type=Path)
     parser.add_argument("--neumayer-source", type=Path)
+    parser.add_argument("--author-site-capture", type=Path, action="append")
     args = parser.parse_args(argv)
     _, manifest = validate_snapshot(
         args.snapshot,
@@ -757,6 +949,7 @@ def validate_main(argv: Sequence[str] | None = None) -> int:
         curated_path=args.curated_works,
         reported_coauthors_path=args.reported_faculty_coauthors,
         neumayer_source_path=args.neumayer_source,
+        author_site_path=args.author_site_capture,
     )
     print(json.dumps(manifest, sort_keys=True))
     return 0
