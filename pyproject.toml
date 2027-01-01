@@ -21,13 +21,13 @@ collector = [
   "docutils>=0.23.1",  # scholarly pulls in Docutils through its documentation theme
 ]
 publisher = [
-  "datasets==5.0.1",
+  "datasets==5.2.0",
   "numpy==2.5.1",
   "pandas==3.0.5",
   "plotly==7.0.0",
   "pyarrow==25.0.1",
   "scikit-learn==1.9.0",
-  "sentence-transformers==6.0.0",
+  "sentence-transformers==6.3.0",
   "transformers>=5.25.0",  # match the patched floor on producer main
 ]
 dev = [
