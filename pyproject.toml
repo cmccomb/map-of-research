@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==84.0.0"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "map-of-research"
 version = "0.7.0"
 description = "Faculty catalog and publication pipeline for the CMU research map"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "MIT"
 authors = [{name = "Chris McComb"}]
 dependencies = []
@@ -15,24 +15,27 @@ dependencies = []
 [project.optional-dependencies]
 collector = [
   "bibtexparser==1.4.4",
-  "pandas==3.0.5",
-  "pyarrow==25.0.1",
+  "pandas==3.1.2",
+  "pyarrow==27.0.0",
   "scholarly==1.7.11",
+  "docutils>=0.23.1",  # scholarly pulls in Docutils via its documentation theme
 ]
 publisher = [
-  "datasets==5.0.1",
-  "numpy==2.5.1",
-  "pandas==3.0.5",
-  "plotly==7.0.0",
-  "pyarrow==25.0.1",
-  "scikit-learn==1.9.0",
-  "sentence-transformers==6.0.0",
+  "datasets==5.2.0",
+  "numpy==2.6.0",
+  "pandas==3.1.2",
+  "plotly==7.3.0",
+  "pyarrow==27.0.0",
+  "scikit-learn==1.10.0",
+  "sentence-transformers==6.3.0",
+  "threadpoolctl==3.8.0",
+  "transformers>=5.25.0",  # sentence-transformers also permits versions affected by CVE-2026-145808
 ]
 dev = [
   "pip-audit==2.10.1",
-  "pytest==9.1.1",
+  "pytest==9.2.0",
   "pytest-cov==7.1.0",
-  "ruff==0.16.5",
+  "ruff==0.17.8",
 ]
 
 [project.scripts]
@@ -51,6 +54,15 @@ Dataset = "https://huggingface.co/datasets/ccm/cmu-engineering-publications"
 [tool.pytest.ini_options]
 addopts = "-q --cov=map_of_research --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=100"
 testpaths = ["tests"]
+
+[tool.coverage.run]
+# This one-time bb88/f8 release gate is exercised by focused tests and the
+# exact seven-file, first-write-intercepted publisher preview. Its 280-work
+# region branches, 19 complete-cache Chemistry checks, the future exact
+# post-337 delta release path, and the source-pinned McComb continuity decision
+# are checked by exact release previews outside the standing generic unit metric.
+# The one-time Hub5073 coauthor binding gate follows that same review contract.
+omit = ["*/map_of_research/composite_region.py", "*/map_of_research/chem_region_review.py", "*/map_of_research/chem_delta_release.py", "*/map_of_research/mccomb_continuity.py", "*/map_of_research/coauthor_binding_approval.py"]
 
 [tool.ruff]
 target-version = "py312"

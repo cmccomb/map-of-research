@@ -3,22 +3,26 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import math
 import re
 from collections import Counter
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import parse_qs, unquote, urlparse
 
 from .attribution import AttributionReviews
-from .contexts import ReviewedContext
+from .contexts import AUTHORED_PUBLICATION_TYPES, ReviewedContext
+from .doi import DOI_PATTERN, decode_acs_plus
 from .doi_aliases import ReviewedDoiAlias
 from .exclusions import ReviewedExclusion
+from .provisional_holds import ProvisionalHold
 from .quality import QUALITY_ASSESSMENT_VERSION, assess_publication
 from .registry import Registry
 
-DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+", re.IGNORECASE)
 NON_ALPHANUMERIC = re.compile(r"[^a-z0-9]+")
+CURATED_PUBLICATION_TYPES = frozenset({"publication", "doctoral_dissertation"})
 
 
 def _as_list(value: Any) -> list[Any]:
@@ -45,6 +49,21 @@ def _clean_text(value: Any) -> str:
     return "" if text.casefold() in {"nan", "<na>"} else text
 
 
+def _curated_publication_type(row: Any) -> str:
+    if row.source_type != "curated_verified":
+        return "publication"
+    try:
+        source = json.loads(str(row.source_record_json))
+    except (TypeError, ValueError) as error:
+        raise ValueError("Curated observation lacks its source record") from error
+    if not isinstance(source, Mapping):
+        raise ValueError("Curated source record must be an object")
+    publication_type = str(source.get("publication_type") or "publication").strip()
+    if publication_type not in CURATED_PUBLICATION_TYPES:
+        raise ValueError("Curated source has an unknown publication type")
+    return publication_type
+
+
 def _year(value: Any) -> int | None:
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return None
@@ -56,10 +75,22 @@ def _year(value: Any) -> int | None:
 
 def _doi(*values: Any) -> str:
     for value in values:
-        match = DOI_PATTERN.search(_clean_text(value))
+        match = DOI_PATTERN.search(decode_acs_plus(_clean_text(value)))
         if match:
             return match.group(0).rstrip(".,;)").casefold()
     return ""
+
+
+def _decoded_doi_text(value: Any) -> str:
+    """Expose encoded DOI mentions for review without rewriting the source field."""
+
+    text = _clean_text(value)
+    for _ in range(8):
+        decoded = html.unescape(unquote(text))
+        if decoded == text:
+            return text
+        text = decoded
+    raise ValueError("Authored Scholar context DOI encoding exceeds review limit")
 
 
 def _hash_id(prefix: str, value: str) -> str:
@@ -77,13 +108,31 @@ def _work_identity(
     curated_title_year_native_ids: Mapping[tuple[str, int], set[str]] | None = None,
     context: ReviewedContext | None = None,
 ) -> tuple[str, str, str]:
+    if context is not None and context.canonical_work_id:
+        return (
+            context.canonical_work_id,
+            "reviewed_canonical_binding",
+            context.verified_doi,
+        )
     if context is not None and context.publication_type == "patent":
         return (
             _hash_id("work", f"patent-document:{context.document_id}"),
             "patent_document",
             "",
         )
+    if context is not None and context.verified_doi:
+        doi = context.verified_doi
+        return _hash_id("work", f"doi:{doi}"), "reviewed_context_doi", doi
+    if context is not None and context.publication_type == "publication":
+        value = f"profile-publication:{row.scholar_id}\0{row.author_pub_id}"
+        return _hash_id("work", value), "profile_publication", ""
     native_id = _clean_text(getattr(row, "source_native_id", ""))
+    if (
+        getattr(row, "source_type", "scholar") == "author_site"
+        and not native_id
+        and not _doi(getattr(row, "source_doi", ""))
+    ):
+        raise ValueError("Author-site observation lacks its source-native ID")
     if native_id and not _doi(getattr(row, "source_doi", "")):
         return _hash_id("work", f"native:{native_id}"), "source_native_id", ""
     doi = _doi(
@@ -123,6 +172,120 @@ def _work_identity(
     return _hash_id("work", value), "profile_publication", ""
 
 
+def _validate_authored_context(row: Any, context: ReviewedContext) -> None:
+    """Bind a reviewed type and DOI to the exact effective Scholar citation."""
+
+    if context.publication_type == "publication":
+        source = str(row.source_url)
+        parsed = urlparse(source)
+        query = parse_qs(parsed.query, keep_blank_values=True)
+        if (
+            row.source_type != "scholar"
+            or not context.expected_title
+            or context.expected_title != str(row.title)
+            or type(context.expected_year) is not int
+            or context.expected_year != _year(row.year)
+            or row.year != context.expected_year
+            or context.evidence_url != source
+            or parsed.scheme != "https"
+            or parsed.hostname
+            not in {
+                "scholar.google.com",
+                "scholar.google.ca",
+                "scholar.google.co.jp",
+                "scholar.google.co.in",
+                "scholar.google.de",
+            }
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.port is not None
+            or parsed.path != "/citations"
+            or query.get("user") != [str(row.scholar_id)]
+            or query.get("citation_for_view") != [str(row.author_pub_id)]
+            or context.collaboration_eligible is not False
+            or not context.map_eligible
+            or context.verified_doi
+        ):
+            raise ValueError(
+                "Scholar-profile publication context differs from exact source citation"
+            )
+        try:
+            captured = json.loads(str(row.source_record_json))
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                "Scholar-profile publication context needs exact captured fields"
+            ) from error
+        if (
+            not isinstance(captured, dict)
+            or captured.get("author_pub_id") != str(row.author_pub_id)
+            or captured.get("title") != context.expected_title
+            or captured.get("pub_year") != str(context.expected_year)
+            or captured.get("pub_url") != source
+            or captured.get("venue") != str(row.venue)
+        ):
+            raise ValueError(
+                "Scholar-profile publication context differs from exact captured fields"
+            )
+        decoded_dois: set[str] = set()
+        for value in (
+            row.source_doi,
+            row.source_url,
+            row.citation,
+            row.source_record_json,
+        ):
+            for match in DOI_PATTERN.finditer(_decoded_doi_text(value)):
+                token = match.group(0)
+                if DOI_PATTERN.search(token, 1):
+                    raise ValueError(
+                        "Scholar-profile publication context has ambiguous source DOI"
+                    )
+                decoded_dois.add(token.rstrip(".,;)").casefold())
+        parsed_doi = _doi(
+            row.source_doi, row.source_url, row.citation, row.source_record_json
+        )
+        if len(decoded_dois) > 1 or decoded_dois not in (set(), {parsed_doi}):
+            raise ValueError(
+                "Scholar-profile publication context has ambiguous source DOI"
+            )
+        return
+    if context.publication_type not in AUTHORED_PUBLICATION_TYPES:
+        return
+    if (
+        row.source_type != "scholar"
+        or not context.expected_title
+        or context.expected_title != str(row.title)
+        or type(context.expected_year) is not int
+        or context.expected_year != _year(row.year)
+    ):
+        raise ValueError("Authored Scholar context citation title or year changed")
+    if type(context.collaboration_eligible) is not bool or (
+        context.collaboration_eligible and not context.map_eligible
+    ):
+        raise ValueError("Authored Scholar context needs reviewed collaboration status")
+    if type(context.verified_doi) is not str or (
+        context.verified_doi
+        and (
+            not DOI_PATTERN.fullmatch(context.verified_doi)
+            or context.verified_doi != context.verified_doi.casefold()
+        )
+    ):
+        raise ValueError("Authored Scholar context has an invalid verified DOI")
+    if not context.reason or not context.evidence_url.startswith("https://"):
+        raise ValueError("Authored Scholar context needs primary-source evidence")
+    observed_dois = {
+        match.group(0).rstrip(".,;)").casefold()
+        for value in (
+            row.source_doi,
+            row.source_url,
+            row.citation,
+            row.source_record_json,
+        )
+        for match in DOI_PATTERN.finditer(_decoded_doi_text(value))
+    }
+    if len(observed_dois) > 1 or observed_dois - {context.verified_doi}:
+        raise ValueError("Authored Scholar context DOI conflicts with source")
+
+
 def _best_text(values: list[Any]) -> str:
     cleaned = [_clean_text(value) for value in values]
     nonempty = [value for value in cleaned if value]
@@ -149,7 +312,7 @@ def _source_values(records: list[Any], field: str) -> list[Any]:
 def _variants(values: list[Any]) -> list[str]:
     return sorted(
         {_clean_text(value) for value in values if _clean_text(value)},
-        key=str.casefold,
+        key=lambda value: (value.casefold(), value),
     )
 
 
@@ -190,6 +353,7 @@ def build_dataset_tables(
     doi_aliases: Mapping[tuple[str, str], ReviewedDoiAlias] | None = None,
     attribution_reviews: AttributionReviews | None = None,
     contexts: Mapping[tuple[str, str], ReviewedContext] | None = None,
+    provisional_holds: Mapping[tuple[str, str], ProvisionalHold] | None = None,
 ) -> dict[str, Any]:
     """Build retained observations plus canonical people/work relationship tables."""
 
@@ -210,6 +374,26 @@ def build_dataset_tables(
             profile_publications[column] = [
                 default for _ in range(len(profile_publications))
             ]
+    if contexts:
+        observed_context_ids = Counter(
+            (str(row.scholar_id), str(row.author_pub_id))
+            for row in profile_publications.itertuples(index=False)
+        )
+        present_scholar_ids = {
+            str(value) for value in profile_publications["scholar_id"]
+        }
+        for key, context in contexts.items():
+            if (
+                context.publication_type == "publication"
+                or (
+                    context.publication_type in AUTHORED_PUBLICATION_TYPES
+                    and key[0] in present_scholar_ids
+                )
+            ) and observed_context_ids[key] != 1:
+                raise ValueError(
+                    "Reviewed Scholar context ID must occur exactly once "
+                    f"in the selected source: {key}"
+                )
     curated_title_year_dois: dict[tuple[str, int], set[str]] = {}
     curated_title_year_native_ids: dict[tuple[str, int], set[str]] = {}
     for row in profile_publications.itertuples(index=False):
@@ -251,8 +435,25 @@ def build_dataset_tables(
     for position, row in enumerate(profile_publications.itertuples(index=False)):
         key = (str(row.scholar_id), str(row.author_pub_id))
         context = (contexts or {}).get(key)
+        if context is not None:
+            _validate_authored_context(row, context)
+        if row.source_type == "author_site":
+            source_publication_type = (
+                _clean_text(row.source_output_type) or "publication"
+            )
+        else:
+            source_publication_type = _curated_publication_type(row)
         observation_ids.append(_observation_identity(row))
         alias = reviewed_aliases.get(key)
+        if (
+            alias is not None
+            and context is not None
+            and context.verified_doi
+            and alias.doi != context.verified_doi
+        ):
+            raise ValueError(
+                "Authored Scholar context DOI conflicts with reviewed alias"
+            )
         if alias is not None and row.source_type == "scholar":
             source_doi = _doi(row.source_doi)
             if source_doi and source_doi != alias.doi:
@@ -274,6 +475,14 @@ def build_dataset_tables(
                 curated_title_year_native_ids=curated_title_year_native_ids,
                 context=context,
             )
+            if context is not None and context.verified_doi:
+                index = profile_publications.index[position]
+                profile_publications.at[index, "source_verified_at"] = max(
+                    _clean_text(row.source_verified_at), context.verified_at
+                )
+                profile_publications.at[index, "source_verification_urls"] = sorted(
+                    {*_as_list(row.source_verification_urls), context.evidence_url}
+                )
         work_ids.append(work_id)
         match_methods.append(method)
         dois.append(doi)
@@ -292,6 +501,7 @@ def build_dataset_tables(
         attribution = (
             attribution_reviews.confirmed.get(key) if attribution_reviews else None
         )
+        provisional_hold = (provisional_holds or {}).get(key)
         held_profile = (
             attribution_reviews is not None
             and row.source_type == "scholar"
@@ -299,15 +509,23 @@ def build_dataset_tables(
         )
         if held_profile and attribution is None and review is None:
             reasons.append("attribution_unconfirmed")
+        if provisional_hold is not None:
+            reasons.append("attribution_provisional_hold")
         attribution_statuses.append(
             "confirmed"
             if attribution
             else "held"
-            if held_profile and not review
+            if (held_profile and not review) or provisional_hold is not None
             else ""
         )
         attribution_evidence_urls.append(
-            attribution.evidence_url if attribution else ""
+            attribution.evidence_url
+            if attribution
+            else (
+                provisional_hold.primary_evidence_url or provisional_hold.evidence_url
+            )
+            if provisional_hold
+            else ""
         )
         if context is not None:
             context_exclusion = ""
@@ -322,7 +540,9 @@ def build_dataset_tables(
         review_reasons.append(review.reason if review else "")
         review_evidence_urls.append(review.evidence_url if review else "")
         review_dates.append(review.verified_at if review else "")
-        publication_types.append(context.publication_type if context else "publication")
+        publication_types.append(
+            context.publication_type if context else source_publication_type
+        )
         document_ids.append(context.document_id if context else "")
         context_reasons.append(context.reason if context else "")
         context_evidence_urls.append(context.evidence_url if context else "")
@@ -333,7 +553,19 @@ def build_dataset_tables(
         stable_reasons = list(dict.fromkeys(reasons))
         map_eligibility.append(not stable_reasons)
         exclusion_reasons.append(stable_reasons)
-        collaboration_eligibility.append(not stable_reasons and context is None)
+        collaboration_eligibility.append(
+            not stable_reasons
+            and row.source_type != "author_site"
+            and (
+                context is None
+                or context.publication_type == "conference_presentation"
+                or (
+                    context.publication_type in AUTHORED_PUBLICATION_TYPES
+                    and context.collaboration_eligible is True
+                )
+            )
+            and source_publication_type == "publication"
+        )
     for index, work_id in enumerate(work_ids):
         if work_id in unmapped_work_reasons:
             map_eligibility[index] = False
@@ -434,10 +666,19 @@ def build_dataset_tables(
         records = list(group.itertuples(index=False))
         eligible_records = [record for record in records if record.map_eligible]
         canonical_records = eligible_records or records
+        contextual_records = (
+            [
+                record
+                for record in records
+                if "attribution_provisional_hold" not in record.map_exclusion_reasons
+            ]
+            if eligible_records
+            else records
+        )
         map_eligible = bool(eligible_records)
         reviewed_types = {
             record.publication_type
-            for record in records
+            for record in contextual_records
             if record.publication_type != "publication"
         }
         if len(reviewed_types) > 1:
@@ -445,7 +686,8 @@ def build_dataset_tables(
         publication_type = next(iter(reviewed_types), "publication")
         collaboration_eligible = (
             map_eligible
-            and publication_type == "publication"
+            and publication_type
+            in {"publication", "conference_presentation"} | AUTHORED_PUBLICATION_TYPES
             and all(record.collaboration_eligible for record in eligible_records)
         )
         people: dict[str, str] = {}
@@ -516,18 +758,21 @@ def build_dataset_tables(
                 "map_eligible": map_eligible,
                 "publication_type": publication_type,
                 "source_document_id": _best_text(
-                    [record.source_document_id for record in records]
+                    [record.source_document_id for record in contextual_records]
                 ),
                 "collaboration_eligible": collaboration_eligible,
                 "context_evidence_urls": _variants(
-                    [record.context_evidence_url for record in records]
+                    [record.context_evidence_url for record in contextual_records]
                 ),
                 "display_contributors": _best_text(
-                    [record.context_display_contributors for record in records]
+                    [
+                        record.context_display_contributors
+                        for record in contextual_records
+                    ]
                 ),
                 "has_included_source_profile": any(
                     membership["included"]
-                    for record in records
+                    for record in canonical_records
                     for membership in _normalize_memberships(record.memberships)
                 ),
                 "map_exclusion_reasons": []

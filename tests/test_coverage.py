@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas
 import pytest
 
+import map_of_research.coverage as coverage
 from map_of_research import publisher
 from map_of_research.coverage import (
     main,
@@ -173,6 +174,9 @@ def _prior_id_review(paths: tuple, kind: str = "current_scholar") -> tuple[dict,
     elif kind == "nonpublication":
         kind = "current_scholar"
         classification = "nonpublication_rekeyed"
+    elif kind == "false_attribution":
+        kind = "current_scholar"
+        classification = "false_profile_attribution_rekeyed"
     curated_works = paths[0].parent.parent / "works.json"
     exclusions = paths[0].parent.parent / "exclusions.json"
     works = []
@@ -189,12 +193,19 @@ def _prior_id_review(paths: tuple, kind: str = "current_scholar") -> tuple[dict,
         )
     atomic_write_json(curated_works, {"works": works})
     exclusions_rows = []
-    if classification == "nonpublication_rekeyed":
+    if classification in {
+        "nonpublication_rekeyed",
+        "false_profile_attribution_rekeyed",
+    }:
         exclusions_rows.append(
             {
                 "scholar_id": "alphaAAAAJ",
                 "author_pub_id": target_id,
-                "reason_code": "nonpublication",
+                "reason_code": (
+                    "nonpublication"
+                    if classification == "nonpublication_rekeyed"
+                    else "false_profile_attribution"
+                ),
                 "evidence_url": evidence_url,
             }
         )
@@ -238,7 +249,14 @@ def _prior_id_review(paths: tuple, kind: str = "current_scholar") -> tuple[dict,
 
 
 @pytest.mark.parametrize(
-    "kind", ["current_scholar", "curated_doi", "curated_native", "nonpublication"]
+    "kind",
+    [
+        "current_scholar",
+        "curated_doi",
+        "curated_native",
+        "nonpublication",
+        "false_attribution",
+    ],
 )
 def test_reviewed_prior_id_can_be_reconciled_to_exact_surviving_target(
     tmp_path: Path, kind: str
@@ -325,7 +343,32 @@ def test_prior_id_review_rejects_missing_curated_or_excluded_target(
         validate_coverage(**options)
     options, _ = _prior_id_review(_paths(tmp_path / "other"), "nonpublication")
     atomic_write_json(options["exclusions_path"], {"exclusions": []})
-    with pytest.raises(ValueError, match="nonpublication exclusion is absent"):
+    with pytest.raises(ValueError, match="reviewed exclusion is absent"):
+        validate_coverage(**options)
+    options, _ = _prior_id_review(_paths(tmp_path / "false"), "false_attribution")
+    atomic_write_json(options["exclusions_path"], {"exclusions": []})
+    with pytest.raises(ValueError, match="reviewed exclusion is absent"):
+        validate_coverage(**options)
+
+
+def test_second_exact_crosswalk_is_selected_without_weakening_first(
+    tmp_path: Path,
+) -> None:
+    options, crosswalk = _prior_id_review(_paths(tmp_path), "false_attribution")
+    options["prior_id_crosswalk_path"] = tmp_path / "absent.json"
+    options["additional_prior_id_crosswalk_paths"] = (crosswalk,)
+    assert validate_coverage(**options)["reconciled_prior_ids"] == 1
+    options["additional_prior_id_crosswalk_paths"] = (crosswalk, crosswalk)
+    with pytest.raises(
+        ValueError, match="Previously published Scholar IDs disappeared"
+    ):
+        validate_coverage(**options)
+    other = tmp_path / "other.json"
+    atomic_write_json(other, {"scholar_id": "otherAAAAJ"})
+    options["additional_prior_id_crosswalk_paths"] = (other, crosswalk)
+    assert validate_coverage(**options)["reconciled_prior_ids"] == 1
+    atomic_write_json(other, [])
+    with pytest.raises(ValueError, match="crosswalk is invalid"):
         validate_coverage(**options)
 
 
@@ -489,6 +532,8 @@ def test_publisher_cli_requires_complete_source_before_upload(
         str(snapshot),
         "--manifest",
         str(manifest),
+        "--prior-revision",
+        "a" * 40,
         "--people",
         str(paths[0]),
         "--memberships",
@@ -758,6 +803,435 @@ def test_receipt_reads_scholar_svg_title_labels(tmp_path: Path) -> None:
     cache["browser_capture"]["source_html_sha256"] = sha256_file(html)
     with pytest.raises(ValueError, match="Cached row differs from saved source"):
         validate_complete_receipt("alphaAAAAJ", cache, paths[4])
+
+
+def _svg_title_repair_fixture(tmp_path: Path) -> tuple[dict, Path, Path]:
+    paths = _paths(tmp_path / "data")
+    cache = _cache(paths, complete=True)
+    captures = paths[4]
+    source_json = captures / "alpha.json"
+    source_html = captures / "alpha.html"
+    captured = "a-pinene"
+    repaired = "α-pinene"
+    source = json.loads(source_json.read_text())
+    source["works"][0]["title"] = captured
+    atomic_write_json(source_json, source)
+    source_html.write_text(
+        source_html.read_text().replace(
+            ">One</a>",
+            '><svg class="gs_fsvg" aria-label="  α  "></svg>-pinene</a>',
+        )
+    )
+    cache["publications"][0]["title"] = repaired
+    receipt = cache["browser_capture"]
+    receipt["source_json_sha256"] = sha256_file(source_json)
+    receipt["source_html_sha256"] = sha256_file(source_html)
+    ledger = tmp_path / "status" / "physics-eight-svg-title-repairs-2026-10-25.json"
+    ledger.parent.mkdir()
+    atomic_write_json(
+        ledger,
+        {
+            "schema_version": 1,
+            "review_state": "saved_html_svg_title_repair",
+            "entries": [
+                {
+                    "scholar_id": "alphaAAAAJ",
+                    "capture_row": 1,
+                    "author_pub_id": "alphaAAAAJ:one",
+                    "captured_value": captured,
+                    "repaired_value": repaired,
+                    "source_json_sha256": receipt["source_json_sha256"],
+                    "source_html_sha256": receipt["source_html_sha256"],
+                }
+            ],
+        },
+    )
+    return cache, captures, ledger
+
+
+def test_legacy_svg_ledger_is_selected_and_exactly_bound(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache, captures, prior_ledger = _svg_title_repair_fixture(tmp_path)
+    ledger = prior_ledger.with_name(
+        "physics-seven-legacy-svg-title-repairs-2026-10-25.json"
+    )
+    review = json.loads(prior_ledger.read_text())
+    review.update(
+        {
+            "scope": "seven_published_legacy_physics_profiles",
+            "raw_capture_and_receipt_unchanged": True,
+            "profile_count": 7,
+            "svg_mismatch_count": 61,
+            "cache_title_change_count": 59,
+        }
+    )
+    atomic_write_json(ledger, review)
+    monkeypatch.setattr(coverage, "_PHYSICS_LEGACY_SVG_SCHOLARS", {"alphaAAAAJ"})
+    validate_complete_receipt("alphaAAAAJ", cache, captures)
+    for field, value in (
+        ("scope", "other"),
+        ("raw_capture_and_receipt_unchanged", False),
+        ("profile_count", 6),
+        ("svg_mismatch_count", 60),
+        ("cache_title_change_count", 58),
+    ):
+        atomic_write_json(ledger, {**review, field: value})
+        with pytest.raises(ValueError, match="Cached row differs"):
+            validate_complete_receipt("alphaAAAAJ", cache, captures)
+    atomic_write_json(ledger, review)
+    review["entries"][0]["source_html_sha256"] = "0" * 64
+    atomic_write_json(ledger, review)
+    with pytest.raises(ValueError, match="Cached row differs"):
+        validate_complete_receipt("alphaAAAAJ", cache, captures)
+
+
+def test_katoch_prior_repairs_require_exact_row_source_and_ledger(
+    tmp_path: Path,
+) -> None:
+    captures = tmp_path / "data" / "captures"
+    captures.mkdir(parents=True)
+    ledger = tmp_path / "status" / "physics-katoch-penco-cache-repairs-2026-10-24.json"
+    ledger.parent.mkdir()
+    scholar_id = "xKrmD5IAAAAJ"
+    expected = coverage._KATOCH_LEGACY_REPAIRS[22, "title"]
+    entry = {
+        "scholar_id": scholar_id,
+        "capture_row": 22,
+        "cache_field": "title",
+        **expected,
+    }
+    review = {
+        "schema_version": 1,
+        "review_state": "source_reviewed_cache_repaired",
+        "raw_capture_and_receipt_unchanged": True,
+        "capture_receipts": {
+            scholar_id: "status/browser-capture-physics-jyoti-katoch-2026-10-24.json"
+        },
+        "repairs": [entry],
+    }
+    atomic_write_json(ledger, review)
+    receipt = {
+        "source_json_sha256": coverage._KATOCH_SOURCE_HASHES[0],
+        "source_html_sha256": coverage._KATOCH_SOURCE_HASHES[1],
+    }
+
+    def accepted() -> bool:
+        return coverage._is_reviewed_katoch_cache_repair(
+            scholar_id,
+            22,
+            expected["author_pub_id"],
+            "title",
+            expected["captured_value"],
+            expected["repaired_value"],
+            receipt,
+            captures,
+        )
+
+    assert accepted()
+    ledger.unlink()
+    assert not accepted()
+    ledger.write_text("{invalid")
+    assert not accepted()
+    atomic_write_json(ledger, [])
+    assert not accepted()
+    atomic_write_json(ledger, {**review, "schema_version": 2})
+    assert not accepted()
+    atomic_write_json(ledger, review)
+    assert accepted()
+    receipt["source_json_sha256"] = "0" * 64
+    assert not accepted()
+    receipt["source_json_sha256"] = coverage._KATOCH_SOURCE_HASHES[0]
+    review["repairs"][0]["repaired_value"] = "unreviewed"
+    atomic_write_json(ledger, review)
+    assert not accepted()
+    review["repairs"].append(dict(entry))
+    atomic_write_json(ledger, review)
+    assert not accepted()
+    assert not coverage._is_reviewed_katoch_cache_repair(
+        scholar_id,
+        23,
+        expected["author_pub_id"],
+        "title",
+        expected["captured_value"],
+        expected["repaired_value"],
+        receipt,
+        captures,
+    )
+
+
+def test_nine_profile_svg_ledger_is_source_bound(tmp_path: Path, monkeypatch) -> None:
+    cache, captures, old_ledger = _svg_title_repair_fixture(tmp_path)
+    new_ledger = old_ledger.with_name("physics-nine-svg-title-repairs-2026-10-25.json")
+    old_ledger.rename(new_ledger)
+    monkeypatch.setattr(coverage, "_PHYSICS_NINE_SVG_SCHOLARS", {"alphaAAAAJ"})
+    validate_complete_receipt("alphaAAAAJ", cache, captures)
+    new_ledger.unlink()
+    with pytest.raises(ValueError, match="Cached row differs from saved source"):
+        validate_complete_receipt("alphaAAAAJ", cache, captures)
+
+
+def test_older_physics_cache_repairs_require_exact_capture_and_review(
+    tmp_path: Path,
+) -> None:
+    scholar_id = "wJ_gQLoAAAAJ"
+    receipt = {
+        "source_json_sha256": coverage._PHYSICS_REVIEW_SOURCE_HASHES[scholar_id][0],
+        "source_html_sha256": coverage._PHYSICS_REVIEW_SOURCE_HASHES[scholar_id][1],
+    }
+    captures = tmp_path / "data" / "captures"
+    captures.mkdir(parents=True)
+    ledger = tmp_path / coverage._PHYSICS_REVIEW_REPAIR_LEDGERS[scholar_id]
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "scholar_id": scholar_id,
+        "capture_row": 10,
+        "author_pub_id": f"{scholar_id}:one",
+        "cache_field": "title",
+        "captured_value": "captured title",
+        "repaired_value": "reviewed title",
+        "evidence_url": "https://example.org/primary",
+    }
+    document = {
+        "schema_version": 1,
+        "review_state": "source_reviewed_cache_repaired",
+        "raw_capture_and_receipt_unchanged": True,
+        "capture_receipts": {scholar_id: coverage._PHYSICS_REVIEW_RECEIPTS[scholar_id]},
+        "repairs": [entry],
+    }
+
+    def accepted(
+        *,
+        field: str = "title",
+        source: str = "captured title",
+        repaired: str = "reviewed title",
+        current_receipt: dict | None = None,
+    ) -> bool:
+        return coverage._is_reviewed_physics_cache_repair(
+            scholar_id,
+            10,
+            f"{scholar_id}:one",
+            field,
+            source,
+            repaired,
+            current_receipt or receipt,
+            captures,
+        )
+
+    assert not accepted()
+    ledger.write_text("{")
+    assert not accepted()
+    atomic_write_json(ledger, document)
+    assert accepted()
+    assert not accepted(field="author")
+    assert not accepted(source="different title")
+    assert not accepted(repaired="different repair")
+    assert not accepted(current_receipt={**receipt, "source_json_sha256": "bad"})
+    assert not coverage._is_reviewed_physics_cache_repair(
+        "other",
+        10,
+        "other:one",
+        "title",
+        "captured title",
+        "reviewed title",
+        receipt,
+        captures,
+    )
+
+    for mutation in (
+        {"schema_version": 2},
+        {"review_state": "unreviewed"},
+        {"raw_capture_and_receipt_unchanged": False},
+        {"capture_receipts": []},
+        {"capture_receipts": {scholar_id: "different receipt"}},
+        {"repairs": "invalid"},
+        {"repairs": []},
+        {"repairs": [entry, dict(entry)]},
+        {"repairs": [{**entry, "evidence_url": "http://example.org"}]},
+        {"repairs": [{**entry, "capture_row": 11}]},
+        {"repairs": [{**entry, "author_pub_id": "other:one"}]},
+        {"repairs": [{**entry, "cache_field": "venue"}]},
+        {"repairs": [{**entry, "scholar_id": "other"}]},
+    ):
+        atomic_write_json(ledger, {**document, **mutation})
+        assert not accepted()
+    atomic_write_json(ledger, [entry])
+    assert not accepted()
+    atomic_write_json(ledger, {**document, "repairs": ["invalid", entry]})
+    assert accepted()
+    atomic_write_json(
+        ledger, {**document, "repairs": [{**entry, "cache_field": "venue"}]}
+    )
+    assert coverage._is_reviewed_physics_cache_repair(
+        scholar_id,
+        10,
+        f"{scholar_id}:one",
+        "venue",
+        "captured title",
+        "reviewed title",
+        receipt,
+        captures,
+    )
+
+    assert coverage._is_reviewed_physics_split_venue(
+        scholar_id, "Journal 10", "2020", "Journal 10, 2020", receipt
+    )
+    assert coverage._is_reviewed_physics_split_venue(
+        scholar_id, "Journal 10", "", "Journal 10, 0", receipt
+    )
+    assert not coverage._is_reviewed_physics_split_venue(
+        scholar_id, "Journal 10", "2020", "different", receipt
+    )
+    assert not coverage._is_reviewed_physics_split_venue(
+        scholar_id,
+        "Journal 10",
+        "2020",
+        "Journal 10, 2020",
+        {**receipt, "source_html_sha256": "bad"},
+    )
+
+
+def test_receipt_accepts_exact_ledger_listed_saved_html_svg_title(
+    tmp_path: Path,
+) -> None:
+    cache, captures, ledger = _svg_title_repair_fixture(tmp_path)
+    review = json.loads(ledger.read_text())
+    review["entries"].append(
+        {
+            **review["entries"][0],
+            "scholar_id": "otherAAAAJ",
+            "author_pub_id": "otherAAAAJ:another",
+        }
+    )
+    atomic_write_json(ledger, review)
+    validate_complete_receipt("alphaAAAAJ", cache, captures)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "missing_ledger",
+        "invalid_json",
+        "invalid_type",
+        "invalid_schema",
+        "wrong_review_state",
+        "missing_entries",
+        "empty_entries",
+        "invalid_entry",
+        "missing_entry_field",
+        "duplicate_entry",
+        "wrong_profile",
+        "wrong_row",
+        "wrong_citation_id",
+        "wrong_captured_title",
+        "wrong_repaired_title",
+        "wrong_json_hash",
+        "wrong_html_hash",
+        "changed_json_title",
+        "changed_json_bytes",
+        "changed_html_title",
+        "changed_html_bytes",
+        "changed_cache_title",
+        "no_svg",
+        "changed_cache_author",
+        "changed_html_author_with_reviewed_hash",
+    ],
+)
+def test_svg_title_repair_requires_exact_sources_and_other_row_fields(
+    tmp_path: Path, mutation: str
+) -> None:
+    cache, captures, ledger = _svg_title_repair_fixture(tmp_path)
+    review = json.loads(ledger.read_text())
+    entry = review["entries"][0]
+    source_json = captures / "alpha.json"
+    source_html = captures / "alpha.html"
+    receipt = cache["browser_capture"]
+    if mutation == "missing_ledger":
+        ledger.unlink()
+    elif mutation == "invalid_json":
+        ledger.write_text("{invalid")
+    elif mutation == "invalid_type":
+        atomic_write_json(ledger, [])
+    elif mutation == "invalid_schema":
+        review["schema_version"] = 2
+        atomic_write_json(ledger, review)
+    elif mutation == "wrong_review_state":
+        review["review_state"] = "unreviewed"
+        atomic_write_json(ledger, review)
+    elif mutation == "missing_entries":
+        review.pop("entries")
+        atomic_write_json(ledger, review)
+    elif mutation == "empty_entries":
+        review["entries"] = []
+        atomic_write_json(ledger, review)
+    elif mutation == "invalid_entry":
+        review["entries"] = ["not an entry"]
+        atomic_write_json(ledger, review)
+    elif mutation == "missing_entry_field":
+        entry.pop("source_html_sha256")
+        atomic_write_json(ledger, review)
+    elif mutation == "duplicate_entry":
+        review["entries"].append(dict(entry))
+        atomic_write_json(ledger, review)
+    elif mutation in {
+        "wrong_profile",
+        "wrong_row",
+        "wrong_citation_id",
+        "wrong_captured_title",
+        "wrong_repaired_title",
+        "wrong_json_hash",
+        "wrong_html_hash",
+    }:
+        field, value = {
+            "wrong_profile": ("scholar_id", "otherAAAAJ"),
+            "wrong_row": ("capture_row", 2),
+            "wrong_citation_id": ("author_pub_id", "alphaAAAAJ:other"),
+            "wrong_captured_title": ("captured_value", "another raw title"),
+            "wrong_repaired_title": ("repaired_value", "another repaired title"),
+            "wrong_json_hash": ("source_json_sha256", "0" * 64),
+            "wrong_html_hash": ("source_html_sha256", "0" * 64),
+        }[mutation]
+        entry[field] = value
+        atomic_write_json(ledger, review)
+    elif mutation in {"changed_json_title", "changed_json_bytes"}:
+        source = json.loads(source_json.read_text())
+        if mutation == "changed_json_title":
+            source["works"][0]["title"] = "b-pinene"
+        else:
+            source["new_metadata"] = "changed after review"
+        atomic_write_json(source_json, source)
+        receipt["source_json_sha256"] = sha256_file(source_json)
+    elif mutation in {"changed_html_title", "changed_html_bytes"}:
+        if mutation == "changed_html_title":
+            source_html.write_text(
+                source_html.read_text().replace('aria-label="  α  "', 'aria-label="β"')
+            )
+            cache["publications"][0]["title"] = "β-pinene"
+        else:
+            source_html.write_text(source_html.read_text() + "<!-- changed -->")
+        receipt["source_html_sha256"] = sha256_file(source_html)
+    elif mutation == "changed_cache_title":
+        cache["publications"][0]["title"] = "Unverified cache title"
+    elif mutation == "no_svg":
+        source_html.write_text(
+            source_html.read_text().replace(
+                '<svg class="gs_fsvg" aria-label="  α  "></svg>', "α"
+            )
+        )
+        receipt["source_html_sha256"] = sha256_file(source_html)
+        entry["source_html_sha256"] = receipt["source_html_sha256"]
+        atomic_write_json(ledger, review)
+    elif mutation == "changed_cache_author":
+        cache["publications"][0]["author"] = "B Beta"
+    elif mutation == "changed_html_author_with_reviewed_hash":
+        source_html.write_text(
+            source_html.read_text().replace(">A Alpha</div>", ">B Beta</div>")
+        )
+        receipt["source_html_sha256"] = sha256_file(source_html)
+        entry["source_html_sha256"] = receipt["source_html_sha256"]
+        atomic_write_json(ledger, review)
+    with pytest.raises(ValueError, match="Cached row differs from saved source"):
+        validate_complete_receipt("alphaAAAAJ", cache, captures)
 
 
 def _tina_repaired_title_fixture(tmp_path: Path) -> tuple[dict, Path, Path]:
@@ -1138,6 +1612,167 @@ def test_breivik_author_repair_does_not_waive_other_checks(
         )
         cache["browser_capture"]["source_json_sha256"] = sha256_file(raw_path)
         cache["browser_capture"]["source_html_sha256"] = sha256_file(html_path)
+    with pytest.raises(ValueError, match="Cached row differs from saved source"):
+        validate_complete_receipt("AcW2EXwAAAAJ", cache, captures)
+
+
+def _breivik_row116_repaired_author_fixture(tmp_path: Path) -> tuple[dict, Path, Path]:
+    cache, captures, _ = _breivik_repaired_author_fixture(tmp_path)
+    scholar_id = "AcW2EXwAAAAJ"
+    citation_id = f"{scholar_id}:qjMakFHDy7sC"
+    citation_url = (
+        f"https://scholar.google.com/citations?user={scholar_id}"
+        f"&citation_for_view={citation_id}"
+    )
+    title = (
+        "Exploring the Eclipsing Binary Yield of the Large Synoptic Survey Telescope"
+    )
+    captured = "A Polzin, A Geller, A Miller, K Breivik"
+    repaired = "A Geller, A Polzin, K Breivik, A Miller"
+    source_json = captures / "breivik.json"
+    source_html = captures / "breivik.html"
+    source = json.loads(source_json.read_text())
+    source["displayed_count"] = 116
+    source["works"].append(
+        {
+            "index": 116,
+            "citation_url": citation_url,
+            "title": title,
+            "authors": captured,
+            "venue": "AAS 233",
+            "year": "2019",
+            "citation_count": "0",
+        }
+    )
+    atomic_write_json(source_json, source)
+    html_row = (
+        '<tr class="gsc_a_tr"><td class="gsc_a_t">'
+        f'<a class="gsc_a_at" href="{escape(citation_url)}">{escape(title)}</a>'
+        f'<div class="gs_gray">{captured}</div>'
+        '<div class="gs_gray">AAS 233</div></td>'
+        '<td class="gsc_a_c"><a class="gsc_a_ac">0</a></td>'
+        '<td class="gsc_a_y"><span class="gsc_a_h">2019</span></td></tr>'
+    )
+    source_html.write_text(
+        source_html.read_text().replace("</table>", html_row + "</table>")
+    )
+    cache["publications"].append(
+        {
+            "capture_row_index": 116,
+            "author_pub_id": citation_id,
+            "pub_url": citation_url,
+            "title": title,
+            "author": repaired,
+            "venue": "AAS 233",
+            "pub_year": "2019",
+            "num_citations": 0,
+        }
+    )
+    cache["publication_count"] = 116
+    cache["browser_capture"]["displayed_count"] = 116
+    cache["browser_capture"]["source_json_sha256"] = sha256_file(source_json)
+    cache["browser_capture"]["source_html_sha256"] = sha256_file(source_html)
+    ledger = tmp_path / "status" / "physics-breivik-row116-cache-repair-2026-10-25.json"
+    atomic_write_json(
+        ledger,
+        {
+            "schema_version": 1,
+            "review_state": "source_reviewed_cache_repaired",
+            "capture_receipt": (
+                "status/browser-capture-physics-katelyn-breivik-2026-10-24.json"
+            ),
+            "repairs": [
+                {
+                    "scholar_id": scholar_id,
+                    "capture_row": 116,
+                    "author_pub_id": citation_id,
+                    "cache_field": "author",
+                    "captured_value": captured,
+                    "repaired_value": repaired,
+                    "evidence_url": "https://aas.org/files/aas233_abstracts.pdf",
+                }
+            ],
+        },
+    )
+    return cache, captures, ledger
+
+
+def test_breivik_row_115_and_116_author_repairs_require_their_exact_ledgers(
+    tmp_path: Path,
+) -> None:
+    cache, captures, _ = _breivik_row116_repaired_author_fixture(tmp_path)
+    validate_complete_receipt("AcW2EXwAAAAJ", cache, captures)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "missing_row115_ledger",
+        "missing_row116_ledger",
+        "invalid_row116_ledger_json",
+        "wrong_row116_ledger_id",
+        "wrong_row116_ledger_row",
+        "wrong_row116_receipt",
+        "extra_row116_repair",
+        "wrong_row116_evidence",
+        "wrong_row116_cache_author",
+        "wrong_row116_citation_id",
+        "wrong_row116_raw_author",
+        "wrong_other_row_author",
+    ],
+)
+def test_breivik_row116_author_repair_does_not_waive_other_checks(
+    tmp_path: Path, mutation: str
+) -> None:
+    cache, captures, ledger = _breivik_row116_repaired_author_fixture(tmp_path)
+    if mutation == "missing_row115_ledger":
+        row115_ledger = (
+            tmp_path / "status" / "physics-breivik-row115-cache-repair-2026-10-24.json"
+        )
+        row115_ledger.unlink()
+    elif mutation == "missing_row116_ledger":
+        ledger.unlink()
+    elif mutation == "invalid_row116_ledger_json":
+        ledger.write_text("{invalid")
+    elif mutation in {
+        "wrong_row116_ledger_id",
+        "wrong_row116_ledger_row",
+        "wrong_row116_receipt",
+        "extra_row116_repair",
+        "wrong_row116_evidence",
+    }:
+        review = json.loads(ledger.read_text())
+        repair = review["repairs"][0]
+        if mutation == "wrong_row116_ledger_id":
+            repair["author_pub_id"] = "AcW2EXwAAAAJ:wrong"
+        elif mutation == "wrong_row116_ledger_row":
+            repair["capture_row"] = 115
+        elif mutation == "wrong_row116_receipt":
+            review["capture_receipt"] = "status/unreviewed.json"
+        elif mutation == "extra_row116_repair":
+            review["repairs"].append(dict(repair))
+        else:
+            repair["evidence_url"] = "https://example.test/unverified"
+        atomic_write_json(ledger, review)
+    elif mutation == "wrong_row116_cache_author":
+        cache["publications"][-1]["author"] = "Unverified byline"
+    elif mutation == "wrong_row116_citation_id":
+        cache["publications"][-1]["author_pub_id"] = "AcW2EXwAAAAJ:wrong"
+    elif mutation == "wrong_row116_raw_author":
+        source_json = captures / "breivik.json"
+        source_html = captures / "breivik.html"
+        source = json.loads(source_json.read_text())
+        source["works"][-1]["authors"] = "Unverified byline"
+        atomic_write_json(source_json, source)
+        source_html.write_text(
+            source_html.read_text().replace(
+                "A Polzin, A Geller, A Miller, K Breivik", "Unverified byline"
+            )
+        )
+        cache["browser_capture"]["source_json_sha256"] = sha256_file(source_json)
+        cache["browser_capture"]["source_html_sha256"] = sha256_file(source_html)
+    elif mutation == "wrong_other_row_author":
+        cache["publications"][0]["author"] = "Unverified byline"
     with pytest.raises(ValueError, match="Cached row differs from saved source"):
         validate_complete_receipt("AcW2EXwAAAAJ", cache, captures)
 

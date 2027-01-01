@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -36,6 +37,22 @@ def _entry(**changes: object) -> dict[str, object]:
 def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
     exclusions = load_exclusions(DEFAULT_EXCLUSIONS_PATH)
     assert len(exclusions) >= 1156
+    collins = sorted(
+        author_pub_id
+        for scholar_id, author_pub_id in exclusions
+        if scholar_id == "0e1jwkkAAAAJ"
+    )
+    assert len(collins) == 31
+    assert hashlib.sha256("\n".join(collins).encode()).hexdigest() == (
+        "2834d16fcfa1a5da902b925b6f2d3b2cdc3d7e1c3e974b873370b74805baf979"
+    )
+    for unresolved in (
+        "vRqMK49ujn8C",
+        "cK4Rrx0J3m0C",
+        "BJbdYPG6LGMC",
+        "yqoGN6RLRZoC",
+    ):
+        assert f"0e1jwkkAAAAJ:{unresolved}" not in collins
     assert sum(key[0] == "ILambBMAAAAJ" for key in exclusions) == 43
     nesrine = "IXO9K4UAAAAJ"
     assert {
@@ -106,18 +123,26 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
         == "nonpublication"
     )
     assert ("VzAGH3wAAAAJ", "VzAGH3wAAAAJ:iH-uZ7U-co4C") not in exclusions
-    assert sum(key[0] == "TSkli5EAAAAJ" for key in exclusions) == 139
+    assert sum(key[0] == "TSkli5EAAAAJ" for key in exclusions) == 142
     assert sum(key[0] == "BWNUifwAAAAJ" for key in exclusions) == 13
     assert sum(key[0] == "ySlRYXoAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "28yZqbcAAAAJ" for key in exclusions) == 3
     assert sum(key[0] == "RPkJ39IAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "n6flaAsAAAAJ" for key in exclusions) == 18
-    assert sum(key[0] == "VQfvIfQAAAAJ" for key in exclusions) == 16
+    assert sum(key[0] == "VQfvIfQAAAAJ" for key in exclusions) == 18
+    assert (
+        exclusions[("VQfvIfQAAAAJ", "VQfvIfQAAAAJ:IUKN3-7HHlwC")].reason_code
+        == "nonpublication"
+    )
+    assert (
+        exclusions[("VQfvIfQAAAAJ", "VQfvIfQAAAAJ:yFnVuubrUp4C")].reason_code
+        == "nonpublication"
+    )
     assert sum(key[0] == "yssfFIsAAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "8Vj5Ps4AAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "gJbEoq8AAAAJ" for key in exclusions) == 6
     assert sum(key[0] == "CGSMDGwAAAAJ" for key in exclusions) == 6
-    assert sum(key[0] == "ctYLFRIAAAAJ" for key in exclusions) == 3
+    assert sum(key[0] == "ctYLFRIAAAAJ" for key in exclusions) == 4
     assert sum(key[0] == "5TCNs50AAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "CaQRJ8IAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "7ICaR4EAAAAJ" for key in exclusions) == 14
@@ -140,12 +165,12 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
     assert sum(key[0] == "T3nx5tgAAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "x_xzlvoAAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "RnA6G0UAAAAJ" for key in exclusions) == 1
-    assert sum(key[0] == "qQLlBH4AAAAJ" for key in exclusions) == 37
+    assert sum(key[0] == "qQLlBH4AAAAJ" for key in exclusions) == 40
     assert sum(key[0] == "bKMKO_AAAAAJ" for key in exclusions) == 14
     assert sum(key[0] == "MbRIDjgAAAAJ" for key in exclusions) == 9
-    assert sum(key[0] == "wXSgFr4AAAAJ" for key in exclusions) == 16
+    assert sum(key[0] == "wXSgFr4AAAAJ" for key in exclusions) == 56
     assert sum(key[0] == "rQ79IvMAAAAJ" for key in exclusions) == 2
-    assert sum(key[0] == "wmP8_2AAAAAJ" for key in exclusions) == 9
+    assert sum(key[0] == "wmP8_2AAAAAJ" for key in exclusions) == 10
     assert sum(key[0] == "6VKJW4kAAAAJ" for key in exclusions) == 11
     assert sum(key[0] == "-HzcsYQAAAAJ" for key in exclusions) == 7
     assert sum(key[0] == "IggMbacAAAAJ" for key in exclusions) == 10
@@ -155,7 +180,11 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
     assert sum(key[0] == "H8qYeA0AAAAJ" for key in exclusions) == 10
     assert sum(key[0] == "tfBFyTMAAAAJ" for key in exclusions) == 25
     assert sum(key[0] == "9lFYMIkAAAAJ" for key in exclusions) == 31
-    assert sum(key[0] == "A0ISJPUAAAAJ" for key in exclusions) == 27
+    assert sum(key[0] == "A0ISJPUAAAAJ" for key in exclusions) == 28
+    assert (
+        exclusions[("A0ISJPUAAAAJ", "A0ISJPUAAAAJ:BUYA1_V_uYcC")].reason_code
+        == "corrupted_duplicate"
+    )
     assert sum(key[0] == "P_AmD6MAAAAJ" for key in exclusions) == 14
     assert sum(key[0] == "uHqbF7sAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "eVxdemsAAAAJ" for key in exclusions) == 5
@@ -166,17 +195,44 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
     assert sum(key[0] == "jrRg4PAAAAAJ" for key in exclusions) == 5
     assert sum(key[0] == "79uTAy8AAAAJ" for key in exclusions) == 3
     assert sum(key[0] == "AcW2EXwAAAAJ" for key in exclusions) == 9
-    assert sum(key[0] == "kcXOB1MAAAAJ" for key in exclusions) == 2
+    assert sum(key[0] == "kcXOB1MAAAAJ" for key in exclusions) == 6
     assert sum(key[0] == "jcb81yAAAAAJ" for key in exclusions) == 13
-    assert sum(key[0] == "wex9ft0AAAAJ" for key in exclusions) == 5
+    assert sum(key[0] == "wex9ft0AAAAJ" for key in exclusions) == 12
     assert sum(key[0] == "6pPZKd0AAAAJ" for key in exclusions) == 3
     assert sum(key[0] == "grTfBeAAAAAJ" for key in exclusions) == 16
     assert sum(key[0] == "lKAvvmoAAAAJ" for key in exclusions) == 2
+    assert sum(key[0] == "hfFKwRcAAAAJ" for key in exclusions) == 43
     assert {decision.reason_code for decision in exclusions.values()} == {
         "nonpublication",
         "false_profile_attribution",
         "corrupted_duplicate",
     }
+
+
+def test_croft_bristol_namesake_review_is_exact_and_bounded() -> None:
+    scholar_id = "wex9ft0AAAAJ"
+    exclusions = load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+    actual = {
+        author_pub_id.removeprefix(f"{scholar_id}:"): decision.reason_code
+        for (sid, author_pub_id), decision in exclusions.items()
+        if sid == scholar_id
+    }
+    assert actual == {
+        "v1_lew4L6wgC": "nonpublication",
+        "MAUkC_7iAq8C": "nonpublication",
+        "-7ulzOJl1JYC": "nonpublication",
+        "kVjdVfd2voEC": "nonpublication",
+        "LjlpjdlvIbIC": "nonpublication",
+        "6bLC7aUMtPcC": "false_profile_attribution",
+        "rHJHxKgnXwkC": "false_profile_attribution",
+        "Ade32sEp0pkC": "false_profile_attribution",
+        "SjuI4pbJlxcC": "false_profile_attribution",
+        "WC9gN4BGCRcC": "false_profile_attribution",
+        "3NQIlFlcGxIC": "false_profile_attribution",
+        "q-HalDI95KYC": "false_profile_attribution",
+    }
+    for unresolved in ("LPtt_HFRSbwC", "DBa1UEJaJKAC"):
+        assert unresolved not in actual
 
 
 def test_natalie_mcguier_only_malformed_second_review_is_excluded() -> None:
@@ -677,6 +733,87 @@ def test_physics_review_excludes_only_exact_children_and_keeps_retained_works() 
     for suffix in ("UBSsHvkqiq4C", "QjNCP7ux8QYC", "JOhajB-2wfwC"):
         assert ("wJ_gQLoAAAAJ", f"wJ_gQLoAAAAJ:{suffix}") not in exclusions
     assert ("LibSWRMAAAAJ", "LibSWRMAAAAJ:iyewoVqAXLQC") not in exclusions
+
+
+def test_bernhard_review_excludes_only_exact_supported_rows() -> None:
+    scholar_id = "hfFKwRcAAAAJ"
+    exclusions = load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+    expected = {
+        f"{scholar_id}:{suffix}": reason_code
+        for suffix, reason_code in (
+            ("WZBGuue-350C", "false_profile_attribution"),
+            ("-FonjvnnhkoC", "false_profile_attribution"),
+            ("e_rmSamDkqQC", "false_profile_attribution"),
+            ("W7OEmFMy1HYC", "false_profile_attribution"),
+            ("foquWX3nUaYC", "false_profile_attribution"),
+            ("ipzZ9siozwsC", "false_profile_attribution"),
+            ("Z5m8FVwuT1cC", "nonpublication"),
+            ("tzM49s52ZIMC", "false_profile_attribution"),
+            ("Fu2w8maKXqMC", "false_profile_attribution"),
+            ("t6usbXjVLHcC", "nonpublication"),
+            ("HE397vMXCloC", "nonpublication"),
+            ("5Ul4iDaHHb8C", "corrupted_duplicate"),
+            ("FPJr55Dyh1AC", "nonpublication"),
+            ("ClCfbGk0d_YC", "nonpublication"),
+            ("BUYA1_V_uYcC", "corrupted_duplicate"),
+            ("kh2fBNsKQNwC", "false_profile_attribution"),
+            ("0izLItjtcgwC", "false_profile_attribution"),
+            ("9pM33mqn1YgC", "false_profile_attribution"),
+            ("1qzjygNMrQYC", "false_profile_attribution"),
+            ("_FM0Bhl9EiAC", "false_profile_attribution"),
+            ("hCrLmN-GePgC", "nonpublication"),
+            ("PVjk1bu6vJQC", "nonpublication"),
+            ("tKAzc9rXhukC", "false_profile_attribution"),
+            ("fEOibwPWpKIC", "false_profile_attribution"),
+            ("uc_IGeMz5qoC", "false_profile_attribution"),
+            ("_Ybze24A_UAC", "false_profile_attribution"),
+            ("SpbeaW3--B0C", "false_profile_attribution"),
+            ("uLbwQdceFCQC", "false_profile_attribution"),
+            ("7T2F9Uy0os0C", "false_profile_attribution"),
+            ("kzcrU_BdoSEC", "false_profile_attribution"),
+            ("W5xh706n7nkC", "false_profile_attribution"),
+            ("kz9GbA2Ns4gC", "false_profile_attribution"),
+            ("evX43VCCuoAC", "false_profile_attribution"),
+            ("-_dYPAW6P2MC", "false_profile_attribution"),
+            ("edDO8Oi4QzsC", "corrupted_duplicate"),
+            ("4hFrxpcac9AC", "nonpublication"),
+            ("3fE2CSJIrl8C", "corrupted_duplicate"),
+            ("5qfkUJPXOUwC", "nonpublication"),
+            ("LkGwnXOMwfcC", "corrupted_duplicate"),
+            ("XoXfffV-tXoC", "corrupted_duplicate"),
+            ("wbdj-CoPYUoC", "false_profile_attribution"),
+            ("J-pR_7NvFogC", "false_profile_attribution"),
+            ("XiSMed-E-HIC", "false_profile_attribution"),
+        )
+    }
+    actual = {
+        author_pub_id: decision.reason_code
+        for (sid, author_pub_id), decision in exclusions.items()
+        if sid == scholar_id
+    }
+    assert actual == expected
+    # Retain original works, distinct versions, and unresolved rows.
+    for suffix in (
+        "pyW8ca7W8N0C",
+        "aqlVkmm33-oC",
+        "WbkHhVStYXYC",
+        "XD-gHx7UXLsC",
+        "V3AGJWp-ZtQC",
+        "N5tVd3kTz84C",
+        "qUcmZB5y_30C",
+        "fQNAKQ3IYiAC",
+        "2osOgNQ5qMEC",
+        "Se3iqnhoufwC",
+        "dshw04ExmUIC",
+        "g5m5HwL7SMYC",
+        "hMod-77fHWUC",
+        "2KloaMYe4IUC",
+        "MLfJN-KU85MC",
+        "UHK10RUVsp4C",
+        "WqliGbK-hY8C",
+        "kRWSkSYxWN8C",
+    ):
+        assert (scholar_id, f"{scholar_id}:{suffix}") not in exclusions
 
 
 def test_math_qatar_duplicate_review_preserves_canonical_and_joint_work() -> None:

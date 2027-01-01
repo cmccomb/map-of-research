@@ -34,9 +34,9 @@ jobs:
           path: snapshot
           persist-credentials: true
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: source/pyproject.toml
       - name: Install collector
@@ -51,6 +51,7 @@ jobs:
           cp source/registry/people.csv snapshot/registry/people.csv
           mkdir -p snapshot/data/curated
           cp source/data/curated/works.json snapshot/data/curated/works.json
+          cp source/data/curated/reported-faculty-coauthors.json snapshot/data/curated/reported-faculty-coauthors.json
           rm -f snapshot/registry/faculty.csv snapshot/registry/maps.csv
           if [ -z "$(git -C snapshot status --porcelain -- registry data/curated)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -87,6 +88,8 @@ jobs:
           map-validate-scholar-coverage \
             --baseline ../source/registry/legacy-scholar-cache-baseline.json \
             --prior-id-crosswalk ../source/registry/reviews/2026-10-25-chem-donahue-prior-id-crosswalk.json \
+            --additional-prior-id-crosswalk ../source/registry/reviews/2026-10-25-chem-sullivan-prior-id-crosswalk.json \
+            --additional-prior-id-crosswalk ../source/registry/reviews/2026-10-29-mccomb-prior-id-crosswalk.json \
             --curated-works ../source/data/curated/works.json \
             --exclusions ../source/data/curated/scholar-exclusions.json
           map-build-snapshot
