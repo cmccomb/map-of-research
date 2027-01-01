@@ -123,18 +123,26 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
         == "nonpublication"
     )
     assert ("VzAGH3wAAAAJ", "VzAGH3wAAAAJ:iH-uZ7U-co4C") not in exclusions
-    assert sum(key[0] == "TSkli5EAAAAJ" for key in exclusions) == 139
+    assert sum(key[0] == "TSkli5EAAAAJ" for key in exclusions) == 142
     assert sum(key[0] == "BWNUifwAAAAJ" for key in exclusions) == 13
     assert sum(key[0] == "ySlRYXoAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "28yZqbcAAAAJ" for key in exclusions) == 3
     assert sum(key[0] == "RPkJ39IAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "n6flaAsAAAAJ" for key in exclusions) == 18
-    assert sum(key[0] == "VQfvIfQAAAAJ" for key in exclusions) == 16
+    assert sum(key[0] == "VQfvIfQAAAAJ" for key in exclusions) == 18
+    assert (
+        exclusions[("VQfvIfQAAAAJ", "VQfvIfQAAAAJ:IUKN3-7HHlwC")].reason_code
+        == "nonpublication"
+    )
+    assert (
+        exclusions[("VQfvIfQAAAAJ", "VQfvIfQAAAAJ:yFnVuubrUp4C")].reason_code
+        == "nonpublication"
+    )
     assert sum(key[0] == "yssfFIsAAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "8Vj5Ps4AAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "gJbEoq8AAAAJ" for key in exclusions) == 6
     assert sum(key[0] == "CGSMDGwAAAAJ" for key in exclusions) == 6
-    assert sum(key[0] == "ctYLFRIAAAAJ" for key in exclusions) == 3
+    assert sum(key[0] == "ctYLFRIAAAAJ" for key in exclusions) == 4
     assert sum(key[0] == "5TCNs50AAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "CaQRJ8IAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "7ICaR4EAAAAJ" for key in exclusions) == 14
@@ -157,12 +165,12 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
     assert sum(key[0] == "T3nx5tgAAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "x_xzlvoAAAAJ" for key in exclusions) == 1
     assert sum(key[0] == "RnA6G0UAAAAJ" for key in exclusions) == 1
-    assert sum(key[0] == "qQLlBH4AAAAJ" for key in exclusions) == 37
+    assert sum(key[0] == "qQLlBH4AAAAJ" for key in exclusions) == 40
     assert sum(key[0] == "bKMKO_AAAAAJ" for key in exclusions) == 14
     assert sum(key[0] == "MbRIDjgAAAAJ" for key in exclusions) == 9
-    assert sum(key[0] == "wXSgFr4AAAAJ" for key in exclusions) == 16
+    assert sum(key[0] == "wXSgFr4AAAAJ" for key in exclusions) == 56
     assert sum(key[0] == "rQ79IvMAAAAJ" for key in exclusions) == 2
-    assert sum(key[0] == "wmP8_2AAAAAJ" for key in exclusions) == 9
+    assert sum(key[0] == "wmP8_2AAAAAJ" for key in exclusions) == 10
     assert sum(key[0] == "6VKJW4kAAAAJ" for key in exclusions) == 11
     assert sum(key[0] == "-HzcsYQAAAAJ" for key in exclusions) == 7
     assert sum(key[0] == "IggMbacAAAAJ" for key in exclusions) == 10
@@ -172,7 +180,11 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
     assert sum(key[0] == "H8qYeA0AAAAJ" for key in exclusions) == 10
     assert sum(key[0] == "tfBFyTMAAAAJ" for key in exclusions) == 25
     assert sum(key[0] == "9lFYMIkAAAAJ" for key in exclusions) == 31
-    assert sum(key[0] == "A0ISJPUAAAAJ" for key in exclusions) == 27
+    assert sum(key[0] == "A0ISJPUAAAAJ" for key in exclusions) == 28
+    assert (
+        exclusions[("A0ISJPUAAAAJ", "A0ISJPUAAAAJ:BUYA1_V_uYcC")].reason_code
+        == "corrupted_duplicate"
+    )
     assert sum(key[0] == "P_AmD6MAAAAJ" for key in exclusions) == 14
     assert sum(key[0] == "uHqbF7sAAAAJ" for key in exclusions) == 2
     assert sum(key[0] == "eVxdemsAAAAJ" for key in exclusions) == 5
@@ -183,9 +195,9 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
     assert sum(key[0] == "jrRg4PAAAAAJ" for key in exclusions) == 5
     assert sum(key[0] == "79uTAy8AAAAJ" for key in exclusions) == 3
     assert sum(key[0] == "AcW2EXwAAAAJ" for key in exclusions) == 9
-    assert sum(key[0] == "kcXOB1MAAAAJ" for key in exclusions) == 2
+    assert sum(key[0] == "kcXOB1MAAAAJ" for key in exclusions) == 6
     assert sum(key[0] == "jcb81yAAAAAJ" for key in exclusions) == 13
-    assert sum(key[0] == "wex9ft0AAAAJ" for key in exclusions) == 5
+    assert sum(key[0] == "wex9ft0AAAAJ" for key in exclusions) == 12
     assert sum(key[0] == "6pPZKd0AAAAJ" for key in exclusions) == 3
     assert sum(key[0] == "grTfBeAAAAAJ" for key in exclusions) == 16
     assert sum(key[0] == "lKAvvmoAAAAJ" for key in exclusions) == 2
@@ -195,6 +207,32 @@ def test_checked_in_review_manifest_is_complete_and_keyed() -> None:
         "false_profile_attribution",
         "corrupted_duplicate",
     }
+
+
+def test_croft_bristol_namesake_review_is_exact_and_bounded() -> None:
+    scholar_id = "wex9ft0AAAAJ"
+    exclusions = load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+    actual = {
+        author_pub_id.removeprefix(f"{scholar_id}:"): decision.reason_code
+        for (sid, author_pub_id), decision in exclusions.items()
+        if sid == scholar_id
+    }
+    assert actual == {
+        "v1_lew4L6wgC": "nonpublication",
+        "MAUkC_7iAq8C": "nonpublication",
+        "-7ulzOJl1JYC": "nonpublication",
+        "kVjdVfd2voEC": "nonpublication",
+        "LjlpjdlvIbIC": "nonpublication",
+        "6bLC7aUMtPcC": "false_profile_attribution",
+        "rHJHxKgnXwkC": "false_profile_attribution",
+        "Ade32sEp0pkC": "false_profile_attribution",
+        "SjuI4pbJlxcC": "false_profile_attribution",
+        "WC9gN4BGCRcC": "false_profile_attribution",
+        "3NQIlFlcGxIC": "false_profile_attribution",
+        "q-HalDI95KYC": "false_profile_attribution",
+    }
+    for unresolved in ("LPtt_HFRSbwC", "DBa1UEJaJKAC"):
+        assert unresolved not in actual
 
 
 def test_natalie_mcguier_only_malformed_second_review_is_excluded() -> None:
