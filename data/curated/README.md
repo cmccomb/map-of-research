@@ -1,6 +1,6 @@
 # Verified work records
 
-`works.json` holds 26 faculty observations for 17 verified DOI works and four
+`works.json` holds reviewed faculty observations for verified DOI works and
 source-identified conference records. These include the Tetali–Erdős papers,
 Mathematics–Engineering collaborations, and five Donahue items recovered from
 independent sources. Each row names a CMU faculty person, its DOI or stable
@@ -8,7 +8,25 @@ source-native identifier, verification URLs and date, and any external
 coauthor IDs. Paul Erdős is an external coauthor, not a CMU faculty registry
 member.
 
-The snapshot builder validates this file, records its checksum in the manifest,
+`reported-faculty-coauthors.json` records exact one-sided coauthor reports from
+released Scholar rows. The collection workflow copies it into the frozen
+source checkout; the snapshot manifest pins its own filename and checksum,
+independently of the curated-works checksum and DOI-binding approvals.
+Each entry pins the reporting person, Scholar ID, publication ID, raw
+observation ID, current work ID, exact raw title and byline, a target included
+faculty ID, and a primary byline source URL and review date. The publisher rejects a
+changed, excluded, duplicate, or unused report. A reviewed report adds
+provenance to the map point for collaboration edges; it does not create an
+authorship or increase the target person's mapped-publication count. This
+keeps partial publication histories labeled as such. Automated name matches
+are review leads only; see the [MCS pilot review](../../registry/reviews/2026-10-30-mcs-reported-coauthors-pilot.md).
+An explicit person-publication hold bars a reported edge for that target.
+If the target later gains a direct eligible observation on the same work, the
+report is superseded and the publisher requires its removal or fresh review.
+An ineligible target observation on the work also blocks the report, so a
+one-sided edge cannot override an explicit exclusion decision.
+
+The snapshot builder validates `works.json`, records its checksum in the manifest,
 and retains `curated_verified` separately from `scholar` observations. Dataset
 normalization merges observations with the same DOI. It also merges a later
 Scholar observation lacking a DOI only when its normalized title and year
@@ -73,6 +91,20 @@ those rows in the frozen raw snapshot while omitting that person's
 contributions from public tables and maps. Other faculty observations of the
 same DOI remain public. The public `people` table and map faculty catalog state
 “Publication history pending full capture” for the held person.
+
+Jonathan Simone's 11-row batch is a whole visible author-site bibliography for
+a CMU Math researcher with no verified Scholar account. It is pinned to source
+review commit `3efca3dfe67eecc89884bc82b2e90521a1657f86`, with each row
+retaining its source URLs, candidate-file hash, arXiv identifier, and genre.
+The eight DOI articles each combine their journal and arXiv versions into one
+work. One accepted preprint and one older standalone preprint use arXiv native
+IDs. The separately listed dissertation uses
+`publication_type: doctoral_dissertation`; normalization keeps it as a mapped
+work without making a coauthor edge. The CV-only manuscript marked “in
+preparation” is not curated. If a verified Scholar account appears, reconcile
+its complete visible profile against this batch before treating Scholar as the
+publication ground truth. See the [source review](../source_reviews/jonathan-simone-2026-10-25/README.md)
+and [integration review](../../registry/reviews/2026-10-25-math-simone-whole-author-site-integration.md).
 
 ## Reviewed Scholar observations
 
