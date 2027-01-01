@@ -48,10 +48,12 @@ date. The frozen metadata retain both dates with their distinct meanings.
 
 ## Genre and attribution holds
 
-- The [official AMS meeting abstract](https://jointmathematicsmeetings.org/meetings/national/jmm/1067-z1-1898.pdf)
-  for a 2011 statistics teaching talk has the exact CMU `greggo` email, but
-  direct PDF retrieval returned HTTP 403. It remains an uncaptured meeting
-  lead, not an ingested journal paper.
+- The indexed 2011 JMM abstract and program identify the statistics teaching
+  presentation `1067-Z1-1898` by Gregory M Johnson at Carnegie Mellon and
+  Christopher S Shaw at Columbia College Chicago. The indexed abstract gives
+  Johnson's CMU username. `jmm-2011-metadata.json` preserves verified meeting
+  metadata. Direct retrieval of the abstract PDF returned HTTP 403.
+  [JMM program](https://jointmathematicsmeetings.org/meetings/national/jmm/full_program.pdf#page=88), [Indexed JMM abstract](https://jointmathematicsmeetings.org/meetings/national/jmm/1067-z1-1898.pdf#page=1)
 - The [2017 Giuga paper](https://scholar.rose-hulman.edu/rhumj/vol18/iss1/5/)
   lists Gregory Johnson as **faculty sponsor** and names four students as
   authors. It is excluded from his authored-publication set.

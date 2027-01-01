@@ -45,6 +45,7 @@ def validate(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
         "provisional_manifestations_not_lifetime_count": 6,
         "research_lineages_not_lifetime_count": 2,
         "uncaptured_ams_meeting_leads": 1,
+        "verified_meeting_metadata_not_ingested": 1,
         "excluded_sponsor_only_records": 1,
     }
     actual_files = {
@@ -68,6 +69,7 @@ def validate(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
             "capture-http-responses.json",
             "source-observations-8.csv",
             "genre-and-attribution-holds-2.csv",
+            "jmm-2011-metadata.json",
         }
     }
     assert Counter(row["status"] for row in captures) == {200: 11, 403: 1}
@@ -183,11 +185,27 @@ def validate(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
     assert [row["hold_id"] for row in holds] == ["AMS-2011", "SPONSOR-2017"]
     assert all(row["graph_eligible"] == "false" for row in holds)
     assert "not an author" in holds[1]["finding"]
+    meeting = json.loads((source_dir / "jmm-2011-metadata.json").read_text())
+    assert meeting["lead_id"] == holds[0]["hold_id"]
+    assert meeting["abstract_id"] == "1067-Z1-1898"
+    assert meeting["program_entry"] == 1588
+    assert meeting["program_date"] == "2011-01-08"
+    assert meeting["abstract_received_date"] == "2010-09-22"
+    assert meeting["title"] == holds[0]["title"]
+    assert meeting["authors"] == ["Gregory M Johnson", "Christopher S Shaw"]
+    assert meeting["affiliations"] == [
+        "Carnegie Mellon University",
+        "Columbia College Chicago",
+    ]
+    assert meeting["abstract_url"].split("#", 1)[0] == holds[0]["source_url"]
+    assert meeting["genre"] == "meeting_abstract"
+    assert meeting["abstract_pdf_archived"] is meeting["graph_eligible"] is False
     return {
         "attributed_source_observations_not_works": len(observations),
         "provisional_manifestations_not_lifetime_count": 6,
         "research_lineages_not_lifetime_count": 2,
         "uncaptured_meeting_leads": 1,
+        "verified_meeting_metadata_not_ingested": 1,
         "excluded_sponsor_only_records": 1,
     }
 

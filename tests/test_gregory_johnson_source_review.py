@@ -17,6 +17,7 @@ def test_pinned_gregory_johnson_sources_and_holds() -> None:
         "provisional_manifestations_not_lifetime_count": 6,
         "research_lineages_not_lifetime_count": 2,
         "uncaptured_meeting_leads": 1,
+        "verified_meeting_metadata_not_ingested": 1,
         "excluded_sponsor_only_records": 1,
     }
 
