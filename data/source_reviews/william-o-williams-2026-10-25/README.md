@@ -44,6 +44,11 @@ paper lacks a located journal primary record; its primary-evidence field is
 blank. The 1993 Gurtin–Williams report has an [NTIS record](https://ntrl.ntis.gov/NTRL/dashboard/searchResults/titleDetail/ADA266641.xhtml)
 and is classified as a report, not a research article.
 
+The same two 1973 and 1975 mixtures works appear in the [Marion Oliver source review](https://github.com/cmccomb/map-of-research/pull/369).
+The publisher DOIs `10.1090/qam/99715` and `10.1090/qam/449210` give
+the exact work correspondence across the two person-level reviews. Both
+reviews keep the source observations and their potential collaboration held.
+
 ## Reconciliation that prevents false edges and counts
 
 - CMU calls the 2007 Micheletti–Williams paper *An Evolutionary Procedure*;
