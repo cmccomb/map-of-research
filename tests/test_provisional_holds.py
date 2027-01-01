@@ -10,7 +10,11 @@ from map_of_research.contexts import ReviewedContext
 from map_of_research.dataset import build_dataset_tables
 from map_of_research.exclusions import DEFAULT_EXCLUSIONS_PATH, load_exclusions
 from map_of_research.io import sha256_file
-from map_of_research.profile_releases import ProfileRelease
+from map_of_research.profile_releases import (
+    DEFAULT_PROFILE_RELEASES_PATH,
+    ProfileRelease,
+    load_profile_releases,
+)
 from map_of_research.provisional_holds import (
     DEFAULT_PROVISIONAL_HOLDS_PATH,
     ProvisionalHold,
@@ -171,6 +175,77 @@ def test_checked_in_sullivan_hold_is_source_bound_and_separate_from_exclusions()
     assert len(exclusion_ids) == profile.expected_reviewed_exclusion_rows
     assert hold_ids_sha256(exclusion_ids) == profile.reviewed_exclusion_ids_sha256
     assert held_ids.isdisjoint(exclusion_ids)
+
+
+def test_physics_preview_citations_are_bound_to_exact_source_holds():
+    profiles = {
+        item.scholar_id: item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+    }
+    decisions = {
+        item.scholar_id: item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+    }
+    expected = {
+        "11EoZncAAAAJ": {
+            (89, "11EoZncAAAAJ:hFOr9nPyWt4C"),
+        },
+        "1J28ExgAAAAJ": {
+            (10, "1J28ExgAAAAJ:r0BpntZqJG4C"),
+            (152, "1J28ExgAAAAJ:rmuvC79q63oC"),
+            (175, "1J28ExgAAAAJ:vDijr-p_gm4C"),
+            (188, "1J28ExgAAAAJ:HtEfBTGE9r8C"),
+        },
+        "p1aFEDYAAAAJ": {
+            (246, "p1aFEDYAAAAJ:uJ-U7cs_P_0C"),
+            (261, "p1aFEDYAAAAJ:-_dYPAW6P2MC"),
+            (392, "p1aFEDYAAAAJ:nPTYJWkExTIC"),
+            (403, "p1aFEDYAAAAJ:Vr2j17o0sqMC"),
+            (410, "p1aFEDYAAAAJ:rCNdntzdTkkC"),
+        },
+    }
+    expected_counts = {"11EoZncAAAAJ": 44, "1J28ExgAAAAJ": 38, "p1aFEDYAAAAJ": 56}
+    exclusions = load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+    for scholar_id, rows in expected.items():
+        profile = profiles[scholar_id]
+        decision = decisions[scholar_id]
+        held = {item.author_pub_id: item for item in profile.held_observations}
+        assert decision.expected_provisional_hold_rows == len(held)
+        assert decision.provisional_hold_ids_sha256 == hold_ids_sha256(set(held))
+        assert len(held) == expected_counts[scholar_id]
+        for index, author_pub_id in rows:
+            item = held[author_pub_id]
+            assert item.capture_row_index == index
+            assert item.evidence_url.endswith("citation_for_view=" + author_pub_id)
+            assert (scholar_id, author_pub_id) not in exclusions
+
+
+def test_breivik_release_accounts_for_every_source_row_without_hold_exclusion_overlap():
+    scholar_id = "AcW2EXwAAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 131
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 9
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 52
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 70
 
 
 def test_checked_in_bernhard_hold_targets_only_unresolved_gottingen_row():
@@ -667,12 +742,48 @@ def test_preupload_guard_allows_raw_only_and_noop():
     require_no_provisional_hold_contributions({}, {})
 
 
+def test_preupload_guard_checks_all_held_rows_in_one_work():
+    tables = _audit_tables()
+    second_id = f"{SCHOLAR}:held-two"
+    second = _hold(
+        author_pub_id=second_id,
+        capture_row_index=2,
+        evidence_url=f"https://scholar.google.com/citations?citation_for_view={second_id}",
+    )
+    tables["profile_publications"] = pandas.concat(
+        [
+            tables["profile_publications"],
+            pandas.DataFrame(
+                [
+                    {
+                        "scholar_id": SCHOLAR,
+                        "author_pub_id": second_id,
+                        "observation_id": "observation-held-two",
+                        "map_eligible": False,
+                        "map_exclusion_reasons": ["attribution_provisional_hold"],
+                        "review_attribution_status": "held",
+                    }
+                ]
+            ),
+        ],
+        ignore_index=True,
+    )
+    tables["works"].at[0, "map_eligible"] = True
+    tables["works"].at[0, "observation_ids"] = ["observation-held-two"]
+    tables["works"].at[0, "author_pub_ids"] = [second_id]
+    with pytest.raises(ValueError, match="contributed to a map link"):
+        require_no_provisional_hold_contributions(
+            tables, {(SCHOLAR, HELD): _hold(), (SCHOLAR, second_id): second}
+        )
+
+
 @pytest.mark.parametrize(
     "change,message",
     [
         ("raw_missing_column", "lack hold audit"),
         ("relationship_missing_column", "lack hold provenance"),
         ("raw_missing_row", "escaped raw map gate"),
+        ("raw_duplicate", "escaped raw map gate"),
         ("raw_mapped", "escaped raw map gate"),
         ("raw_missing_reason", "escaped raw map gate"),
         ("raw_wrong_status", "escaped raw map gate"),
@@ -692,6 +803,11 @@ def test_preupload_guard_rejects_held_contributions(change, message):
         tables["authorships"] = tables["authorships"].drop(columns="observation_id")
     elif change == "raw_missing_row":
         tables["profile_publications"] = tables["profile_publications"].iloc[0:0]
+    elif change == "raw_duplicate":
+        tables["profile_publications"] = pandas.concat(
+            [tables["profile_publications"], tables["profile_publications"]],
+            ignore_index=True,
+        )
     elif change == "raw_mapped":
         tables["profile_publications"].at[0, "map_eligible"] = True
     elif change == "raw_missing_reason":
@@ -733,3 +849,292 @@ def test_upload_workflow_passes_trusted_hold_manifest():
         "--profile-releases source/data/curated/scholar-profile-releases.json"
         in workflow
     )
+
+
+def test_croft_release_accounts_for_source_rows_and_unresolved_bristol_records():
+    scholar_id = "wex9ft0AAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 267
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 12
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 83
+    assert {250, 264, 265, 266} <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 172
+
+
+def test_dodelson_release_accounts_for_exact_awards_and_unresolved_rows():
+    scholar_id = "kcXOB1MAAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert profile.person_id == decision.person_id == "person-scottdodelson-73513ee9"
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 443
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 6
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 161
+    assert {247, 295, 321, 341, 437} <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 276
+    assert {
+        f"{scholar_id}:hHIA4WEVY-EC",
+        f"{scholar_id}:FsLZdJ3BAzkC",
+        f"{scholar_id}:cBPnxVikjH8C",
+        f"{scholar_id}:rCNdntzdTkkC",
+    } <= excluded_ids
+
+
+def test_schumacher_release_preserves_uncertain_name_matches():
+    scholar_id = "LibSWRMAAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert (
+        profile.person_id
+        == decision.person_id
+        == ("person-reinhardschumacher-35cd3c6f")
+    )
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 543
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 26
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 258
+    assert {21, 513, 514, 521, 527, 528, 529} <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 259
+
+
+def test_cremonesi_release_is_bound_to_complete_source_review():
+    scholar_id = "wJ_gQLoAAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert (
+        profile.person_id == decision.person_id == ("person-matteocremonesi-b2aba740")
+    )
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 1963
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 80
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 1087
+    assert {68, 1430, 1926, 1962, 183, 801} <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert decision.provisional_hold_ids_sha256 == (
+        "2ef585a2854d142f72fa9ee01ed2e7624300305335b6d706a5395ebb58012c60"
+    )
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 796
+
+
+def test_palmese_release_holds_unresolved_output_types_and_name_matches():
+    scholar_id = "6pPZKd0AAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert profile.person_id == decision.person_id == "person-antonellapalmese-5378b53d"
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 624
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 3
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 346
+    assert {27, 43, 177, 539, 585, 586, 615, 616, 618, 619, 624} <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 275
+
+
+def test_meyer_release_holds_name_matches_and_unresolved_source_renderings():
+    scholar_id = "jkKrk0sAAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert profile.person_id == decision.person_id == "person-curtismeyer-a1171ccf"
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 764
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 0
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 472
+    assert {
+        1,
+        2,
+        3,
+        8,
+        23,
+        35,
+        173,
+        222,
+        223,
+        287,
+        482,
+        534,
+        691,
+        729,
+        739,
+        745,
+        755,
+        764,
+        160,
+        692,
+        695,
+        503,
+        532,
+        59,
+        671,
+    } <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert profile.reviewed_exclusion_ids_sha256 == ""
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 292
+
+
+def test_majetich_release_keeps_source_reviewed_exclusions_separate_from_holds():
+    scholar_id = "FRlLpMYAAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert profile.person_id == decision.person_id == "person-saramajetich-69037290"
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 271
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 27
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 114
+    assert {181, 199, 200, 212, 218, 236, 249, 254, 255, 271} <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 130
+
+
+def test_walker_release_protects_same_name_and_output_uncertainty():
+    scholar_id = "IcEsJfAAAAAJ"
+    profile = next(
+        item
+        for item in load_provisional_holds(DEFAULT_PROVISIONAL_HOLDS_PATH)
+        if item.scholar_id == scholar_id
+    )
+    decision = next(
+        item
+        for item in load_profile_releases(DEFAULT_PROFILE_RELEASES_PATH)
+        if item.scholar_id == scholar_id
+    )
+    held_ids = {item.author_pub_id for item in profile.held_observations}
+    held_rows = {item.capture_row_index for item in profile.held_observations}
+    excluded_ids = {
+        author_pub_id
+        for sid, author_pub_id in load_exclusions(DEFAULT_EXCLUSIONS_PATH)
+        if sid == scholar_id
+    }
+    assert profile.person_id == decision.person_id == "person-matthewwalker-f9f5f4da"
+    assert decision.state == "released"
+    assert profile.expected_source_rows == decision.expected_source_rows == 413
+    assert len(excluded_ids) == profile.expected_reviewed_exclusion_rows == 19
+    assert len(held_ids) == decision.expected_provisional_hold_rows == 317
+    assert {331, 334, 365, 375, 389, 394, 397, 398, 404, 410, 411} <= held_rows
+    assert {69, 129, 136, 149, 153, 341, 343, 344, 364} <= held_rows
+    assert held_ids.isdisjoint(excluded_ids)
+    assert hold_ids_sha256(excluded_ids) == profile.reviewed_exclusion_ids_sha256
+    assert hold_ids_sha256(held_ids) == decision.provisional_hold_ids_sha256
+    assert profile.expected_source_rows - len(held_ids) - len(excluded_ids) == 77
