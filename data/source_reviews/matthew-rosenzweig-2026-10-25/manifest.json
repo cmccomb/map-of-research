@@ -1,0 +1,41 @@
+{
+  "status": "source_only_release_held",
+  "person_id": "person-matthewrosenzweig-94bdde39",
+  "scholar_id": "rW9dfuQAAAAJ",
+  "original_author_site_git_commit": "303a6c274460b55a7374b026d133a18c5ade11db",
+  "source_url": "https://matthewrosenzweigwork-max.github.io/publications.html",
+  "official_identity_url": "https://www.cmu.edu/math/people/faculty/rosenzweig.html",
+  "captured_at_utc": "2026-10-24T23:22:40.147551+00:00",
+  "author_site_files": {
+    "html": {
+      "file": "matthew-rosenzweig.html",
+      "sha256": "8520807156371dbd4cfebf96e6b161b018c301919790bdafb6d85af9b2d2ad9c",
+      "original_git_path": "data/author-sites/matthew-rosenzweig.html"
+    },
+    "json": {
+      "file": "matthew-rosenzweig.json",
+      "sha256": "7b27d78cdf52340165a802fb8738b4f69259b6a2811683a04754cdfb59babc6f",
+      "original_git_path": "data/author-sites/matthew-rosenzweig.json"
+    }
+  },
+  "author_site_rows": 35,
+  "author_site_section_counts": {
+    "preprints": 14,
+    "proceedings_surveys": 1,
+    "published_papers": 20
+  },
+  "author_site_direct_doi_links": 20,
+  "scholar_cache_sha256": "9b916ec3b60f346796152f67fc645279f6a4b9797aa18f6c3b2729302d5bae16",
+  "scholar_cache_coverage": "complete_visible_profile",
+  "scholar_cache_rows": 55,
+  "published_hub_revision": "13156357339646ebe2e21ddc493ff4c1fe85bad0",
+  "published_scholar_rows": 55,
+  "published_scholar_map_eligible_rows": 48,
+  "crosswalk_counts": {
+    "normalized_title_correspondence": 33,
+    "hold_no_verified_scholar_correspondence": 1,
+    "publisher_confirmed_appended_byline": 1
+  },
+  "crosswalk_file": "author-site-scholar-crosswalk.csv",
+  "crosswalk_sha256": "b4a1c782691842db1cb6f884f02bb9b4d73bcaccb7dec6724a407d36dbeef93e"
+}
