@@ -22,9 +22,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: |
             pyproject.toml
@@ -33,12 +33,24 @@ jobs:
         run: python -m pip install --requirement requirements-dev.txt
       - name: Run tests
         run: python -m pytest
+      - name: Measure Chemistry release branch coverage
+        run: |
+          python -m pytest -q -o addopts='' \
+            --cov --cov-branch --cov-config=tests/chem_coverage.ini \
+            --cov-report=term-missing --cov-fail-under=75 \
+            tests/test_chem_region_review.py \
+            tests/test_chem_delta_release.py \
+            tests/test_chem_intent_checkpoint.py
       - name: Check formatting and lint
         run: |
           ruff format --check .
           ruff check .
       - name: Validate the canonical registry
         run: map-collect --dry-run --status-file /tmp/map-collection-plan.json
+      - name: Validate held Anderson title aliases
+        run: python scripts/validate_anderson_six_aliases.py
+      - name: Validate held Dylan source review
+        run: python scripts/validate_dylan_source_review.py
       - name: Require evidenced primary homes for included Scholar profiles
         run: python scripts/validate_primary_homes.py
       - name: Validate held Noha Abdelghany source review

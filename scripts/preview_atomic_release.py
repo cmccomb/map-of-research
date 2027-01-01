@@ -14,9 +14,13 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import traceback
 from pathlib import Path
 from typing import Any
+
+from map_of_research.presentation_drift import PresentationDriftError
+from map_of_research.region_continuity import RegionReleaseDiffError
 
 
 class FirstHubWriteIntercepted(Exception):
@@ -39,6 +43,153 @@ def _git_head(path: Path) -> str:
 
 def _require_clean_tracked_files(path: Path) -> None:
     subprocess.run(["git", "-C", str(path), "diff", "--quiet", "HEAD"], check=True)
+
+
+def _require_producer_imports(
+    producer: Path, commit: str, modules: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Reject an unrelated editable install before reading Hub state or publishing.
+
+    Actions installs a wheel into site-packages, while local previews often use
+    an editable checkout. A wheel is accepted only when its entire Python package
+    matches the pinned producer checkout byte for byte.
+    """
+
+    expected_root = (producer / "map_of_research").resolve()
+    listed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(producer),
+            "ls-tree",
+            "-r",
+            "-z",
+            "--name-only",
+            commit,
+            "--",
+            "map_of_research",
+        ],
+        capture_output=True,
+        check=True,
+    ).stdout
+    committed_sources = {
+        Path(name.decode("utf-8")): _committed_file_bytes(
+            producer, commit, name.decode("utf-8")
+        )
+        for name in listed.split(b"\0")
+        if name and name.endswith(b".py")
+    }
+    checkout_sources = {
+        path.relative_to(producer): path.read_bytes()
+        for path in expected_root.rglob("*.py")
+    }
+    if (
+        Path("map_of_research/__init__.py") not in committed_sources
+        or checkout_sources != committed_sources
+    ):
+        raise ValueError("Producer package differs from its pinned Git commit")
+    loaded_modules = sys.modules if modules is None else modules
+    package = loaded_modules.get("map_of_research")
+    package_file = getattr(package, "__file__", None)
+    if not package_file or not expected_root.is_dir():
+        raise ValueError("Cannot verify the imported producer package")
+    actual_root = Path(package_file).resolve().parent
+    if actual_root == expected_root:
+        mode = "producer_checkout"
+    elif "site-packages" in actual_root.parts:
+        actual_sources = {
+            Path("map_of_research") / path.relative_to(actual_root): path.read_bytes()
+            for path in actual_root.rglob("*.py")
+        }
+        if actual_sources != committed_sources:
+            raise ValueError("Installed producer package differs from pinned commit")
+        mode = "byte_identical_installed_package"
+    else:
+        raise ValueError(
+            "Imported producer package comes from another editable checkout"
+        )
+
+    package_paths = [Path(path).resolve() for path in getattr(package, "__path__", ())]
+    if package_paths != [actual_root]:
+        raise ValueError("Imported producer package has an unexpected search path")
+    loaded = 0
+    for name, module in tuple(loaded_modules.items()):
+        if name != "map_of_research" and not name.startswith("map_of_research."):
+            continue
+        module_file = getattr(module, "__file__", None)
+        if not module_file:
+            raise ValueError(f"Cannot verify imported producer module {name}")
+        relative = (
+            Path("__init__.py")
+            if name == "map_of_research"
+            else Path(*name.split(".")[1:]).with_suffix(".py")
+        )
+        if Path(module_file).resolve() != (actual_root / relative).resolve():
+            raise ValueError(
+                f"Imported producer module comes from another checkout: {name}"
+            )
+        loaded += 1
+    return {"mode": mode, "loaded_modules_checked": loaded}
+
+
+def _committed_file_bytes(checkout: Path, commit: str, relative_path: str) -> bytes:
+    result = subprocess.run(
+        ["git", "-C", str(checkout), "show", f"{commit}:{relative_path}"],
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode:
+        raise ValueError(
+            f"{relative_path} is missing from commit {commit} in {checkout}"
+        )
+    return result.stdout
+
+
+def _require_receipt_lineage(
+    snapshot: Path,
+    receipt_checkout: Path,
+    *,
+    snapshot_commit: str,
+    status_commit: str,
+) -> bytes:
+    relative_path = "status/last-successful-upload.json"
+    receipt_bytes = _committed_file_bytes(
+        receipt_checkout, status_commit, relative_path
+    )
+    snapshot_bytes = _committed_file_bytes(snapshot, snapshot_commit, relative_path)
+    if (receipt_checkout / relative_path).read_bytes() != receipt_bytes:
+        raise ValueError(
+            "Receipt checkout differs from its committed successful receipt"
+        )
+    if (snapshot / relative_path).read_bytes() != snapshot_bytes:
+        raise ValueError(
+            "Snapshot checkout differs from its committed successful receipt"
+        )
+    if snapshot_bytes != receipt_bytes:
+        raise ValueError(
+            "Snapshot successful receipt differs from the receipt checkout"
+        )
+    ancestry = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(snapshot),
+            "merge-base",
+            "--is-ancestor",
+            status_commit,
+            snapshot_commit,
+        ],
+        capture_output=True,
+        check=False,
+    )
+    if ancestry.returncode == 1:
+        raise ValueError("Receipt commit is not an ancestor of the snapshot commit")
+    if ancestry.returncode:
+        raise RuntimeError(
+            "Cannot verify receipt ancestry in snapshot checkout: "
+            + ancestry.stderr.decode("utf-8", errors="replace").strip()
+        )
+    return receipt_bytes
 
 
 def _save_receipt(path: Path, receipt: dict[str, Any]) -> None:
@@ -68,6 +219,18 @@ def _require_sha(value: str, *, label: str, length: int) -> str:
     return value
 
 
+def _public_subset_status_paths(snapshot: Path) -> tuple[Path | None, Path | None]:
+    """Use only the two committed, non-private subset release anchors."""
+
+    selection = snapshot / "status/browser-public-subset-current.json"
+    preflight = snapshot / "status/private-public-subset-preflight.json"
+    if selection.is_file() != preflight.is_file():
+        raise ValueError(
+            "Public subset selection and preflight receipt must travel together"
+        )
+    return (preflight, selection) if selection.is_file() else (None, None)
+
+
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--producer-dir", type=Path, required=True)
@@ -81,6 +244,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--prior-revision", required=True)
     parser.add_argument("--region-comparison-revision", required=True)
     parser.add_argument("--require-bio-release", action="store_true")
+    parser.add_argument("--additive-placement-review", type=Path)
+    parser.add_argument("--prior-person-continuity-review", type=Path)
     return parser.parse_args()
 
 
@@ -154,6 +319,15 @@ def main() -> int:
         _require_clean_tracked_files(producer)
         _require_clean_tracked_files(snapshot)
         _require_clean_tracked_files(receipt_checkout)
+        receipt["producer_import_provenance"] = _require_producer_imports(
+            producer, args.producer_commit
+        )
+        baseline_bytes = _require_receipt_lineage(
+            snapshot,
+            receipt_checkout,
+            snapshot_commit=args.snapshot_commit,
+            status_commit=args.status_commit,
+        )
         raw = snapshot / "snapshots/cmu-engineering-publications.parquet"
         manifest = (
             snapshot / "snapshots/cmu-engineering-publications.parquet.manifest.json"
@@ -163,23 +337,22 @@ def main() -> int:
         manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
         if manifest_data["snapshot_sha256"] != args.snapshot_sha256:
             raise ValueError("Snapshot manifest differs from the requested SHA-256")
-        baseline_path = receipt_checkout / "status/last-successful-upload.json"
-        if not baseline_path.is_file():
-            baseline_path = receipt_checkout / "status/last-upload.json"
-        baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+        subset_preflight, subset_selection = _public_subset_status_paths(snapshot)
+        baseline = json.loads(baseline_bytes)
         if (
             baseline.get("status") != "success"
             or baseline.get("artifact_commit") != args.prior_revision
         ):
             raise ValueError("Successful source receipt differs from the Hub parent")
-        for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN"):
-            os.environ.pop(name, None)
+        token = os.environ.get("HF_TOKEN", "").strip()
+        if not token:
+            raise ValueError("Read-only preview requires an OIDC read token")
         os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
         os.environ.pop("MAP_DURABLE_INTENT_REPO", None)
         os.environ.pop("MAP_DURABLE_INTENT_BRANCH", None)
         os.environ["MAP_PRODUCER_COMMIT"] = args.producer_commit
         os.environ["MAP_SOURCE_COMMIT"] = args.snapshot_commit
-        api = HfApi(token=None)
+        api = HfApi(token=token)
         before = api.repo_info(publisher.REPO_ID, repo_type="dataset").sha
         receipt["hub_head_before"] = before
         if before != args.prior_revision:
@@ -247,7 +420,7 @@ def main() -> int:
             publisher.publish_snapshot(
                 raw,
                 manifest,
-                hf_token=None,
+                hf_token=token,
                 people_path=producer / "registry/people.csv",
                 memberships_path=producer / "registry/memberships.csv",
                 departments_path=producer / "registry/departments.csv",
@@ -257,8 +430,34 @@ def main() -> int:
                 attribution_reviews_path=curated / "scholar-attribution-reviews.json",
                 contexts_path=curated / "scholar-contexts.json",
                 profile_releases_path=curated / "scholar-profile-releases.json",
+                private_subset_preflight_receipt_path=subset_preflight,
+                public_subset_selection_manifest_path=subset_selection,
+                person_publication_holds_path=(
+                    curated / "person-publication-holds.json"
+                ),
                 provisional_holds_path=curated / "scholar-provisional-holds.json",
+                historical_loss_approval_path=(
+                    curated / "bio-mcmanus-poster-loss-approval.json"
+                    if args.require_bio_release
+                    and (curated / "bio-mcmanus-poster-loss-approval.json").is_file()
+                    else None
+                ),
+                bio_binding_approval_path=(
+                    curated / "bio-exact-binding-approval-dcb.json"
+                    if args.require_bio_release
+                    and (curated / "bio-exact-binding-approval-dcb.json").is_file()
+                    else None
+                ),
                 source_cache_dir=snapshot / "data/authors",
+                mccomb_continuity_path=(
+                    curated / "mccomb-exact-continuity-20261029.json"
+                ),
+                coauthor_binding_approval_path=(
+                    curated / "mccomb-coauthor-bindings-5073.json"
+                ),
+                mccomb_crosswalk_path=(
+                    reviews / "2026-10-29-mccomb-prior-id-crosswalk.json"
+                ),
                 primary_home_baseline_path=(
                     reviews / "2026-10-25-implicit-scholar-primary-baseline.json"
                 ),
@@ -277,13 +476,18 @@ def main() -> int:
                 ),
                 curated_works_path=curated / "works.json",
                 math_region_review_path=curated / "scholar-region-review.json",
+                chem_region_review_path=curated / "scholar-chem-region-review.json",
+                additive_placement_review_path=args.additive_placement_review,
+                prior_person_continuity_review_path=(
+                    args.prior_person_continuity_review
+                ),
             )
         except AtomicReleaseReconciliationRequired as error:
             if not isinstance(error.__cause__, FirstHubWriteIntercepted):
                 raise
         else:
             raise AssertionError("Publisher returned without an intercepted write")
-        after = HfApi(token=None).repo_info(publisher.REPO_ID, repo_type="dataset").sha
+        after = HfApi(token=token).repo_info(publisher.REPO_ID, repo_type="dataset").sha
         receipt["hub_head_after"] = after
         if after != before or receipt["blocked_hub_write_calls"] != 1:
             raise RuntimeError("Hub moved or preview did not block exactly one write")
@@ -293,6 +497,10 @@ def main() -> int:
         receipt["status"] = "failed_before_hub_write"
         receipt["error_type"] = type(error).__name__
         receipt["error"] = str(error)[:1000]
+        if isinstance(error, RegionReleaseDiffError):
+            receipt["region_release_diff"] = error.receipt
+        if isinstance(error, PresentationDriftError):
+            receipt["presentation_drift"] = error.receipt
         receipt["traceback"] = traceback.format_exc(limit=12)
         return 1
     finally:
