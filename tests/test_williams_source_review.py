@@ -20,7 +20,7 @@ def test_frozen_observations_have_no_graph_or_publication_path():
 
     assert manifest["verified_scholar_id"] is None
     assert manifest["lifetime_complete"] is False
-    assert len(candidates) == len(loaded) == 66
+    assert len(candidates) == len(loaded) == 68
     assert {row["source_candidate_id"] for row in loaded} == {
         row["candidate_id"] for row in candidates
     }

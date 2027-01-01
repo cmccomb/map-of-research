@@ -5,8 +5,9 @@ Sciences professor emeritus](https://www.cmu.edu/math/people/faculty/williams.ht
 whose research includes mechanics, thermodynamics, and tensegrity. CMU's faculty
 page calls its eight-item list **Select Publications**. It does not establish a
 complete bibliography. No exact Google Scholar account is verified. **Lifetime
-publication completeness is unestablished.** The original 65 crosswalk rows
-and one Brown dissertation catalog observation remain held source candidates.
+publication completeness is unestablished.** The review holds the original 65
+crosswalk rows, one Brown dissertation catalog record, and two journal
+articles identified by zbMATH and confirmed independently.
 
 The official CMU page and [older researcher page](https://www.math.cmu.edu/~wow/williams.html)
 establish identity and selected titles. The [researcher PDF directory](https://www.math.cmu.edu/~wow/papers/)
@@ -56,6 +57,14 @@ remains outstanding, and the primary-evidence field stays blank.
 
 The 1993 Gurtin–Williams item is classified as a report. [NTIS record](https://ntrl.ntis.gov/NTRL/dashboard/searchResults/titleDetail/ADA266641.xhtml)
 
+The zbMATH author query returned 46 records. Of the previously unrecorded
+titles, two journal articles have corroborated bylines. Springer lists Williams
+at Carnegie Mellon on the 1982 affine-structure article. The historical CMU
+selected bibliography identifies William O. Williams on the 1989 oscillators
+article. The query also returned Truesdell's 1984 chapter as an author-reference
+match. The review excludes that chapter from Williams's candidate authorships.
+[Springer article](https://link.springer.com/article/10.1007/BF02135006), [1989 issue](https://www.jstor.org/stable/i40145487), [CMU selected bibliography](https://www.stat.cmu.edu/~brian/final.pdf#page=47)
+
 The same two 1973 and 1975 mixtures works appear in the [Marion Oliver source review](https://github.com/cmccomb/map-of-research/pull/369).
 The publisher DOIs `10.1090/qam/99715` and `10.1090/qam/449210` give
 the exact work correspondence across the two person-level reviews. Both
@@ -89,6 +98,6 @@ reviews keep the source observations and their potential collaboration held.
 
 `python scripts/validate_williams_source_review.py` checks the frozen hashes,
 source row counts, version crosswalk, and release hold. Its source-only loader
-returns 65 observations with no canonical work IDs, no canonical coauthor IDs,
+returns 68 observations with no canonical work IDs, no canonical coauthor IDs,
 and all release, map, and collaboration flags false. This directory has no
 import path into collection, snapshot building, or upload.

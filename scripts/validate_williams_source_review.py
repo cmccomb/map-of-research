@@ -173,8 +173,31 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
         "Brown dissertation evidence or genre changed",
     )
     candidates.extend(brown_candidates)
+    supplemental = _json(root / "zbmath-additional-candidates.json")
+    extra = supplemental["candidates"]
+    _require(
+        supplemental["author_identifier"] == "williams.william-o"
+        and supplemental["indexed_results"] == 46
+        and supplemental["author_reference_only_excluded"] == "0583.73002"
+        and {row["candidate_id"]: row["doi"] for row in extra}
+        == {
+            "zbmath:0505.73002": "10.1007/bf02135006",
+            "zbmath:0684.73016": "10.1090/qam/987899",
+        }
+        and all(
+            row["reviewed_genre"] == "research_article"
+            and "W. Williams" in row["authors_as_deposited"]
+            for row in extra
+        ),
+        "zbMATH discovery and publisher attribution changed",
+    )
+    _require(
+        not {row["doi"] for row in extra} & {row["doi"] for row in candidates},
+        "supplemental DOI already appears in the crosswalk",
+    )
+    candidates.extend(extra)
     by_id = {row["candidate_id"]: row for row in candidates}
-    _require(len(by_id) == 66, "candidate IDs are not unique")
+    _require(len(candidates) == len(by_id) == 68, "candidate IDs are not unique")
     _require(
         {work["id"] for work in works}.issubset(by_id),
         "OpenAlex rows were dropped from the crosswalk",
@@ -234,7 +257,8 @@ def validate_review(root: Path = REVIEW_ROOT) -> tuple[dict, list[dict[str, str]
             "kilthub_technical_reports": 6,
             "rice_masters_theses": 1,
             "brown_doctoral_catalog_observations": 1,
-            "held_candidate_rows": 66,
+            "zbmath_additional_verified_articles": 2,
+            "held_candidate_rows": 68,
         },
         "manifest counts changed",
     )

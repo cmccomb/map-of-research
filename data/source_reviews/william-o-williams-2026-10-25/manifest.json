@@ -19,8 +19,9 @@
     "crossref_deposits_for_openalex_rows": 57,
     "kilthub_technical_reports": 6,
     "rice_masters_theses": 1,
-    "held_candidate_rows": 66,
-    "brown_doctoral_catalog_observations": 1
+    "held_candidate_rows": 68,
+    "brown_doctoral_catalog_observations": 1,
+    "zbmath_additional_verified_articles": 2
   },
   "files": {
     "author-papers-index.html.gz": {
@@ -130,6 +131,12 @@
       "bytes": 384,
       "kind": "derived_thesis_first_page_and_hash",
       "source": "rice-ms-thesis-item.json"
+    },
+    "zbmath-additional-candidates.json": {
+      "kind": "derived_zbmath_discovery_and_publisher_verified_candidates",
+      "source": "https://api.zbmath.org/v1/document/_search?search_string=ai%3Awilliams.william-o",
+      "bytes": 1775,
+      "sha256": "e51ee08e7c1265adbb9ff06ea72e8ae42288120d65e5d64c4aedb0b99c637779"
     },
     "zbmath-sampaio-williams-1979.json": {
       "kind": "derived_zbmath_article_metadata_and_cited_identifier",

@@ -1,0 +1,41 @@
+{
+  "observed_date": "2027-01-01",
+  "author_identifier": "williams.william-o",
+  "indexed_results": 46,
+  "cmu_selected_bibliography": "https://www.stat.cmu.edu/~brian/final.pdf#page=47",
+  "author_reference_only_excluded": "0583.73002",
+  "candidates": [
+    {
+      "candidate_id": "zbmath:0505.73002",
+      "title_as_source": "On balance equations for materials with affine structure",
+      "year_as_source": "1982",
+      "doi": "10.1007/bf02135006",
+      "authors_as_deposited": "G. Capriz; P. Podio-Guidugli; W. Williams",
+      "reviewed_genre": "research_article",
+      "primary_evidence_url": "https://link.springer.com/article/10.1007/BF02135006",
+      "scholar_account_verified": "False",
+      "release_eligible": "False",
+      "map_eligible": "False",
+      "collaboration_eligible": "False",
+      "source_index": "zbmath_discovery_publisher_verified",
+      "relationship_review": "held_identity_verified",
+      "review_note": "Springer lists Williams at Carnegie Mellon Mathematics."
+    },
+    {
+      "candidate_id": "zbmath:0684.73016",
+      "title_as_source": "On viscoplastic and elastic-plastic oscillators",
+      "year_as_source": "1989",
+      "doi": "10.1090/qam/987899",
+      "authors_as_deposited": "M. Mihăilescu-Suliciu; I. Suliciu; W. Williams",
+      "reviewed_genre": "research_article",
+      "primary_evidence_url": "https://www.jstor.org/stable/43637545",
+      "scholar_account_verified": "False",
+      "release_eligible": "False",
+      "map_eligible": "False",
+      "collaboration_eligible": "False",
+      "source_index": "zbmath_discovery_publisher_verified",
+      "relationship_review": "held_identity_verified",
+      "review_note": "CMU's selected bibliography names W. O. Williams on the exact article."
+    }
+  ]
+}
