@@ -1,6 +1,8 @@
 import numpy
 import pandas
 import pytest
+from sklearn.cluster import KMeans
+from threadpoolctl import threadpool_info, threadpool_limits
 
 import map_of_research.keywords as keywords
 from map_of_research.doi_aliases import ReviewedDoiAlias
@@ -91,6 +93,78 @@ def test_keywords_are_deterministic_visible_regions_and_retain_every_work() -> N
     )
     assert not first["keyword_label_reviewed"].any()
     assert first["detail_keyword_label_reviewed"].dtype == bool
+
+
+def test_topic_fits_repeat_with_multithreaded_native_runtime(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    subjects = (
+        "robot motion",
+        "battery health",
+        "protein folding",
+        "material synthesis",
+    )
+    details = ("planning methods", "sensor measurements", "experimental validation")
+    rows = []
+    for group, subject in enumerate(subjects):
+        center_x = -1.0 if group % 2 == 0 else 1.0
+        center_y = -1.0 if group < 2 else 1.0
+        for detail, phrase in enumerate(details):
+            for index in range(25):
+                angle = index * 0.73
+                rows.append(
+                    {
+                        "work_id": f"work-{group}-{detail}-{index}",
+                        "title": f"{subject} {phrase} study {index}",
+                        "map_eligible": True,
+                        "department_ids": ["ece"],
+                        "tsne_x": center_x
+                        + (detail - 1) * 0.2
+                        + 0.08 * numpy.cos(angle),
+                        "tsne_y": center_y
+                        + (detail - 1) * 0.2
+                        + 0.08 * numpy.sin(angle),
+                        "source_document_id": f"source-{group}-{detail}-{index}",
+                    }
+                )
+    rows.append(
+        {
+            "work_id": "excluded",
+            "title": "Excluded record",
+            "map_eligible": False,
+            "department_ids": ["ece"],
+            "tsne_x": numpy.nan,
+            "tsne_y": numpy.nan,
+            "source_document_id": "source-excluded",
+        }
+    )
+    frame = pandas.DataFrame(rows)
+    native_thread_counts = []
+    original_fit_predict = KMeans.fit_predict
+
+    def observe_fit(self: KMeans, coordinates: numpy.ndarray) -> numpy.ndarray:
+        counts = [item["num_threads"] for item in threadpool_info()]
+        native_thread_counts.append(counts)
+        assert all(count == 1 for count in counts)
+        return original_fit_predict(self, coordinates)
+
+    monkeypatch.setattr(KMeans, "fit_predict", observe_fit)
+    outputs = []
+    with threadpool_limits(limits=8):
+        for _ in range(4):
+            result = keywords.add_publication_keywords(
+                frame,
+                keyword_count=4,
+                detail_keyword_count=12,
+                minimum_detail_cluster_size=5,
+            )
+            pandas.testing.assert_frame_equal(result[frame.columns], frame)
+            topic_columns = sorted(set(result.columns) - set(frame.columns))
+            outputs.append(result[topic_columns].to_json(orient="records").encode())
+
+    assert len(native_thread_counts) >= 8  # Overview and detail fits in each run.
+    assert len(set(outputs)) == 1
+    assert result.loc[result["work_id"] == "excluded", "keyword_id"].item() == ""
 
 
 def test_one_visible_region_uses_one_keyword() -> None:
@@ -542,6 +616,103 @@ def test_region_audit_skips_small_regions() -> None:
 
     assert audited["map_eligible"].tolist() == [True]
     assert audited["map_region_outlier"].tolist() == [False]
+
+
+def test_region_audit_keeps_only_exact_new_and_parent_pending_works() -> None:
+    size = keywords.MINIMUM_AUDIT_REGION_SIZE
+    rows = []
+    for index in range(size):
+        vector = numpy.zeros(size, dtype=numpy.float32)
+        vector[index] = 1.0
+        rows.append(
+            {
+                "work_id": (
+                    "new-generic"
+                    if index == 0
+                    else "unreviewed-generic"
+                    if index == 1
+                    else "parent-pending"
+                    if index == 2
+                    else "new-typed-doi-empty"
+                    if index == 3
+                    else f"prior-{index}"
+                ),
+                "map_eligible": True,
+                "map_exclusion_reasons": [],
+                "detail_keyword_id": "keyword-01-01",
+                "embedding": vector.tolist(),
+                "year": None,
+                "citation_count": 0,
+                "title": f"Fragment {index}",
+                "x": float(index),
+                "y": float(index),
+                "tsne_x": float(index),
+                "tsne_y": float(index),
+            }
+        )
+    rows.append(
+        {
+            **rows[1],
+            "work_id": "prior-held",
+            "map_eligible": False,
+            "map_exclusion_reasons": ["reviewed_false_work"],
+        }
+    )
+    rows.append(
+        {
+            **rows[1],
+            "work_id": "new-ineligible",
+            "map_eligible": False,
+            "map_exclusion_reasons": ["low_quality_title"],
+        }
+    )
+    frame = pandas.DataFrame(rows)
+
+    ordinary = keywords.exclude_low_information_regions(frame)
+    reviewed = keywords.exclude_low_information_regions(
+        frame,
+        pending_placement_review_work_ids=frozenset(
+            {"new-generic", "new-typed-doi-empty", "parent-pending"}
+        ),
+    )
+
+    assert not ordinary.loc[0, "map_eligible"]
+    assert not ordinary.loc[2, "map_eligible"]
+    assert reviewed.loc[0, "map_eligible"]
+    assert reviewed.loc[2, "map_eligible"]
+    assert reviewed.loc[3, "map_eligible"]
+    assert not reviewed.loc[0, "map_region_outlier"]
+    assert not reviewed.loc[2, "map_region_outlier"]
+    assert not reviewed.loc[3, "map_region_outlier"]
+    assert reviewed.loc[0, "map_exclusion_reasons"] == []
+    assert reviewed.loc[2, "map_exclusion_reasons"] == []
+    assert reviewed.loc[3, "map_exclusion_reasons"] == []
+    assert not reviewed.loc[1, "map_eligible"]
+    assert not reviewed.loc[4 : size - 1, "map_eligible"].any()
+    assert reviewed.loc[4 : size - 1, "map_region_outlier"].all()
+    assert reviewed.loc[1, "work_id"] == "unreviewed-generic"
+    assert reviewed.loc[1, "map_exclusion_reasons"] == ["low_information_region"]
+    assert reviewed.loc[size, "map_exclusion_reasons"] == ["reviewed_false_work"]
+    assert not reviewed.loc[size, "map_eligible"]
+    assert reviewed.loc[size + 1, "map_exclusion_reasons"] == ["low_quality_title"]
+    assert not reviewed.loc[size + 1, "map_eligible"]
+    with pytest.raises(ValueError, match="ineligible work IDs"):
+        keywords.exclude_low_information_regions(
+            frame,
+            pending_placement_review_work_ids=frozenset({"missing"}),
+        )
+    with pytest.raises(ValueError, match="lacks work IDs"):
+        keywords.exclude_low_information_regions(
+            frame.drop(columns=["work_id"]),
+            pending_placement_review_work_ids=frozenset({"new-generic"}),
+        )
+    duplicate = frame.copy()
+    duplicate.loc[1, "work_id"] = "new-generic"
+    with pytest.raises(ValueError, match="duplicate work IDs"):
+        keywords.exclude_low_information_regions(
+            duplicate,
+            pending_placement_review_work_ids=frozenset({"new-generic"}),
+        )
 
 
 def test_region_audit_preserves_documented_paper_inside_weak_region() -> None:
