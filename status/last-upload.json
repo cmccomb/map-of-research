@@ -1,6 +1,6 @@
 {
   "atomic_release_intent": {
-    "artifact_revision": null,
+    "artifact_revision": "106d045e64ddc3e4b62dee57c5def3afb5a78935",
     "commit_message": "Publish reviewed pending publication placements\n\nRelease-Intent-Nonce: 92660de4738b43b4894fde2d66baa0c5",
     "commit_nonce": "92660de4738b43b4894fde2d66baa0c5",
     "committed_files": [
@@ -12,7 +12,7 @@
       "profile_publications/train-00000-of-00001.parquet",
       "works/train-00000-of-00001.parquet"
     ],
-    "intent_status": "before_write",
+    "intent_status": "commit_returned_unverified",
     "mode": "single_parent_commit",
     "parent_revision": "c3bf322ff4a207f4e98794742320886af2f1910f",
     "prewrite_gate": {
