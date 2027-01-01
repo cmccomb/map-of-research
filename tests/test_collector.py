@@ -213,7 +213,7 @@ def test_selection_prioritizes_missing_cache_then_oldest_attempt(
     profiles = unique_profiles(
         load_registry(people_path, memberships_path, departments_path)
     )
-    atomic_write_json(cache_dir / "betaAAAAJ.json", {})
+    atomic_write_json(cache_dir / "betaAAAAJ.json", {"publications": []})
     state = {
         "schema_version": 1,
         "profiles": {
@@ -238,6 +238,355 @@ def test_selection_prioritizes_missing_cache_then_oldest_attempt(
         "alphaAAAAJ",
         "betaAAAAJ",
     ]
+
+
+def test_complete_browser_capture_is_excluded_even_when_forced(tmp_path: Path) -> None:
+    paths = make_registry(tmp_path / "registry")
+    cache_dir = tmp_path / "authors"
+    cache_dir.mkdir()
+    complete_path = cache_dir / "alphaAAAAJ.json"
+    complete = {
+        "schema_version": 1,
+        "scholar_id": "alphaAAAAJ",
+        "publication_count": 253,
+        "publications": [
+            {"title": f"Paper {index}", "author_pub_id": f"alpha:{index}"}
+            for index in range(253)
+        ],
+        "browser_capture": {
+            "coverage": "complete_visible_profile",
+            "more_remain": False,
+        },
+    }
+    atomic_write_json(complete_path, complete)
+    profiles = unique_profiles(load_registry(*paths))
+    selected = select_profiles(
+        profiles,
+        {"profiles": {}},
+        cache_dir,
+        now=NOW,
+        min_age_days=0,
+        max_profiles=1,
+        force=True,
+    )
+    assert [profile.scholar_id for profile in selected] == ["betaAAAAJ"]
+
+    calls = []
+    result = collect_profiles(
+        people_path=paths[0],
+        memberships_path=paths[1],
+        departments_path=paths[2],
+        cache_dir=cache_dir,
+        state_path=tmp_path / "state.json",
+        status_path=tmp_path / "status.json",
+        target_person_ids=["person-alpha"],
+        force=True,
+        now=NOW,
+        fetcher=lambda *args, **kwargs: calls.append((args, kwargs)),
+    )
+    assert result.status == "noop"
+    assert calls == []
+    assert load_json(complete_path) == complete
+
+
+@pytest.mark.parametrize("cached_count", [200, 201])
+def test_at_limit_legacy_cache_is_excluded_even_when_forced(
+    tmp_path: Path, cached_count: int
+) -> None:
+    paths = make_registry(tmp_path / "registry")
+    cache_dir = tmp_path / "authors"
+    cache_dir.mkdir()
+    cache_path = cache_dir / "alphaAAAAJ.json"
+    existing = {
+        "publication_count": cached_count,
+        "publications": [
+            {"author_pub_id": f"old:{index}"} for index in range(cached_count)
+        ],
+    }
+    atomic_write_json(cache_path, existing)
+    atomic_write_json(cache_dir / "betaAAAAJ.json", {"publications": []})
+    profiles = unique_profiles(load_registry(*paths))
+    selected = select_profiles(
+        profiles,
+        {"profiles": {}},
+        cache_dir,
+        now=NOW,
+        min_age_days=0,
+        max_profiles=1,
+        publication_limit=200,
+        force=True,
+    )
+    assert [profile.scholar_id for profile in selected] == ["betaAAAAJ"]
+    # A larger explicitly requested limit can refresh the cache, provided the
+    # returned profile still includes every previously observed citation ID.
+    selected = select_profiles(
+        profiles,
+        {"profiles": {}},
+        cache_dir,
+        now=NOW,
+        min_age_days=0,
+        max_profiles=1,
+        publication_limit=300,
+        force=True,
+    )
+    assert [profile.scholar_id for profile in selected] == ["alphaAAAAJ"]
+
+    calls = []
+    result = collect_profiles(
+        people_path=paths[0],
+        memberships_path=paths[1],
+        departments_path=paths[2],
+        cache_dir=cache_dir,
+        state_path=tmp_path / "state.json",
+        status_path=tmp_path / "status.json",
+        target_person_ids=["person-alpha"],
+        force=True,
+        now=NOW,
+        fetcher=lambda *args, **kwargs: calls.append((args, kwargs)),
+    )
+    assert result.status == "noop"
+    assert calls == []
+    assert load_json(cache_path) == existing
+
+
+@pytest.mark.parametrize("new_count", [199, 200, 253, 254])
+def test_complete_browser_capture_survives_a_late_bounded_refresh(
+    tmp_path: Path,
+    monkeypatch,
+    new_count: int,
+) -> None:
+    paths = make_registry(tmp_path / "registry")
+    cache_dir = tmp_path / "authors"
+    cache_dir.mkdir()
+    cache_path = cache_dir / "alphaAAAAJ.json"
+    complete = {
+        "schema_version": 1,
+        "scholar_id": "alphaAAAAJ",
+        "publication_count": 253,
+        "publications": [{"author_pub_id": f"old:{i}"} for i in range(253)],
+        "browser_capture": {"coverage": "complete_visible_profile"},
+    }
+    atomic_write_json(cache_path, complete)
+    old_bytes = cache_path.read_bytes()
+    selected = unique_profiles(load_registry(*paths))[:1]
+    # Emulate a capture installed after the initial profile selection.
+    monkeypatch.setattr(collector, "select_profiles", lambda *args, **kwargs: selected)
+
+    def fetcher(profile, *, publication_limit):
+        assert publication_limit == 200
+        return [
+            {"title": f"New {i}", "author_pub_id": f"new:{i}"} for i in range(new_count)
+        ]
+
+    result = collect_profiles(
+        people_path=paths[0],
+        memberships_path=paths[1],
+        departments_path=paths[2],
+        cache_dir=cache_dir,
+        state_path=tmp_path / "state.json",
+        status_path=tmp_path / "status.json",
+        now=NOW,
+        fetcher=fetcher,
+    )
+    assert result.status == "failure"
+    assert result.failed_profile_ids == ("alphaAAAAJ",)
+    assert cache_path.read_bytes() == old_bytes
+    state = load_collection_state(tmp_path / "state.json")
+    assert state["profiles"]["alphaAAAAJ"]["last_error_type"] == "RuntimeError"
+
+
+def test_late_at_limit_legacy_cache_survives_bounded_refresh(
+    tmp_path: Path, monkeypatch
+) -> None:
+    paths = make_registry(tmp_path / "registry")
+    cache_dir = tmp_path / "authors"
+    cache_dir.mkdir()
+    cache_path = cache_dir / "alphaAAAAJ.json"
+    previous = {"publications": [{"author_pub_id": f"old:{i}"} for i in range(201)]}
+    atomic_write_json(cache_path, previous)
+    old_bytes = cache_path.read_bytes()
+    selected = unique_profiles(load_registry(*paths))[:1]
+    monkeypatch.setattr(collector, "select_profiles", lambda *args, **kwargs: selected)
+
+    result = collect_profiles(
+        people_path=paths[0],
+        memberships_path=paths[1],
+        departments_path=paths[2],
+        cache_dir=cache_dir,
+        state_path=tmp_path / "state.json",
+        status_path=tmp_path / "status.json",
+        now=NOW,
+        fetcher=lambda profile, *, publication_limit: [
+            {"author_pub_id": f"old:{i}"} for i in range(publication_limit - 1)
+        ],
+    )
+    assert result.status == "failure"
+    assert result.failed_profile_ids == ("alphaAAAAJ",)
+    assert cache_path.read_bytes() == old_bytes
+
+
+@pytest.mark.parametrize(
+    "fetched_ids,expected_status",
+    [
+        (["id:a", "id:c"], "failure"),
+        (["id:a", "id:b", "id:c"], "success"),
+    ],
+)
+def test_refresh_retains_every_previous_citation_id(
+    tmp_path: Path, fetched_ids: list[str], expected_status: str
+) -> None:
+    paths = make_registry(tmp_path / "registry")
+    cache_dir = tmp_path / "authors"
+    cache_dir.mkdir()
+    cache_path = cache_dir / "alphaAAAAJ.json"
+    previous = {
+        "publications": [
+            {"author_pub_id": "id:a"},
+            {"author_pub_id": "id:b"},
+        ]
+    }
+    atomic_write_json(cache_path, previous)
+    old_bytes = cache_path.read_bytes()
+
+    result = collect_profiles(
+        people_path=paths[0],
+        memberships_path=paths[1],
+        departments_path=paths[2],
+        cache_dir=cache_dir,
+        state_path=tmp_path / "state.json",
+        status_path=tmp_path / "status.json",
+        target_person_ids=["person-alpha"],
+        force=True,
+        now=NOW,
+        fetcher=lambda profile, *, publication_limit: [
+            {"author_pub_id": item} for item in fetched_ids
+        ],
+    )
+    assert result.status == expected_status
+    if expected_status == "failure":
+        assert result.failed_profile_ids == ("alphaAAAAJ",)
+        assert cache_path.read_bytes() == old_bytes
+    else:
+        assert result.refreshed_profile_ids == ("alphaAAAAJ",)
+        assert {
+            item["author_pub_id"] for item in load_json(cache_path)["publications"]
+        } == set(fetched_ids)
+
+
+def test_exactly_capped_refresh_preserves_prior_cache(tmp_path: Path) -> None:
+    paths = make_registry(tmp_path / "registry")
+    cache_dir = tmp_path / "authors"
+    cache_dir.mkdir()
+    cache_path = cache_dir / "alphaAAAAJ.json"
+    atomic_write_json(cache_path, {"publications": [{"author_pub_id": "id:old"}]})
+    before = cache_path.read_bytes()
+
+    result = collect_profiles(
+        people_path=paths[0],
+        memberships_path=paths[1],
+        departments_path=paths[2],
+        cache_dir=cache_dir,
+        state_path=tmp_path / "state.json",
+        status_path=tmp_path / "status.json",
+        target_person_ids=["person-alpha"],
+        publication_limit=3,
+        force=True,
+        now=NOW,
+        fetcher=lambda profile, *, publication_limit: [
+            {"author_pub_id": "id:old"},
+            {"author_pub_id": "id:new-a"},
+            {"author_pub_id": "id:new-b"},
+        ],
+    )
+    assert result.status == "failure"
+    assert result.failed_profile_ids == ("alphaAAAAJ",)
+    assert cache_path.read_bytes() == before
+    state = load_collection_state(tmp_path / "state.json")
+    assert (
+        "complete profile coverage is unverified"
+        in state["profiles"]["alphaAAAAJ"]["last_error_message"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("cache", "message"),
+    [
+        ({}, "publications are not a list"),
+        (
+            {"publication_count": 200, "publications": [{"author_pub_id": "id:old"}]},
+            "publication_count disagrees with rows",
+        ),
+    ],
+)
+def test_malformed_cache_blocks_refresh_before_scholar_request(
+    tmp_path: Path, cache, message: str
+) -> None:
+    paths = make_registry(tmp_path / "registry")
+    cache_dir = tmp_path / "authors"
+    cache_dir.mkdir()
+    cache_path = cache_dir / "alphaAAAAJ.json"
+    atomic_write_json(cache_path, cache)
+    before = cache_path.read_bytes()
+    calls = []
+
+    with pytest.raises(ValueError, match=message):
+        collect_profiles(
+            people_path=paths[0],
+            memberships_path=paths[1],
+            departments_path=paths[2],
+            cache_dir=cache_dir,
+            state_path=tmp_path / "state.json",
+            status_path=tmp_path / "status.json",
+            target_person_ids=["person-alpha"],
+            force=True,
+            now=NOW,
+            fetcher=lambda *args, **kwargs: calls.append((args, kwargs)),
+        )
+    assert calls == []
+    assert cache_path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("publications", "message"),
+    [
+        ("invalid", "publications are not a list"),
+        ([None], "Invalid profile publication row"),
+        ([{}], "Missing Scholar citation ID"),
+        ([{"author_pub_id": 3}], "Missing Scholar citation ID"),
+        ([{"author_pub_id": " "}], "Missing Scholar citation ID"),
+        (
+            [{"author_pub_id": "id:a"}, {"author_pub_id": "id:a"}],
+            "Duplicate Scholar citation ID",
+        ),
+    ],
+)
+def test_profile_cache_rejects_malformed_publication_rows(
+    tmp_path: Path, publications, message: str
+) -> None:
+    cache_path = tmp_path / "profile.json"
+    atomic_write_json(cache_path, {"publications": publications})
+    with pytest.raises(ValueError, match=message):
+        collector._load_profile_cache(cache_path)
+
+
+@pytest.mark.parametrize("count", [None, True, "1", 2])
+def test_profile_cache_rejects_invalid_declared_row_count(
+    tmp_path: Path, count
+) -> None:
+    cache_path = tmp_path / "profile.json"
+    atomic_write_json(
+        cache_path,
+        {"publication_count": count, "publications": [{"author_pub_id": "id:a"}]},
+    )
+    with pytest.raises(ValueError, match="publication_count disagrees with rows"):
+        collector._load_profile_cache(cache_path)
+
+
+def test_complete_browser_capture_check_rejects_invalid_cache(tmp_path: Path) -> None:
+    cache_path = tmp_path / "profile.json"
+    atomic_write_json(cache_path, [])
+    with pytest.raises(ValueError, match="not a JSON object"):
+        collector._load_profile_cache(cache_path)
 
 
 def test_collection_state_initializes_and_validates_schema(tmp_path: Path) -> None:
@@ -266,7 +615,9 @@ def test_selection_validates_limits_and_skips_fresh_cache(tmp_path: Path) -> Non
     cache_dir = tmp_path / "cache"
     cache_dir.mkdir()
     for profile in profiles:
-        atomic_write_json(cache_dir / f"{profile.scholar_id}.json", {})
+        atomic_write_json(
+            cache_dir / f"{profile.scholar_id}.json", {"publications": []}
+        )
     fresh = NOW.isoformat()
     state = {
         "profiles": {
@@ -381,6 +732,20 @@ def test_fetch_author_publications_validates_each_scholarly_outcome(
     monkeypatch.setitem(sys.modules, "scholarly", SimpleNamespace(scholarly=client))
     assert fetch_author_publications(profile, publication_limit=4)[0]["title"] == "One"
 
+    capped = Client(
+        {"id": 1},
+        {
+            "publications": [
+                {"author_pub_id": f"id:{index}", "bib": {"title": f"Paper {index}"}}
+                for index in range(3)
+            ]
+            + [{"author_pub_id": "id:blank", "bib": {"title": ""}}]
+        },
+    )
+    monkeypatch.setitem(sys.modules, "scholarly", SimpleNamespace(scholarly=capped))
+    with pytest.raises(RuntimeError, match="complete profile coverage is unverified"):
+        fetch_author_publications(profile, publication_limit=4)
+
 
 def test_failed_fetch_preserves_cache_and_stops_run(tmp_path: Path) -> None:
     people_path, memberships_path, departments_path = make_registry(
@@ -391,9 +756,11 @@ def test_failed_fetch_preserves_cache_and_stops_run(tmp_path: Path) -> None:
     status_path = tmp_path / "last-collection.json"
     cache_dir.mkdir()
     sentinel_path = cache_dir / "alphaAAAAJ.json"
-    sentinel_path.write_text('{"last_good": true}\n', encoding="utf-8")
+    sentinel_path.write_text(
+        '{"last_good": true, "publications": []}\n', encoding="utf-8"
+    )
     (cache_dir / "betaAAAAJ.json").write_text(
-        '{"last_good": true}\n',
+        '{"last_good": true, "publications": []}\n',
         encoding="utf-8",
     )
 
@@ -423,7 +790,10 @@ def test_failed_fetch_preserves_cache_and_stops_run(tmp_path: Path) -> None:
     assert result.status == "failure"
     assert result.blocked is True
     assert calls == ["alphaAAAAJ"]
-    assert sentinel_path.read_text(encoding="utf-8") == '{"last_good": true}\n'
+    assert (
+        sentinel_path.read_text(encoding="utf-8")
+        == '{"last_good": true, "publications": []}\n'
+    )
     assert load_json(status_path)["failed_profile_ids"] == ["alphaAAAAJ"]
     assert (
         load_collection_state(state_path)["profiles"]["alphaAAAAJ"]["last_error_type"]
@@ -486,7 +856,9 @@ def test_collection_supports_dry_run_and_noop(tmp_path: Path) -> None:
 
     common["cache_dir"].mkdir()
     for scholar_id in ("alphaAAAAJ", "betaAAAAJ"):
-        atomic_write_json(common["cache_dir"] / f"{scholar_id}.json", {})
+        atomic_write_json(
+            common["cache_dir"] / f"{scholar_id}.json", {"publications": []}
+        )
     atomic_write_json(
         common["state_path"],
         {
@@ -500,6 +872,181 @@ def test_collection_supports_dry_run_and_noop(tmp_path: Path) -> None:
     noop = collect_profiles(**common)
     assert noop.status == "noop"
     assert noop.selected_profile_ids == ()
+
+
+def test_school_and_person_targets_preserve_the_global_collection_budget(
+    tmp_path: Path,
+) -> None:
+    people = [
+        {
+            "person_id": f"person-{name}",
+            "display_name": name.title(),
+            "scholar_id": f"{name}AAAAJ" if name != "gamma" else "",
+        }
+        for name in ("alpha", "beta", "gamma")
+    ]
+    memberships = [
+        {
+            "person_id": f"person-{name}",
+            "department_id": department,
+            "role": "faculty",
+            "included": "true",
+            "legacy_label": name.title(),
+            "source_url": "https://example.test/directory",
+            "verified_at": "2026-07-17",
+        }
+        for name, department in (
+            ("alpha", "ece"),
+            ("beta", "ece"),
+            ("beta", "csd"),
+            ("gamma", "csd"),
+        )
+    ]
+    paths = write_registry(
+        tmp_path / "registry",
+        people=people,
+        memberships=memberships,
+        departments=[
+            {
+                "department_id": department,
+                "school_id": school,
+                "title": department.upper(),
+                "directory_url": "https://example.test/directory",
+            }
+            for department, school in (("ece", "engineering"), ("csd", "scs"))
+        ],
+    )
+    common = {
+        "people_path": paths[0],
+        "memberships_path": paths[1],
+        "departments_path": paths[2],
+        "cache_dir": tmp_path / "cache",
+        "state_path": tmp_path / "state.json",
+        "status_path": tmp_path / "status.json",
+        "now": NOW,
+        "dry_run": True,
+        "max_profiles": 1,
+    }
+    school = collect_profiles(**common, target_school_ids=["scs", "scs"])
+    assert school.selected_profile_ids == ("betaAAAAJ",)
+    status = load_json(common["status_path"])
+    assert status["target_school_ids"] == ["scs"]
+    assert status["target_department_ids"] == []
+    assert status["target_person_ids"] == []
+    assert status["unique_profiles"] == 1
+    person = collect_profiles(**common, target_person_ids=["person-alpha"])
+    assert person.selected_profile_ids == ("alphaAAAAJ",)
+    assert load_json(common["status_path"])["target_person_ids"] == ["person-alpha"]
+    for target, message in (
+        ({"target_school_ids": ["unknown"]}, "Unknown school"),
+        ({"target_person_ids": ["person-gamma"]}, "verified Scholar ID"),
+        ({"target_person_ids": ["person-absent"]}, "verified Scholar ID"),
+        (
+            {"target_school_ids": ["scs"], "target_person_ids": ["person-alpha"]},
+            "school, department, or person targets",
+        ),
+    ):
+        with pytest.raises(ValueError, match=message):
+            collect_profiles(**common, **target)
+
+
+def test_department_targets_select_included_profiles_and_share_the_global_cap(
+    tmp_path: Path,
+) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {
+                "person_id": f"person-{name}",
+                "display_name": name.title(),
+                "scholar_id": f"{name}AAAAJ" if name != "epsilon" else "",
+            }
+            for name in ("alpha", "beta", "gamma", "delta", "epsilon")
+        ],
+        memberships=[
+            {
+                "person_id": f"person-{name}",
+                "department_id": department,
+                "role": "faculty" if included else "affiliate",
+                "included": "true" if included else "false",
+                "legacy_label": name.title(),
+                "source_url": "https://example.test/directory",
+                "verified_at": "2026-07-17",
+            }
+            for name, department, included in (
+                ("alpha", "math", True),
+                ("beta", "math", False),
+                ("beta", "chem", True),
+                ("gamma", "math", True),
+                ("gamma", "chem", True),
+                ("delta", "ece", True),
+                ("epsilon", "math", True),
+            )
+        ],
+        departments=[
+            {
+                "department_id": department,
+                "school_id": school,
+                "title": department.upper(),
+                "directory_url": "https://example.test/directory",
+            }
+            for department, school in (
+                ("math", "mcs"),
+                ("chem", "mcs"),
+                ("ece", "engineering"),
+            )
+        ],
+        schools=[
+            {
+                "school_id": school,
+                "title": school.title(),
+                "directory_url": "https://example.test/directory",
+            }
+            for school in ("engineering", "mcs")
+        ],
+    )
+    common = {
+        "people_path": paths[0],
+        "memberships_path": paths[1],
+        "departments_path": paths[2],
+        "cache_dir": tmp_path / "cache",
+        "state_path": tmp_path / "state.json",
+        "status_path": tmp_path / "status.json",
+        "now": NOW,
+        "dry_run": True,
+    }
+    math = collect_profiles(**common, target_department_ids=["math", "math"])
+    assert math.selected_profile_ids == ("alphaAAAAJ",)
+    status = load_json(common["status_path"])
+    assert status["target_department_ids"] == ["math"]
+    assert status["target_school_ids"] == []
+    assert status["target_person_ids"] == []
+    assert status["unique_profiles"] == 2
+
+    two_departments = collect_profiles(
+        **common,
+        target_department_ids=["math", "chem", "math"],
+        max_profiles=2,
+    )
+    assert two_departments.selected_profile_ids == ("alphaAAAAJ", "betaAAAAJ")
+    status = load_json(common["status_path"])
+    assert status["target_department_ids"] == ["chem", "math"]
+    assert status["unique_profiles"] == 3
+    assert status["max_profiles"] == 2
+
+    for target, message in (
+        ({"target_department_ids": ["unknown"]}, "Unknown department"),
+        (
+            {"target_school_ids": ["mcs"], "target_department_ids": ["math"]},
+            "school, department, or person targets",
+        ),
+        (
+            {"target_department_ids": ["math"], "target_person_ids": ["person-alpha"]},
+            "school, department, or person targets",
+        ),
+    ):
+        with pytest.raises(ValueError, match=message):
+            collect_profiles(**common, **target)
 
 
 def test_collection_delays_between_profiles_and_can_finish_partial(
@@ -563,6 +1110,23 @@ def test_workflow_url_compatibility_entrypoint_and_parser(monkeypatch) -> None:
     monkeypatch.setattr(collector, "collect_profiles", lambda **kwargs: expected)
     assert collector.scrape_faculty_data() is expected
     assert collector._parse_args(["--force", "--dry-run"]).force is True
+    targets = collector._parse_args(
+        [
+            "--school-id",
+            "scs",
+            "--school-id",
+            "mcs",
+            "--department-id",
+            "math",
+            "--department-id",
+            "chem",
+            "--person-id",
+            "person-x",
+        ]
+    )
+    assert targets.target_school_ids == ["scs", "mcs"]
+    assert targets.target_department_ids == ["math", "chem"]
+    assert targets.target_person_ids == ["person-x"]
 
 
 @pytest.mark.parametrize(("raises", "exit_code"), [(False, 0), (True, 1)])

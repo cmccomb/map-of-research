@@ -38,6 +38,7 @@ DEFAULT_PUBLICATION_LIMIT = 200
 HARD_PUBLICATION_LIMIT = 500
 DEFAULT_REQUEST_DELAY_SECONDS = 90.0
 SCHOLARLY_REQUEST_TIMEOUT_SECONDS = 10
+COMPLETE_VISIBLE_PROFILE = "complete_visible_profile"
 
 
 class ScholarAccessRefused(RuntimeError):
@@ -158,6 +159,45 @@ def load_collection_state(path: Path) -> dict[str, Any]:
     return state
 
 
+def _load_profile_cache(path: Path) -> Mapping[str, Any] | None:
+    if not path.is_file():
+        return None
+    cache = load_json(path)
+    if not isinstance(cache, Mapping):
+        raise ValueError(f"Profile cache is not a JSON object: {path}")
+    publications = cache.get("publications")
+    if not isinstance(publications, list):
+        raise ValueError(f"Profile publications are not a list: {path}")
+    if "publication_count" in cache:
+        count = cache["publication_count"]
+        if type(count) is not int or count != len(publications):
+            raise ValueError(f"Profile publication_count disagrees with rows: {path}")
+    seen_ids: set[str] = set()
+    for index, row in enumerate(publications):
+        if not isinstance(row, Mapping):
+            raise ValueError(f"Invalid profile publication row {index}: {path}")
+        citation_id = row.get("author_pub_id")
+        if not isinstance(citation_id, str) or not citation_id.strip():
+            raise ValueError(f"Missing Scholar citation ID in row {index}: {path}")
+        if citation_id in seen_ids:
+            raise ValueError(f"Duplicate Scholar citation ID in row {index}: {path}")
+        seen_ids.add(citation_id)
+    return cache
+
+
+def _requires_full_capture(cache: Mapping[str, Any], publication_limit: int) -> bool:
+    """A bounded response cannot safely replace these existing caches."""
+
+    capture = cache.get("browser_capture")
+    if (
+        isinstance(capture, Mapping)
+        and capture.get("coverage") == COMPLETE_VISIBLE_PROFILE
+    ):
+        return True
+    publications = cache.get("publications")
+    return isinstance(publications, list) and len(publications) >= publication_limit
+
+
 def select_profiles(
     profiles: Sequence[AuthorProfile],
     state: Mapping[str, Any],
@@ -166,6 +206,7 @@ def select_profiles(
     now: dt.datetime,
     min_age_days: int,
     max_profiles: int,
+    publication_limit: int = DEFAULT_PUBLICATION_LIMIT,
     force: bool = False,
 ) -> list[AuthorProfile]:
     """Select missing or stale profiles, oldest attempted first."""
@@ -181,7 +222,13 @@ def select_profiles(
     cutoff = now - dt.timedelta(days=min_age_days)
     candidates: list[tuple[bool, dt.datetime, str, AuthorProfile]] = []
     for profile in profiles:
-        cached = (cache_dir / f"{profile.scholar_id}.json").is_file()
+        cache_path = cache_dir / f"{profile.scholar_id}.json"
+        cache = _load_profile_cache(cache_path)
+        cached = cache is not None
+        # This includes complete browser captures and legacy caches already
+        # at or above the requested limit (including exactly at the cap).
+        if cache is not None and _requires_full_capture(cache, publication_limit):
+            continue
         record = profile_state.get(profile.scholar_id, {})
         if not isinstance(record, Mapping):
             record = {}
@@ -265,6 +312,11 @@ def fetch_author_publications(
     publications = filled_author.get("publications", [])
     if not isinstance(publications, list):
         raise RuntimeError("Scholar returned an invalid publication list")
+    if len(publications) >= publication_limit:
+        raise RuntimeError(
+            f"Scholar returned {len(publications)} rows at the configured "
+            f"{publication_limit}-row limit; complete profile coverage is unverified"
+        )
     normalized = normalize_publications(publications)
     if not normalized:
         raise RuntimeError("Scholar returned no usable publications")
@@ -303,6 +355,9 @@ def collect_profiles(
     max_profiles: int = DEFAULT_MAX_PROFILES,
     publication_limit: int = DEFAULT_PUBLICATION_LIMIT,
     request_delay_seconds: float = DEFAULT_REQUEST_DELAY_SECONDS,
+    target_school_ids: Sequence[str] = (),
+    target_department_ids: Sequence[str] = (),
+    target_person_ids: Sequence[str] = (),
     force: bool = False,
     dry_run: bool = False,
     now: dt.datetime | None = None,
@@ -322,6 +377,50 @@ def collect_profiles(
     # Retain excluded and historical people in snapshots, but do not spend
     # Scholar requests refreshing profiles outside the included faculty catalog.
     profiles = unique_profiles(registry, included_only=True)
+    school_ids = tuple(sorted(set(target_school_ids)))
+    department_ids = tuple(sorted(set(target_department_ids)))
+    person_ids = tuple(sorted(set(target_person_ids)))
+    if sum(bool(targets) for targets in (school_ids, department_ids, person_ids)) > 1:
+        raise ValueError("Use school, department, or person targets, not a mix")
+    unknown_schools = set(school_ids) - registry.schools_by_id.keys()
+    if unknown_schools:
+        raise ValueError(f"Unknown school target(s): {sorted(unknown_schools)}")
+    unknown_departments = set(department_ids) - registry.departments_by_id.keys()
+    if unknown_departments:
+        raise ValueError(f"Unknown department target(s): {sorted(unknown_departments)}")
+    known_profile_ids = {profile.person_id for profile in profiles}
+    unknown_people = set(person_ids) - known_profile_ids
+    if unknown_people:
+        raise ValueError(
+            "Person target(s) need an included membership and verified Scholar ID: "
+            f"{sorted(unknown_people)}"
+        )
+    if school_ids:
+        school_by_department = {
+            department.department_id: department.school_id
+            for department in registry.departments
+        }
+        profiles = [
+            profile
+            for profile in profiles
+            if any(
+                school_by_department[membership.department_id] in school_ids
+                for membership in profile.memberships
+                if membership.included
+            )
+        ]
+    elif department_ids:
+        profiles = [
+            profile
+            for profile in profiles
+            if any(
+                membership.department_id in department_ids
+                for membership in profile.memberships
+                if membership.included
+            )
+        ]
+    elif person_ids:
+        profiles = [profile for profile in profiles if profile.person_id in person_ids]
     state = load_collection_state(state_path)
     selected = select_profiles(
         profiles,
@@ -330,6 +429,7 @@ def collect_profiles(
         now=started_at,
         min_age_days=min_age_days,
         max_profiles=max_profiles,
+        publication_limit=publication_limit,
         force=force,
     )
     selected_ids = tuple(profile.scholar_id for profile in selected)
@@ -343,6 +443,9 @@ def collect_profiles(
         "registry_people": len(registry.people),
         "registry_memberships": len(registry.memberships),
         "unique_profiles": len(profiles),
+        "target_school_ids": list(school_ids),
+        "target_department_ids": list(department_ids),
+        "target_person_ids": list(person_ids),
         "selected_profile_ids": list(selected_ids),
         "refreshed_profile_ids": [],
         "failed_profile_ids": [],
@@ -395,6 +498,34 @@ def collect_profiles(
                 profile,
                 publication_limit=publication_limit,
             )
+            if len(publications) >= publication_limit:
+                raise RuntimeError(
+                    f"Scholar refresh reached the {publication_limit}-row limit; "
+                    f"complete profile coverage is unverified: {profile.scholar_id}"
+                )
+            cache_path = cache_dir / f"{profile.scholar_id}.json"
+            # Recheck after fetching in case a protected cache was installed
+            # after selection. Preserve every previously observed citation ID.
+            existing_cache = _load_profile_cache(cache_path)
+            if existing_cache is not None and _requires_full_capture(
+                existing_cache, publication_limit
+            ):
+                raise RuntimeError(
+                    "Bounded Scholar refresh cannot replace a complete or "
+                    f"at-limit cache: {profile.scholar_id}"
+                )
+            if existing_cache is not None:
+                previous_ids = {
+                    row["author_pub_id"] for row in existing_cache["publications"]
+                }
+                refreshed_ids = {row["author_pub_id"] for row in publications}
+                missing_ids = previous_ids - refreshed_ids
+                if missing_ids:
+                    raise RuntimeError(
+                        "Scholar refresh would remove "
+                        f"{len(missing_ids)} cached publication(s): "
+                        f"{profile.scholar_id}"
+                    )
             cache_payload = {
                 "schema_version": CACHE_SCHEMA_VERSION,
                 "scholar_id": profile.scholar_id,
@@ -404,7 +535,7 @@ def collect_profiles(
                 "publications": publications,
             }
             atomic_write_json(
-                cache_dir / f"{profile.scholar_id}.json",
+                cache_path,
                 cache_payload,
             )
             record.update(
@@ -493,6 +624,27 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_REQUEST_DELAY_SECONDS,
     )
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--school-id",
+        action="append",
+        default=[],
+        dest="target_school_ids",
+        help="Target included Scholar profiles in a CMU school (repeatable)",
+    )
+    parser.add_argument(
+        "--person-id",
+        action="append",
+        default=[],
+        dest="target_person_ids",
+        help="Target one included person with a verified Scholar ID (repeatable)",
+    )
+    parser.add_argument(
+        "--department-id",
+        action="append",
+        default=[],
+        dest="target_department_ids",
+        help="Target included Scholar profiles in a CMU department (repeatable)",
+    )
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args(argv)
 
@@ -515,6 +667,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_profiles=args.max_profiles,
             publication_limit=args.publication_limit,
             request_delay_seconds=args.request_delay_seconds,
+            target_school_ids=args.target_school_ids,
+            target_department_ids=args.target_department_ids,
+            target_person_ids=args.target_person_ids,
             force=args.force,
             dry_run=args.dry_run,
         )

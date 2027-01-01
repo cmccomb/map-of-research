@@ -15,6 +15,7 @@ def write_registry(
     people: list[dict[str, object]],
     memberships: list[dict[str, object]],
     departments: list[dict[str, object]] | None = None,
+    schools: list[dict[str, object]] | None = None,
 ) -> tuple[Path, Path, Path]:
     root.mkdir(parents=True, exist_ok=True)
     department_rows = departments or [
@@ -36,6 +37,7 @@ def write_registry(
     people_path = root / "people.csv"
     memberships_path = root / "memberships.csv"
     departments_path = root / "departments.csv"
+    schools_path = root / "schools.csv"
     _write(
         people_path,
         (
@@ -47,6 +49,16 @@ def write_registry(
             "orcid",
             "homepage_url",
             "notes",
+            "primary_department_id",
+            "primary_department_source_url",
+            "primary_department_verified_at",
+            "primary_department_basis",
+            "primary_academic_home_type",
+            "primary_academic_home_id",
+            "primary_academic_home_title",
+            "primary_academic_home_source_url",
+            "primary_academic_home_verified_at",
+            "primary_academic_home_basis",
         ),
         people,
     )
@@ -65,7 +77,35 @@ def write_registry(
     )
     _write(
         departments_path,
-        ("department_id", "title", "directory_url", "reviewed_at", "review_notes"),
-        department_rows,
+        (
+            "department_id",
+            "school_id",
+            "title",
+            "directory_url",
+            "reviewed_at",
+            "review_notes",
+            "unit_type",
+        ),
+        [
+            {"school_id": "engineering", "unit_type": "department", **row}
+            for row in department_rows
+        ],
+    )
+    _write(
+        schools_path,
+        ("school_id", "title", "directory_url"),
+        schools
+        or [
+            {
+                "school_id": "engineering",
+                "title": "College of Engineering",
+                "directory_url": "https://example.test/engineering",
+            },
+            {
+                "school_id": "scs",
+                "title": "School of Computer Science",
+                "directory_url": "https://example.test/scs",
+            },
+        ],
     )
     return people_path, memberships_path, departments_path

@@ -1,0 +1,3401 @@
+{
+  "schema_version": 1,
+  "corrections": [
+    {
+      "scholar_id": "8iLLOQgAAAAJ",
+      "author_pub_id": "8iLLOQgAAAAJ:xyvS_IvSCKsC",
+      "expected": {
+        "title": "Encyclopedia of life sciences",
+        "year": 2000,
+        "venue": "London: Nature Publishing Group, 2000"
+      },
+      "corrected": {
+        "title": "Hemoglobin: Cooperativity in Protein-Ligand Interactions"
+      },
+      "basis": "CMU Chien Ho bibliography entry 223 gives the 2000 chapter title; Scholar puts the encyclopedia container in the title field. The observed venue is retained pending edition-level reconciliation.",
+      "evidence_url": "https://www.cmu.edu/bio/people/faculty/images/ho_publications.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "8iLLOQgAAAAJ",
+      "author_pub_id": "8iLLOQgAAAAJ:WJVC3Jt7v1AC",
+      "expected": {
+        "title": "Haemoglobin: cooperativity in protein–ligand interactions",
+        "year": 2000,
+        "venue": "Embryonic Encyclopedia of Life Sciences, Macmillan Reference Ltd., London …, 2000"
+      },
+      "corrected": {
+        "year": 2010,
+        "venue": "Encyclopedia of Life Sciences, John Wiley & Sons, Ltd., 2010"
+      },
+      "basis": "Wiley version 2.0 and CMU bibliography entry 305 date the Chien Ho and Yue Yuan revision to April 2010; Scholar assigns the earlier 2000 edition year.",
+      "evidence_url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/9780470015902.a0001345.pub2",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "8iLLOQgAAAAJ",
+      "author_pub_id": "8iLLOQgAAAAJ:OTTXONDVkokC",
+      "expected": {
+        "title": "Backbone Resonance Assignment of Human Adult Hemoglobin in the Eeoxy Form",
+        "year": 2006,
+        "venue": "Journal of Biomolecular NMR 36 (Suppl 1), 1-1, 2006"
+      },
+      "corrected": {
+        "title": "Backbone Resonance Assignment of Human Adult Hemoglobin in the Deoxy Form",
+        "venue": "Journal of Biomolecular NMR 36 (Suppl 1), 1, 2006"
+      },
+      "basis": "PubMed PMID 16703421 gives the exact title, supplement and page, with Chien Ho and CMU affiliation; Scholar title has an OCR error.",
+      "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/16703421/",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "8iLLOQgAAAAJ",
+      "author_pub_id": "8iLLOQgAAAAJ:lvd772isFD0C",
+      "expected": {
+        "title": "Ischemic mechanisms in traumatic brain injury",
+        "year": 2001,
+        "venue": "Cerebral Blood Flow: Mechanisms of Ischemia, Diagnosis, and Therapy, 60-71, 2001"
+      },
+      "corrected": {
+        "year": 2003,
+        "venue": "Cerebral Blood Flow, Update in Intensive Care Medicine 37, 60–71, 2003"
+      },
+      "basis": "Springer chapter citation lists 2003 and pages 60–71, with C. Ho in the author list; Scholar gives 2001.",
+      "evidence_url": "https://link.springer.com/chapter/10.1007/978-3-642-56036-1_6",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "8iLLOQgAAAAJ",
+      "author_pub_id": "8iLLOQgAAAAJ:gKiMpY-AVTkC",
+      "expected": {
+        "title": "Non-invasive early detection of acute cardiac allograft rejection by MRI in rodent model",
+        "year": 2004,
+        "venue": "Proc. Intl. Soc. Mag. Reson. Med 11, 2565, 2004"
+      },
+      "corrected": {
+        "venue": "Proc. Intl. Soc. Mag. Reson. Med. 12, 2565, 2004"
+      },
+      "basis": "CMU coauthor José Moura’s CV lists the exact Chien Ho abstract at the 12th ISMRM meeting in 2004; Scholar says 11th.",
+      "evidence_url": "https://users.ece.cmu.edu/~moura/vitae/moura-resume.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "8iLLOQgAAAAJ",
+      "author_pub_id": "8iLLOQgAAAAJ:nRpfm8aw39MC",
+      "expected": {
+        "title": "Other Non-Stem Cell Therapies for Cellular Tracking—In—ammatory Cell Tracking",
+        "year": 2019,
+        "venue": "Stem Cell Labeling for Delivery and Tracking Using Noninvasive Imaging, 358-375, 2019"
+      },
+      "corrected": {
+        "title": "Other Non-Stem Cell Therapies for Cellular Tracking—Inflammatory Cell Tracking",
+        "year": 2012,
+        "venue": "Stem Cell Labeling for Delivery and Tracking Using Noninvasive Imaging, 335–351, 2012"
+      },
+      "basis": "CMU bibliography entry 318 and the publisher book preview identify Chien Ho, the chapter title, the 2012 book and pages 335–351; Scholar has a damaged title and 2019/pages 358–375.",
+      "evidence_url": "https://www.cmu.edu/bio/people/faculty/images/ho_publications.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "8iLLOQgAAAAJ",
+      "author_pub_id": "8iLLOQgAAAAJ:TesyEGJKHF4C",
+      "expected": {
+        "title": "Non-Invasive Evaluation of Chronic Cardiac Rejection After Heart Transplantation with Multi-Parameter Cellular & Functional MRI",
+        "year": 1712,
+        "venue": "Proc. Intl. Soc. Mag. Reson. Med 19, 2011, 1712"
+      },
+      "corrected": {
+        "year": 2011
+      },
+      "basis": "ISMRM 2011 abstract 1712 names Chien Ho of CMU; Scholar misplaces abstract number 1712 in the year field.",
+      "evidence_url": "https://archive.ismrm.org/2011/1712.html",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "8Ufu7vkAAAAJ",
+      "author_pub_id": "8Ufu7vkAAAAJ:hqOjcs7Dif8C",
+      "expected": {
+        "title": "Cohomologies of tautological bundles of matroids: C. Eur",
+        "year": 2024,
+        "venue": "Selecta Mathematica 30 (5), 85, 2024"
+      },
+      "corrected": {
+        "title": "Cohomologies of tautological bundles of matroids"
+      },
+      "basis": "Springer version of record lists the exact title without the appended author fragment.",
+      "evidence_url": "https://link.springer.com/article/10.1007/s00029-024-00979-7",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "l0rzNYsAAAAJ",
+      "author_pub_id": "l0rzNYsAAAAJ:ufrVoPGSRksC",
+      "expected": {
+        "title": "Lower bounds for the exponential domination number of Cm× Cn",
+        "year": 1803,
+        "venue": "arXiv preprint arXiv:1803.01933, 1803"
+      },
+      "corrected": {
+        "title": "Lower Bounds for the Exponential Domination Number of C_m × C_n",
+        "year": 2018,
+        "venue": "arXiv preprint arXiv:1803.01933, 2018"
+      },
+      "basis": "arXiv:1803.01933 gives the complete mathematical title and 2018 submission date; Scholar placed the arXiv identifier prefix in the year field.",
+      "evidence_url": "https://arxiv.org/abs/1803.01933",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "l0rzNYsAAAAJ",
+      "author_pub_id": "l0rzNYsAAAAJ:mVmsd5A6BfQC",
+      "expected": {
+        "title": "Lower Bounds for the Exponential Domination Number of C_m \\times C_n",
+        "year": 2018,
+        "venue": "arXiv preprint arXiv:1803.01933, 2018"
+      },
+      "corrected": {
+        "title": "Lower Bounds for the Exponential Domination Number of C_m × C_n"
+      },
+      "basis": "The saved Scholar SVG aria-label writes the multiplication sign as \\times; arXiv:1803.01933 renders the expression, so the effective title uses a readable multiplication sign.",
+      "evidence_url": "https://arxiv.org/abs/1803.01933",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "AlNKTGsAAAAJ",
+      "author_pub_id": "AlNKTGsAAAAJ:u-x6o8ySG0sC",
+      "expected": {
+        "title": "A new bound for the 2/3 conjecture",
+        "year": 2013,
+        "venue": "Combinatorics, Probability and Computing 22 (3), 384-393, 2013",
+        "authors": "CH LIU, JS Sereni, P Whalen, ZB Yilma"
+      },
+      "corrected": {
+        "authors": "Daniel Král', Chun-Hung Liu, Jean-Sébastien Sereni, Peter Whalen, Zelealem B. Yilma"
+      },
+      "basis": "Cambridge's published article names Daniel Král' first, followed by Liu, Sereni, Whalen, and Yilma; the Scholar journal row omits Král'.",
+      "evidence_url": "https://www.cambridge.org/core/journals/combinatorics-probability-and-computing/article/new-bound-for-the-23-conjecture/46A4FEA3BE07A0D1498138BD15B0DBEF",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "AlNKTGsAAAAJ",
+      "author_pub_id": "AlNKTGsAAAAJ:eQOLeE2rZwMC",
+      "expected": {
+        "title": "A new bound for the 2/3 conjecture",
+        "year": 2012,
+        "venue": "arXiv preprint arXiv:1204.2519, 2012",
+        "authors": "P Whalen, ZB Yilma"
+      },
+      "corrected": {
+        "authors": "Daniel Král', Chun-Hung Liu, Jean-Sébastien Sereni, Peter Whalen, Zelealem B. Yilma"
+      },
+      "basis": "The author-submitted arXiv record lists all five authors; the Scholar preprint row lists only Whalen and Yilma.",
+      "evidence_url": "https://arxiv.org/abs/1204.2519",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "2kKrsXEAAAAJ",
+      "author_pub_id": "2kKrsXEAAAAJ:WF5omc3nYNoC",
+      "expected": {
+        "title": "On the Bohr’s Inequality for Stable Mappings: Z. AbdulHadi, L. El Hajj",
+        "year": 2023,
+        "venue": "Bulletin of the Malaysian Mathematical Sciences Society 46 (1), 43, 2023"
+      },
+      "corrected": {
+        "title": "On the Bohr’s Inequality for Stable Mappings"
+      },
+      "basis": "Springer lists the article title without the author names Scholar appended after a colon; the two authors remain in the separate author field.",
+      "evidence_url": "https://link.springer.com/article/10.1007/s40840-022-01401-1",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "2kKrsXEAAAAJ",
+      "author_pub_id": "2kKrsXEAAAAJ:eQOLeE2rZwMC",
+      "expected": {
+        "title": "Quadrature identities with a background PDE: L. El Hajj and H. Shahgholian",
+        "year": 2022,
+        "venue": "Analysis and Mathematical Physics 12 (2), 55, 2022"
+      },
+      "corrected": {
+        "title": "Quadrature identities with a background PDE"
+      },
+      "basis": "Springer lists the article title without the author names Scholar appended after a colon; the two authors remain in the separate author field.",
+      "evidence_url": "https://link.springer.com/article/10.1007/s13324-022-00674-w",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "2kKrsXEAAAAJ",
+      "author_pub_id": "2kKrsXEAAAAJ:UeHWp8X0CEIC",
+      "expected": {
+        "title": "Logharmonic mappings on linearly connected domains: L. El Hajj",
+        "year": 2019,
+        "venue": "Analysis and Mathematical Physics 9 (2), 829-837, 2019"
+      },
+      "corrected": {
+        "title": "Logharmonic mappings on linearly connected domains"
+      },
+      "basis": "Springer/Crossref lists the article title without the author name Scholar appended after a colon; the author remains in the separate author field.",
+      "evidence_url": "https://api.crossref.org/works/10.1007/s13324-019-00318-6",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "6ArMETUAAAAJ",
+      "author_pub_id": "6ArMETUAAAAJ:gmHTDCtJMcoC",
+      "expected": {
+        "title": "Computational Biology & Medical Applications-Opportunities abound for OR in the interplay between medicine, bioengineering and medical physics.",
+        "year": 2009,
+        "venue": "OR MS Today 36 (3), 34, 2009"
+      },
+      "corrected": {
+        "title": "Computational Biology and Medical Applications",
+        "venue": "OR/MS Today 36 (3), 2009"
+      },
+      "basis": "INFORMS identifies the published headline and OR/MS Today issue. Scholar appended a descriptive subtitle; the coauthors' CVs disagree on page range, so the effective venue omits pages.",
+      "evidence_url": "https://www.cs.cmu.edu/~russells/Russell_Schwartz_CV.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "6ArMETUAAAAJ",
+      "author_pub_id": "6ArMETUAAAAJ:UebtZRa9Y70C",
+      "expected": {
+        "title": "Medical Applications",
+        "year": 2009,
+        "venue": ""
+      },
+      "corrected": {
+        "title": "Computational Biology and Medical Applications",
+        "venue": "OR/MS Today 36 (3), 2009"
+      },
+      "basis": "INFORMS and Schwartz's CMU CV identify this abbreviated Scholar observation as the same authored 2009 OR/MS Today article. Coauthor CVs disagree on page range, so the venue omits pages.",
+      "evidence_url": "https://www.cs.cmu.edu/~russells/Russell_Schwartz_CV.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "RnA6G0UAAAAJ",
+      "author_pub_id": "RnA6G0UAAAAJ:TFP_iSt0sucC",
+      "expected": {
+        "title": "Come get dissolved in PML bodies",
+        "year": null,
+        "venue": "Nature chemical biology, 0"
+      },
+      "corrected": {
+        "year": 2025,
+        "venue": "Nature Chemical Biology 21 (9), 1306-1307, 2025"
+      },
+      "basis": "Nature's version of record gives the 2025 publication year, journal, volume, issue, and pages missing from this Scholar observation.",
+      "evidence_url": "https://www.nature.com/articles/s41589-025-01960-x",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "RnA6G0UAAAAJ",
+      "author_pub_id": "RnA6G0UAAAAJ:JV2RwH3_ST0C",
+      "expected": {
+        "title": "Come get dissolved in PML bodies: Proteostasis",
+        "year": 2025,
+        "venue": "Nature Chemical Biology 21 (9), 1306-1307, 2025"
+      },
+      "corrected": {
+        "title": "Come get dissolved in PML bodies"
+      },
+      "basis": "Nature lists Proteostasis as a section label rather than part of the article title.",
+      "evidence_url": "https://www.nature.com/articles/s41589-025-01960-x",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "qQLlBH4AAAAJ",
+      "author_pub_id": "qQLlBH4AAAAJ:pqnbT2bcN3wC",
+      "expected": {
+        "title": "A stacked graphical model for associating sub-images with sub-captions",
+        "year": 2007,
+        "venue": "Biocomputing 2007, 257-268, 2007",
+        "authors": "Z Kou, WW Cohen, RF Murphy"
+      },
+      "corrected": {
+        "venue": "Pacific Symposium on Biocomputing 12, 257–268 (2007)",
+        "authors": "Zhenzhen Kou, William W. Cohen, and Robert F. Murphy"
+      },
+      "basis": "The original PSB paper supplies its full three-author byline and volume 12, pages 257–268; Scholar shortens the venue to Biocomputing 2007 and the names to initials.",
+      "evidence_url": "https://psb.stanford.edu/psb-online/proceedings/psb07/kou.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "qQLlBH4AAAAJ",
+      "author_pub_id": "qQLlBH4AAAAJ:AXPGKjj_ei8C",
+      "expected": {
+        "title": "Structured literature image finder",
+        "year": 2009,
+        "venue": "Proceedinfgs of the ISMB BioLINK special interest group, 209-12, 2009",
+        "authors": "A Ahmed, A Arnold, LP Coelho, J Kangas, AS Sheikh, E Xing, W Cohen, ..."
+      },
+      "corrected": {
+        "venue": "Proceedings of the Ninth Annual Meeting of the ISMB BioLINK Special Interest Group, 209–212 (2009)",
+        "authors": "Amr Ahmed, Andrew Arnold, Luís Pedro Coelho, Joshua Kangas, Abdul-Saboor Sheikh, Eric Xing, William Cohen, and Robert F. Murphy"
+      },
+      "basis": "The original four-page BioLINK paper gives the complete byline; Murphy Lab confirms the proceedings and pages. Scholar truncates authors and misspells Proceedings.",
+      "evidence_url": "https://murphylab.cbd.cmu.edu/publications/156-ahmed2009.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "qQLlBH4AAAAJ",
+      "author_pub_id": "qQLlBH4AAAAJ:eflP2zaiRacC",
+      "expected": {
+        "title": "Structured literature image finder: Open source software for extracting and disseminating information from text and figures in biomedical literature",
+        "year": 2009,
+        "venue": "Tech. rep., Carnegie Mellon University School of Computer Science …, 2009",
+        "authors": "AS Sheikh, A Ahmed, A Arnold, LP Coelho, J Kangas, EP Xing, ..."
+      },
+      "corrected": {
+        "venue": "Carnegie Mellon University School of Computer Science Technical Report CMU-CB-09-101 (October 2009)",
+        "authors": "Abdul-Saboor Sheikh, Amr Ahmed, Andrew Arnold, Luís Pedro Coelho, Joshua Kangas, Eric P. Xing, William Cohen, and Robert F. Murphy"
+      },
+      "basis": "The CMU report is identified as CMU-CB-09-101 with a complete eight-author byline and 2009 issue date in the coauthors’ journal reference; Scholar truncates both venue and authors.",
+      "evidence_url": "https://www.cs.cmu.edu/~wcohen/postscript/jws-2010.pdf",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "qQLlBH4AAAAJ",
+      "author_pub_id": "qQLlBH4AAAAJ:g5m5HwL7SMYC",
+      "expected": {
+        "title": "Structured correspondence topic models for mining captioned figures in biological literature",
+        "year": 2009,
+        "venue": "Proceedings of the 15th ACM SIGKDD international conference on Knowledge …, 2009",
+        "authors": "A Ahmed, EP Xing, WW Cohen, RF Murphy"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 15th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 39–48 (2009)",
+        "authors": "Amr Ahmed, Eric P. Xing, William W. Cohen, and Robert F. Murphy"
+      },
+      "basis": "The original 2009 KDD article and PubMed record give the complete author names and proceedings pages 39–48; Scholar truncates the conference name.",
+      "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/25485170/",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "qQLlBH4AAAAJ",
+      "author_pub_id": "qQLlBH4AAAAJ:4fKUyHm3Qg0C",
+      "expected": {
+        "title": "Structured literature image finder: extracting information from text and images in biomedical literature",
+        "year": 2010,
+        "venue": "Linking Literature, Information, and Knowledge for Biology: Workshop of the …, 2010",
+        "authors": "LP Coelho, A Ahmed, A Arnold, J Kangas, AS Sheikh, EP Xing, ..."
+      },
+      "corrected": {
+        "venue": "Linking Literature, Information, and Knowledge for Biology, Lecture Notes in Computer Science 6004, 23–32 (2010)",
+        "authors": "Luís Pedro Coelho, Amr Ahmed, Andrew Arnold, Joshua Kangas, Abdul-Saboor Sheikh, Eric P. Xing, William W. Cohen, and Robert F. Murphy"
+      },
+      "basis": "Springer lists the full eight-author chapter byline, book title, LNCS volume 6004, and pages 23–32; Scholar truncates author and venue fields.",
+      "evidence_url": "https://link.springer.com/chapter/10.1007/978-3-642-13131-8_4",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "qQLlBH4AAAAJ",
+      "author_pub_id": "qQLlBH4AAAAJ:08ZZubdj9fEC",
+      "expected": {
+        "title": "Structured literature image finder: Parsing text and figures in biomedical literature",
+        "year": 2010,
+        "venue": "Web Semantics: Science, Services and Agents on the World Wide Web 8 (2-3 …, 2010",
+        "authors": "A Ahmed, A Arnold, LP Coelho, J Kangas, AS Sheikh, E Xing, W Cohen, ..."
+      },
+      "corrected": {
+        "venue": "Web Semantics: Science, Services and Agents on the World Wide Web 8 (2–3), 151–154 (2010)",
+        "authors": "Amr Ahmed, Andrew Arnold, Luís Pedro Coelho, Joshua Kangas, Abdul-Saboor Sheikh, Eric P. Xing, William W. Cohen, and Robert F. Murphy"
+      },
+      "basis": "The published Web Semantics article supplies its full eight-author byline, volume 8, issue 2–3, and pages 151–154; Scholar truncates author and venue fields.",
+      "evidence_url": "https://www.sciencedirect.com/science/article/abs/pii/S1570826810000247",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "FXqaMl4AAAAJ",
+      "author_pub_id": "FXqaMl4AAAAJ:UebtZRa9Y70C",
+      "expected": {
+        "title": "Constructing the External World",
+        "year": 2017,
+        "venue": "Neuron 94 (6), 1048-1050, 2017",
+        "authors": "J Lee, AL Barth"
+      },
+      "corrected": {
+        "venue": "Neuron 94(6), 1048–1050 (2017)",
+        "authors": "Jiseok Lee and Alison L. Barth"
+      },
+      "basis": "The indexed Neuron version of record and CMU Barth Lab bibliography give the full two-author byline, volume, issue, and pages; Scholar abbreviates names and venue punctuation.",
+      "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/28641104/",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "28yZqbcAAAAJ",
+      "author_pub_id": "28yZqbcAAAAJ:UeHWp8X0CEIC",
+      "expected": {
+        "title": "Getting the message out",
+        "year": 2008,
+        "venue": "Molecular cell 31 (1), 4-6, 2008",
+        "authors": "CJ McManus, BR Graveley"
+      },
+      "corrected": {
+        "venue": "Molecular Cell 31(1), 4–6 (2008)",
+        "authors": "C. Joel McManus and Brenton R. Graveley"
+      },
+      "basis": "PubMed and the original full-text copy identify the two authors and Molecular Cell 31(1):4–6 comment. Scholar abbreviates both author names.",
+      "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/18614041/",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "6ArMETUAAAAJ",
+      "author_pub_id": "6ArMETUAAAAJ:nroGzMJTTpEC",
+      "expected": {
+        "title": "Ten simple rules for suggesting reviewers during a paper submission",
+        "year": 2026,
+        "venue": "PLOS Computational Biology 22 (9), e1014780, 2026",
+        "authors": "R Schwartz, S Markel, PM Palagi, BFF Ouellette"
+      },
+      "corrected": {
+        "venue": "PLOS Computational Biology 22(9), e1014780 (2026)",
+        "authors": "Russell Schwartz, Scott Markel, Patricia M. Palagi, and B. F. Francis Ouellette"
+      },
+      "basis": "PLOS version of record gives the complete four-author byline, volume 22, issue 9, article e1014780, and September 2026 publication date.",
+      "evidence_url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1014780",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "UZf8gAUAAAAJ",
+      "author_pub_id": "UZf8gAUAAAAJ:u5HHmVD_uO8C",
+      "expected": {
+        "title": "Controversies in neuroscience: a literature-based course for first year undergraduates that improves scientific confidence while teaching concepts",
+        "year": 2014,
+        "venue": "Journal of undergraduate neuroscience education 12 (2), A159, 2014",
+        "authors": "AM Willard, DJ Brasier"
+      },
+      "corrected": {
+        "title": "Controversies in Neuroscience: A Literature-Based Course for First Year Undergraduates that Improves Scientific Confidence While Teaching Concepts",
+        "venue": "Journal of Undergraduate Neuroscience Education 12(2), A159–A166 (2014)",
+        "authors": "Amanda M. Willard and D. J. Brasier"
+      },
+      "basis": "The original Journal of Undergraduate Neuroscience Education article and NIH full-text record give the complete title, two-author byline, and full A159–A166 page range; Scholar abbreviates the authors and page range.",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3970999/",
+      "verified_at": "2026-10-25"
+    },
+    {
+      "scholar_id": "CQ39OowAAAAJ",
+      "author_pub_id": "CQ39OowAAAAJ:XD-gHx7UXLsC",
+      "expected": {
+        "title": "Group-based Motion Prediction for Navigation in Crowded Environments",
+        "year": 2022,
+        "venue": "Conference on Robot Learning, 871-882"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 5th Conference on Robot Learning, PMLR 164, 871–882"
+      },
+      "basis": "Full peer-reviewed conference proceedings paper (PMLR); original/publisher or institutional bibliographic record establishes canonical venue display. Captured row retained unchanged.",
+      "evidence_url": "https://proceedings.mlr.press/v164/wang22e.html",
+      "verified_at": "2026-10-30"
+    },
+    {
+      "scholar_id": "CQ39OowAAAAJ",
+      "author_pub_id": "CQ39OowAAAAJ:f2IySw72cVMC",
+      "expected": {
+        "title": "An assisted photography framework to help visually impaired users properly aim a camera",
+        "year": 2014,
+        "venue": "ACM Transactions on Computer-Human Interaction (TOCHI) 21 (5), 1-29"
+      },
+      "corrected": {
+        "venue": "ACM Transactions on Computer-Human Interaction 21(5), Article 25, 29 pages"
+      },
+      "basis": "Full journal article (ACM TOCHI); original/publisher or institutional bibliographic record establishes canonical venue display. Captured row retained unchanged.",
+      "evidence_url": "https://interactive-machines.gitlab.io/assets/papers/mvazquez-TOCHI14.pdf",
+      "verified_at": "2026-10-30"
+    },
+    {
+      "scholar_id": "CQ39OowAAAAJ",
+      "author_pub_id": "CQ39OowAAAAJ:aqlVkmm33-oC",
+      "expected": {
+        "title": "Modality preference for rider reports on transit accessibility problems",
+        "year": 2010,
+        "venue": "Transportation Research Board 2010 Annual Meeting"
+      },
+      "corrected": {
+        "venue": "Transportation Research Board 89th Annual Meeting, Paper 10-2405"
+      },
+      "basis": "Full 13-page TRB annual-meeting paper, numbered 10-2405; Aaron and Edward Steinfeld are distinct people; original/publisher or institutional bibliographic record establishes canonical venue display. Captured row retained unchanged.",
+      "evidence_url": "https://trid.trb.org/View/910501",
+      "verified_at": "2026-10-30"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:35N4QoGY0k4C",
+      "expected": {
+        "title": "FEATUREHOUSE: Language-independent, automated software composition",
+        "year": 2009,
+        "venue": "International Conference on Software Engineering, 2009. ICSE, 221-231"
+      },
+      "corrected": {
+        "venue": "31st International Conference on Software Engineering (ICSE), pp. 221–231"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/icse2009_fh.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:KVD38NuK74kC",
+      "expected": {
+        "title": "Collaboration Challenges in Building ML-Enabled Systems: Communication, Documentation, Engineering, and Process",
+        "year": 2022,
+        "venue": "International Conference on Software Engineering (ICSE)"
+      },
+      "corrected": {
+        "venue": "44th International Conference on Software Engineering (ICSE), pp. 413–425"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/icse22_seai.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:lSLTfruPkqcC",
+      "expected": {
+        "title": "A case study implementing features using AspectJ",
+        "year": 2007,
+        "venue": "Software Product Line Conference, 2007. SPLC 2007. 11th International, 223-232"
+      },
+      "corrected": {
+        "venue": "11th International Software Product Line Conference (SPLC), pp. 223–232"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/splc07.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:ZHo1McVdvXMC",
+      "expected": {
+        "title": "Abstract features in feature modeling",
+        "year": 2011,
+        "venue": "2011 15th International Software Product Line Conference, 191-200"
+      },
+      "corrected": {
+        "venue": "15th International Software Product Line Conference (SPLC), pp. 191–200"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/SPLC11_af.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:bnK-pcrLprsC",
+      "expected": {
+        "title": "Measuring and modeling programming experience",
+        "year": 2014,
+        "venue": "Empirical Software Engineering 19 (5), 1299-1334"
+      },
+      "corrected": {
+        "venue": "Empirical Software Engineering 19(5):1299–1334"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/ese13.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:3fE2CSJIrl8C",
+      "expected": {
+        "title": "Type checking annotation-based product lines",
+        "year": 2012,
+        "venue": "ACM Transactions on Software Engineering and Methodology (TOSEM) 21 (3), 1-39"
+      },
+      "corrected": {
+        "venue": "ACM Transactions on Software Engineering and Methodology 21(3), Article 14, pp. 1–39"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/tosem11.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:IjCSPb-OGe4C",
+      "expected": {
+        "title": "Type safety for feature-oriented product lines",
+        "year": 2010,
+        "venue": "Automated Software Engineering 17 (3), 251-300"
+      },
+      "corrected": {
+        "venue": "Automated Software Engineering 17(3), pp. 251–300"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/jase10.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:zYLM7Y9cAGgC",
+      "expected": {
+        "title": "Virtual separation of concerns-a second chance for preprocessors",
+        "year": 2009,
+        "venue": "Journal of Object Technology 8 (6), 59-78"
+      },
+      "corrected": {
+        "venue": "Journal of Object Technology 8(6), pp. 59–78"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/jot09_vsoc.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:qjMakFHDy7sC",
+      "expected": {
+        "title": "Model superimposition in software product lines",
+        "year": 2009,
+        "venue": "International Conference on Theory and Practice of Model Transformations, 4-19"
+      },
+      "corrected": {
+        "venue": "Theory and Practice of Model Transformations, ICMT 2009, pp. 4–19"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/icmt09.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:2BeMVx_SZpEC",
+      "expected": {
+        "title": "Where do configuration constraints stem from? an extraction approach and an empirical study",
+        "year": 2015,
+        "venue": "IEEE Transactions on Software Engineering 41 (8), 820-841"
+      },
+      "corrected": {
+        "venue": "IEEE Transactions on Software Engineering 41(8), pp. 820–841"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/tse15.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "PR-ZnJUAAAAJ",
+      "author_pub_id": "PR-ZnJUAAAAJ:CLPBug3NTQYC",
+      "expected": {
+        "title": "When and how to make breaking changes: Policies and practices in 18 open source software ecosystems",
+        "year": 2021,
+        "venue": "ACM Transactions on Software Engineering and Methodology (TOSEM) 30 (4), 1-56"
+      },
+      "corrected": {
+        "venue": "ACM Transactions on Software Engineering and Methodology 30(4), Article 42, pp. 1–56"
+      },
+      "basis": "Original scholarly document and independent selected-only review establish the canonical venue or complete citation.",
+      "evidence_url": "https://www.cs.cmu.edu/~ckaestne/pdf/tosem21.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "F5JTlEcAAAAJ",
+      "author_pub_id": "F5JTlEcAAAAJ:RHpTSmoSYBkC",
+      "expected": {
+        "title": "Computational characterization of recombinase circuits for periodic behaviors",
+        "year": 2023,
+        "venue": "Iscience 26 (1)"
+      },
+      "corrected": {
+        "venue": "iScience 26(1), Article 105624"
+      },
+      "basis": "Publisher-version iScience article deposited by a coauthor confirms article number 105624 in volume 26(1), January 2023.",
+      "evidence_url": "https://giuliagiordano.dii.unitn.it/docs/papers/Journal/J060_2023_iScience.pdf",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "F5JTlEcAAAAJ",
+      "author_pub_id": "F5JTlEcAAAAJ:Wp0gIr-vW9MC",
+      "expected": {
+        "title": "Ultrasensitive molecular controllers for quasi-integral feedback",
+        "year": 2021,
+        "venue": "Cell Systems 12 (3), 272-288. e3"
+      },
+      "corrected": {
+        "venue": "Cell Systems 12(3), pp. 272–288.e3"
+      },
+      "basis": "NSF-deposited publisher-version Cell Systems article confirms volume 12(3) and pages 272–288.e3 in March 2021.",
+      "evidence_url": "https://par.nsf.gov/servlets/purl/10274110",
+      "verified_at": "2026-10-31"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:u5HHmVD_uO8C",
+      "expected": {
+        "title": "CoolSpots reducing the power consumption of wireless mobile devices with multiple radio interfaces",
+        "year": 2006,
+        "venue": "Proceedings of the 4th international conference on Mobile systems …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 4th International Conference on Mobile Systems, Applications and Services"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Agarwal_MobiSys06_CoolSpots.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:mB3voiENLucC",
+      "expected": {
+        "title": "Sentinel: Occupancy based HVAC actuation using existing WiFi infrastructure within commercial buildings",
+        "year": 2013,
+        "venue": "Proceedings of the 11th ACM conference on embedded networked sensor systems …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 11th ACM Conference on Embedded Networked Sensor Systems"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Balaji_SenSys2013_Sentinel.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:WF5omc3nYNoC",
+      "expected": {
+        "title": "Duty-cycling buildings aggressively: The next frontier in HVAC control",
+        "year": 2011,
+        "venue": "Proceedings of the 10th ACM/IEEE international conference on information …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 10th ACM/IEEE International Conference on Information Processing in Sensor Networks"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Agarwal_IPSN2011_DutyCyclingBuildings.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:L8Ckcad2t8MC",
+      "expected": {
+        "title": "ProtectMyPrivacy: Detecting and Mitigating Privacy Leaks on iOS Devices Using Crowdsourcing",
+        "year": 2013,
+        "venue": "Proceedings of the 11th International Conference on Mobile Systems …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 11th Annual International Conference on Mobile Systems, Applications, and Services"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Agarwal_MobiSys2013_ProtectMyPrivacy.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:RtRctb2lSbAC",
+      "expected": {
+        "title": "Does this app really need my location? Context-aware privacy management for smartphones",
+        "year": 2017,
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Chitkara_Ubicomp2017_ContextAwarePrivacy.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:9yKSN-GCB0IC",
+      "expected": {
+        "title": "Dynamic power management using on demand paging for networked embedded systems",
+        "year": 2005,
+        "venue": "Proceedings of the 2005 Asia and South Pacific Design Automation Conference …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 2005 Asia and South Pacific Design Automation Conference"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Agarwal_ASPDAC05_OnDemandPaging.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:kJDgFkosVoMC",
+      "expected": {
+        "title": "Data driven investigation of faults in HVAC systems with model, cluster and compare (MCC)",
+        "year": 2014,
+        "venue": "Proceedings of the 1st ACM conference on embedded systems for energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 1st ACM Conference on Embedded Systems for Energy-Efficient Buildings"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Narayanaswamy_BuildSys14_MCC.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:37UQlXuwjP4C",
+      "expected": {
+        "title": "Coconut: An IDE plugin for developing privacy-friendly apps",
+        "year": 2018,
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://doi.org/10.1145/3287056",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:ULOm3_A8WrAC",
+      "expected": {
+        "title": "Verifying GPU kernels by test amplification",
+        "year": 2012,
+        "venue": "Proceedings of the 33rd ACM SIGPLAN Conference on Programming Language …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 33rd ACM SIGPLAN Conference on Programming Language Design and Implementation"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/leung_pldi2012_CUDATestAmplification.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:tHtfpZlB6tUC",
+      "expected": {
+        "title": "Zodiac: Organizing large deployment of sensors to create reusable applications for buildings",
+        "year": 2015,
+        "venue": "Proceedings of the 2nd ACM international conference on embedded systems for …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 2nd ACM International Conference on Embedded Systems for Energy-Efficient Built Environments"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Balaji_BuildSys15_Zodiac.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:YB4bud6kWLwC",
+      "expected": {
+        "title": "Privacystreams: Enabling transparency in personal data processing for mobile apps",
+        "year": 2017,
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Li_Ubicomp2017_PrivacyStreams.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:2vr6o8x5NLkC",
+      "expected": {
+        "title": "Beyond a house of sticks: Formalizing metadata tags with brick",
+        "year": 2019,
+        "venue": "Proceedings of the 6th ACM international conference on systems for energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 6th ACM International Conference on Systems for Energy-Efficient Buildings, Cities, and Transportation"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/fierro_buildsys19_houseofsticks.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:orDZ08hpP44C",
+      "expected": {
+        "title": "Honeysuckle: Annotation-guided code generation of in-app privacy notices",
+        "year": 2021,
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Li_Ubicomp21_Honeysuckle.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:NxmKEeNBbOMC",
+      "expected": {
+        "title": "Genie: a longitudinal study comparing physical and software thermostats in office buildings",
+        "year": 2016,
+        "venue": "Proceedings of the 2016 ACM International Joint Conference on Pervasive and …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 2016 ACM International Joint Conference on Pervasive and Ubiquitous Computing"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Balaji_Ubicomp16_GENIE.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:ghEM2AJqZyQC",
+      "expected": {
+        "title": "Wattshare: Detailed energy apportionment in shared living spaces within commercial buildings",
+        "year": 2014,
+        "venue": "Proceedings of the 1st ACM Conference on Embedded Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 1st ACM Conference on Embedded Systems for Energy-Efficient Buildings"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Thakur_BuildSys14_WattShare.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:pYKElYtJMmwC",
+      "expected": {
+        "title": "MLIoT: An end-to-end machine learning system for the Internet-of-Things",
+        "year": 2021,
+        "venue": "Proceedings of the International Conference on Internet-of-Things Design and …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the International Conference on Internet-of-Things Design and Implementation"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Boovaraghavan_IoTDI21_MLIoT.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:wyM6WWKXmoIC",
+      "expected": {
+        "title": "Tao: Context detection from daily activity patterns using temporal analysis and ontology",
+        "year": 2023,
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Boovaraghavan_Ubicomp23_TAO.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:ndLnGcHYRF0C",
+      "expected": {
+        "title": "Marble: Collaborative scheduling of batteryless sensors with meta reinforcement learning",
+        "year": 2021,
+        "venue": "Proceedings of the 8th ACM International Conference on Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 8th ACM International Conference on Systems for Energy-Efficient Buildings, Cities, and Transportation"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/fraternali_BuildSys21-Marble.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:AZju0d2GQJ0C",
+      "expected": {
+        "title": "Who can access what, and when? Understanding minimal access requirements of building applications",
+        "year": 2019,
+        "venue": "Proceedings of the 6th ACM International Conference on Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 6th ACM International Conference on Systems for Energy-Efficient Buildings, Cities, and Transportation"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/koh_buildsys19_WhoWhatWhereWhen.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:Y9VhQm-5nPIC",
+      "expected": {
+        "title": "\" I would still use it but I wouldn't trust it\": Evaluating Mechanisms for Transparency and Control for Smart-Home Sensors",
+        "year": 2025,
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Weinshel_Ubicomp25_EvaluatingMechanisms.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:xyvS_IvSCKsC",
+      "expected": {
+        "title": "SpiderGen: towards procedure generation for carbon life cycle assessments with generative AI",
+        "year": 2026,
+        "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 40 (46), 39277 …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 40(46), 39277–39284"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://ojs.aaai.org/index.php/AAAI/article/view/41276",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:60iIaj97TE0C",
+      "expected": {
+        "title": "The Price to Site: Cost-Effective Incentives for Solar Deployment",
+        "year": 2026,
+        "venue": "Proceedings of the 13th ACM International Conference on Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 13th ACM International Conference on Systems for Energy-Efficient Buildings, Cities, and Transportation"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/sigrist_BuildSys26-PriceToSite.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:E7VqQtBCVmcC",
+      "expected": {
+        "title": "BuildingChat: Enabling User Interactions with General-Purpose Sensing Infrastructure for Buildings",
+        "year": 2026,
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+      },
+      "basis": "Saved original author PDF and named owner bibliography support attribution; source document or publisher-deposited record resolves full venue, publication year and type. Exact captured venue is truncated.",
+      "evidence_url": "https://synergylabs.org/yuvraj/docs/Patidar_Ubicomp2026_BuildingChat.pdf",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:tFyepMjQr3wC",
+      "expected": {
+        "title": "How can we know what language models know?",
+        "year": 2020,
+        "venue": "TACL 8, 423-438",
+        "authors": "Z Jiang, FF Xu, J Araki, G Neubig"
+      },
+      "corrected": {
+        "authors": "Zhengbao Jiang, Frank F. Xu, Jun Araki, Graham Neubig",
+        "title": "How Can We Know What Language Models Know?",
+        "venue": "Transactions of the Association for Computational Linguistics 8, 423-438"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://aclanthology.org/2020.tacl-1.28/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:0qX8s2k1IRwC",
+      "expected": {
+        "title": "Are Sixteen Heads Really Better than One?",
+        "year": 2019,
+        "venue": "NeurIPS 2019",
+        "authors": "P Michel, O Levy, G Neubig"
+      },
+      "corrected": {
+        "authors": "Paul Michel, Omer Levy, Graham Neubig",
+        "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS 2019)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://proceedings.neurips.cc/paper_files/paper/2019/hash/2c601ad9d2ff9bc8b282670cdd54f69f-Abstract.html",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:0klj8wIChNAC",
+      "expected": {
+        "title": "XTREME: A massively multilingual multi-task benchmark for evaluating cross-lingual generalization",
+        "year": 2020,
+        "venue": "ICML 2020",
+        "authors": "J Hu, S Ruder, A Siddhant, G Neubig, O Firat, M Johnson"
+      },
+      "corrected": {
+        "authors": "Junjie Hu, Sebastian Ruder, Aditya Siddhant, Graham Neubig, Orhan Firat, Melvin Johnson",
+        "title": "XTREME: A Massively Multilingual Multi-task Benchmark for Evaluating Cross-lingual Generalisation",
+        "venue": "Proceedings of the 37th International Conference on Machine Learning (PMLR 119)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://proceedings.mlr.press/v119/hu20b.html",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:H0nRGT7Dr7IC",
+      "expected": {
+        "title": "BARTScore: Evaluating Generated Text as Text Generation",
+        "year": 2021,
+        "venue": "NeurIPS 2021",
+        "authors": "W Yuan, G Neubig, P Liu"
+      },
+      "corrected": {
+        "authors": "Weizhe Yuan, Graham Neubig, Pengfei Liu",
+        "venue": "Advances in Neural Information Processing Systems 34 (NeurIPS 2021)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Abstract.html",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:lBZ7XAAYe3oC",
+      "expected": {
+        "title": "TaBERT: Pretraining for Joint Understanding of Textual and Tabular Data",
+        "year": 2020,
+        "venue": "ACL 2020",
+        "authors": "P Yin, G Neubig, W Yih, S Riedel"
+      },
+      "corrected": {
+        "authors": "Pengcheng Yin, Graham Neubig, Wen-tau Yih, Sebastian Riedel",
+        "venue": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL 2020)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://aclanthology.org/2020.acl-main.745/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:CLhUwle04lcC",
+      "expected": {
+        "title": "A Syntactic Neural Model for General-Purpose Code Generation",
+        "year": 2017,
+        "venue": "ACL 2017",
+        "authors": "P Yin, G Neubig"
+      },
+      "corrected": {
+        "authors": "Pengcheng Yin, Graham Neubig",
+        "venue": "Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics (ACL 2017)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://aclanthology.org/P17-1041/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:NObE97JSLecC",
+      "expected": {
+        "title": "Weight Poisoning Attacks on Pre-trained Models",
+        "year": 2020,
+        "venue": "ACL 2020",
+        "authors": "K Kurita, P Michel, G Neubig"
+      },
+      "corrected": {
+        "authors": "Keita Kurita, Paul Michel, Graham Neubig",
+        "title": "Weight Poisoning Attacks on Pretrained Models",
+        "venue": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL 2020)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://aclanthology.org/2020.acl-main.249/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:5-bGDoUgDrYC",
+      "expected": {
+        "title": "How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering",
+        "year": 2021,
+        "venue": "Transactions of the Association for Computational Linguistics 9, 962-977",
+        "authors": "Z Jiang, J Araki, H Ding, G Neubig"
+      },
+      "corrected": {
+        "authors": "Zhengbao Jiang, Jun Araki, Haibo Ding, Graham Neubig"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://aclanthology.org/2021.tacl-1.57/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:0paDrhnEFY0C",
+      "expected": {
+        "title": "When and Why are Pre-trained Word Embeddings Useful for Neural Machine Translation?",
+        "year": 2018,
+        "venue": "NAACL 2018",
+        "authors": "Y Qi, DS Sachan, M Felix, SJ Padmanabhan, G Neubig"
+      },
+      "corrected": {
+        "authors": "Ye Qi, Devendra Sachan, Matthieu Felix, Sarguna Padmanabhan, Graham Neubig",
+        "title": "When and Why Are Pre-Trained Word Embeddings Useful for Neural Machine Translation?",
+        "venue": "Proceedings of NAACL-HLT 2018, Volume 2 (Short Papers)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://aclanthology.org/N18-2084/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:pwA0zy_liR0C",
+      "expected": {
+        "title": "Lagging Inference Networks and Posterior Collapse in Variational Autoencoders",
+        "year": 2019,
+        "venue": "ICLR 2019",
+        "authors": "J He, D Spokoyny, G Neubig, T Berg-Kirkpatrick"
+      },
+      "corrected": {
+        "authors": "Junxian He, Daniel Spokoyny, Graham Neubig, Taylor Berg-Kirkpatrick",
+        "venue": "ICLR 2019 Conference Paper"
+      },
+      "basis": "Saved owner-linked ICLR 2019 citation and author-submitted arXiv record with ICLR conference comment support byline and venue; arXiv preprint DOI is not a conference DOI; exact saved row identity/year guarded.",
+      "evidence_url": "https://arxiv.org/abs/1901.05534",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:YXeC4bxG7-IC",
+      "expected": {
+        "title": "BRIO: Bringing Order to Abstractive Summarization",
+        "year": 2022,
+        "venue": "NAACL 2022",
+        "authors": "Y Liu, P Liu, D Radev, G Neubig"
+      },
+      "corrected": {
+        "authors": "Yixin Liu, Pengfei Liu, Dragomir Radev, Graham Neubig",
+        "venue": "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (ACL 2022)"
+      },
+      "basis": "Reviewed official publisher/proceedings record supplies full byline and exact title or venue where changed; saved Scholar row identity/year guarded.",
+      "evidence_url": "https://aclanthology.org/2022.acl-long.207/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:X1y8G5kAG8gC",
+      "expected": {
+        "title": "Active retrieval augmented generation",
+        "year": 2023,
+        "venue": "EMNLP 2023",
+        "authors": "Z Jiang, FF Xu, L Gao, Z Sun, Q Liu, J Dwivedi-Yu, Y Yang, J Callan, ..."
+      },
+      "corrected": {
+        "authors": "Zhengbao Jiang, Frank Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming Yang, Jamie Callan, Graham Neubig",
+        "title": "Active Retrieval Augmented Generation",
+        "venue": "Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2023.emnlp-main.495/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:BxcezVm2apwC",
+      "expected": {
+        "title": "Mmmu-pro: A more robust multi-discipline multimodal understanding benchmark",
+        "year": 2025,
+        "venue": "Proceedings of the 63rd Annual Meeting of the Association for Computational …",
+        "authors": "X Yue, T Zheng, Y Ni, Y Wang, K Zhang, S Tong, Y Sun, B Yu, G Zhang, ..."
+      },
+      "corrected": {
+        "authors": "Xiang Yue, Tianyu Zheng, Yuansheng Ni, Yubo Wang, Kai Zhang, Shengbang Tong, Yuxuan Sun, Botao Yu, Ge Zhang, Huan Sun, Yu Su, Wenhu Chen, Graham Neubig",
+        "title": "MMMU-Pro: A More Robust Multi-discipline Multimodal Understanding Benchmark",
+        "venue": "Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2025.acl-long.736/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:J6OZcwVsj5AC",
+      "expected": {
+        "title": "Dynet: The dynamic neural network toolkit",
+        "year": 2017,
+        "venue": "arXiv preprint arXiv:1701.03980",
+        "authors": "G Neubig, C Dyer, Y Goldberg, A Matthews, W Ammar, A Anastasopoulos, ..."
+      },
+      "corrected": {
+        "authors": "Graham Neubig, Chris Dyer, Yoav Goldberg, Austin Matthews, Waleed Ammar, Antonios Anastasopoulos, Miguel Ballesteros, David Chiang, Daniel Clothiaux, Trevor Cohn, Kevin Duh, Manaal Faruqui, Cynthia Gan, Dan Garrette, Yangfeng Ji, Lingpeng Kong, Adhiguna Kuncoro, Gaurav Kumar, Chaitanya Malaviya, Paul Michel, Yusuke Oda, Matthew Richardson, Naomi Saphra, Swabha Swayamdipta, Pengcheng Yin",
+        "title": "DyNet: The Dynamic Neural Network Toolkit"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/1701.03980",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:PpfTWA6RG0gC",
+      "expected": {
+        "title": "Demystifying long chain-of-thought reasoning in llms",
+        "year": 2025,
+        "venue": "arXiv preprint arXiv:2502.03373",
+        "authors": "E Yeo, Y Tong, M Niu, G Neubig, X Yue"
+      },
+      "corrected": {
+        "authors": "Edward Yeo, Yuxuan Tong, Morry Niu, Graham Neubig, Xiang Yue",
+        "title": "Demystifying Long Chain-of-Thought Reasoning in LLMs"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/2502.03373",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:GO5CT2y9xrEC",
+      "expected": {
+        "title": "FacTool: factuality detection in generative AI--a tool augmented framework for multi-task and multi-domain scenarios",
+        "year": 2023,
+        "venue": "arXiv preprint arXiv:2307.13528",
+        "authors": "I Chern, S Chern, S Chen, W Yuan, K Feng, C Zhou, J He, G Neubig, ..."
+      },
+      "corrected": {
+        "authors": "I-Chun Chern, Steffi Chern, Shiqi Chen, Weizhe Yuan, Kehua Feng, Chunting Zhou, Junxian He, Graham Neubig, Pengfei Liu",
+        "title": "FacTool: Factuality Detection in Generative AI -- A Tool Augmented Framework for Multi-Task and Multi-Domain Scenarios"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/2307.13528",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:Qovp55VTycgC",
+      "expected": {
+        "title": "Training software engineering agents and verifiers with swe-gym",
+        "year": 2024,
+        "venue": "arXiv preprint arXiv:2412.21139",
+        "authors": "J Pan, X Wang, G Neubig, N Jaitly, H Ji, A Suhr, Y Zhang"
+      },
+      "corrected": {
+        "authors": "Jiayi Pan, Xingyao Wang, Graham Neubig, Navdeep Jaitly, Heng Ji, Alane Suhr, Yizhe Zhang",
+        "title": "Training Software Engineering Agents and Verifiers with SWE-Gym"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/2412.21139",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:IF0FbId8XVwC",
+      "expected": {
+        "title": "Word Alignment by Fine-tuning Embeddings on Parallel Corpora",
+        "year": 2021,
+        "venue": "EACL 2021",
+        "authors": "ZY Dou, G Neubig"
+      },
+      "corrected": {
+        "authors": "Zi-Yi Dou, Graham Neubig",
+        "venue": "Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics: Main Volume"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2021.eacl-main.181/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:d1gkVwhDpl0C",
+      "expected": {
+        "title": "Pointwise prediction for robust, adaptable Japanese morphological analysis",
+        "year": 2011,
+        "venue": "ACL 2011, 529-533",
+        "authors": "G Neubig, Y Nakata, S Mori"
+      },
+      "corrected": {
+        "authors": "Graham Neubig, Yosuke Nakata, Shinsuke Mori",
+        "title": "Pointwise Prediction for Robust, Adaptable Japanese Morphological Analysis",
+        "venue": "Proceedings of the 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; primary BibTeX has blank DOI, retained honestly.",
+      "evidence_url": "https://aclanthology.org/P11-2093/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:bFuYayV9R1gC",
+      "expected": {
+        "title": "Choosing Transfer Languages for Cross-Lingual Learning",
+        "year": 2019,
+        "venue": "ACL 2019",
+        "authors": "YH Lin, CY Chen, J Lee, Z Li, Y Zhang, M Xia, S Rijhwani, J He, Z Zhang, ..."
+      },
+      "corrected": {
+        "authors": "Yu-Hsiang Lin, Chian-Yu Chen, Jean Lee, Zirui Li, Yuyan Zhang, Mengzhou Xia, Shruti Rijhwani, Junxian He, Zhisong Zhang, Xuezhe Ma, Antonios Anastasopoulos, Patrick Littell, Graham Neubig",
+        "venue": "Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/P19-1301/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:9o6PfxSMcEIC",
+      "expected": {
+        "title": "Neural machine translation and sequence-to-sequence models: A tutorial",
+        "year": 2017,
+        "venue": "arXiv preprint arXiv:1703.01619",
+        "authors": "G Neubig"
+      },
+      "corrected": {
+        "authors": "Graham Neubig",
+        "title": "Neural Machine Translation and Sequence-to-sequence Models: A Tutorial"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/1703.01619",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:lOG7zRu2uA8C",
+      "expected": {
+        "title": "TRANX: A Transition-based Neural Abstract Syntax Parser for Semantic Parsing and Code Generation",
+        "year": 2018,
+        "venue": "EMNLP 2018 Demo",
+        "authors": "P Yin, G Neubig"
+      },
+      "corrected": {
+        "authors": "Pengcheng Yin, Graham Neubig",
+        "venue": "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing: System Demonstrations"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/D18-2002/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:Xxrp-jDxsD4C",
+      "expected": {
+        "title": "Codebertscore: Evaluating code generation with pretrained models of code",
+        "year": 2023,
+        "venue": "EMNLP 2023",
+        "authors": "S Zhou, U Alon, S Agarwal, G Neubig"
+      },
+      "corrected": {
+        "authors": "Shuyan Zhou, Uri Alon, Sumit Agarwal, Graham Neubig",
+        "title": "CodeBERTScore: Evaluating Code Generation with Pretrained Models of Code",
+        "venue": "Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2023.emnlp-main.859/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:OkrdTXRNpVkC",
+      "expected": {
+        "title": "Learning to deceive with attention-based explanations",
+        "year": 2020,
+        "venue": "ACL 2020",
+        "authors": "D Pruthi, M Gupta, B Dhingra, G Neubig, ZC Lipton"
+      },
+      "corrected": {
+        "authors": "Danish Pruthi, Mansi Gupta, Bhuwan Dhingra, Graham Neubig, Zachary C. Lipton",
+        "title": "Learning to Deceive with Attention-Based Explanations",
+        "venue": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2020.acl-main.432/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:JaLtl8ASYokC",
+      "expected": {
+        "title": "SwitchOut: an Efficient Data Augmentation Algorithm for Neural Machine Translation",
+        "year": 2018,
+        "venue": "EMNLP 2018",
+        "authors": "X Wang, H Pham, Z Dai, G Neubig"
+      },
+      "corrected": {
+        "authors": "Xinyi Wang, Hieu Pham, Zihang Dai, Graham Neubig",
+        "venue": "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/D18-1100/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:8cBNEdFwSQkC",
+      "expected": {
+        "title": "Re-evaluating Evaluation in Text Summarization",
+        "year": 2020,
+        "venue": "EMNLP 2020",
+        "authors": "M Bhandari, P Gour, A Ashfaq, P Liu, G Neubig"
+      },
+      "corrected": {
+        "authors": "Manik Bhandari, Pranav Narayan Gour, Atabak Ashfaq, Pengfei Liu, Graham Neubig",
+        "venue": "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2020.emnlp-main.751/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:polMJLZb0X8C",
+      "expected": {
+        "title": "XTREME-R: Towards More Challenging and Nuanced Multilingual Evaluation",
+        "year": 2021,
+        "venue": "EMNLP 2021",
+        "authors": "S Ruder, N Constant, J Botha, A Siddhant, O Firat, J Fu, P Liu, J Hu, ..."
+      },
+      "corrected": {
+        "authors": "Sebastian Ruder, Noah Constant, Jan Botha, Aditya Siddhant, Orhan Firat, Jinlan Fu, Pengfei Liu, Junjie Hu, Dan Garrette, Graham Neubig, Melvin Johnson",
+        "venue": "Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2021.emnlp-main.802/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:dw5aoL0HVgwC",
+      "expected": {
+        "title": "Learning to filter context for retrieval-augmented generation",
+        "year": 2023,
+        "venue": "arXiv preprint arXiv:2311.08377",
+        "authors": "Z Wang, J Araki, Z Jiang, MR Parvez, G Neubig"
+      },
+      "corrected": {
+        "authors": "Zhiruo Wang, Jun Araki, Zhengbao Jiang, Md Rizwan Parvez, Graham Neubig",
+        "title": "Learning to Filter Context for Retrieval-Augmented Generation"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/2311.08377",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:wE8AsS3ykUMC",
+      "expected": {
+        "title": "Beyond BLEU: Training Neural Machine Translation with Semantic Similarity",
+        "year": 2019,
+        "venue": "ACL 2019, 4344-4355",
+        "authors": "J Wieting, T Berg-Kirkpatrick, K Gimpel, G Neubig"
+      },
+      "corrected": {
+        "authors": "John Wieting, Taylor Berg-Kirkpatrick, Kevin Gimpel, Graham Neubig",
+        "venue": "Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/P19-1427/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:kGbpvR7Ecy8C",
+      "expected": {
+        "title": "Skillweaver: Web agents can self-improve by discovering and honing skills",
+        "year": 2025,
+        "venue": "arXiv preprint arXiv:2504.07079",
+        "authors": "B Zheng, MY Fatemi, X Jin, ZZ Wang, A Gandhi, Y Song, Y Gu, J Srinivasa, ..."
+      },
+      "corrected": {
+        "authors": "Boyuan Zheng, Michael Y. Fatemi, Xiaolong Jin, Zora Zhiruo Wang, Apurva Gandhi, Yueqi Song, Yu Gu, Jayanth Srinivasa, Gaowen Liu, Graham Neubig, Yu Su",
+        "title": "SkillWeaver: Web Agents can Self-Improve by Discovering and Honing Skills"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/2504.07079",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:yaBp1wUtcLsC",
+      "expected": {
+        "title": "Stack-Pointer Networks for Dependency Parsing",
+        "year": 2018,
+        "venue": "ACL 2018",
+        "authors": "X Ma, Z Hu, J Liu, N Peng, G Neubig, E Hovy"
+      },
+      "corrected": {
+        "authors": "Xuezhe Ma, Zecong Hu, Jingzhou Liu, Nanyun Peng, Graham Neubig, Eduard Hovy",
+        "venue": "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/P18-1130/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:RF4BjkDOTHkC",
+      "expected": {
+        "title": "The danger of overthinking: Examining the reasoning-action dilemma in agentic tasks",
+        "year": 2025,
+        "venue": "arXiv preprint arXiv:2502.08235",
+        "authors": "A Cuadron, D Li, W Ma, X Wang, Y Wang, S Zhuang, S Liu, LG Schroeder, ..."
+      },
+      "corrected": {
+        "authors": "Alejandro Cuadron, Dacheng Li, Wenjie Ma, Xingyao Wang, Yichuan Wang, Siyuan Zhuang, Shu Liu, Luis Gaspar Schroeder, Tian Xia, Huanzhi Mao, Nicholas Thumiger, Aditya Desai, Ion Stoica, Ana Klimovic, Graham Neubig, Joseph E. Gonzalez",
+        "title": "The Danger of Overthinking: Examining the Reasoning-Action Dilemma in Agentic Tasks"
+      },
+      "basis": "Official arXiv preprint metadata supplies full byline, title, year and arXiv version venue; do not substitute later conference metadata or DOI.",
+      "evidence_url": "https://arxiv.org/abs/2502.08235",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:09LM3QYkMKUC",
+      "expected": {
+        "title": "Controlling output length in neural encoder-decoders",
+        "year": 2016,
+        "venue": "EMNLP 2016",
+        "authors": "Y Kikuchi, G Neubig, R Sasano, H Takamura, M Okumura"
+      },
+      "corrected": {
+        "authors": "Yuta Kikuchi, Graham Neubig, Ryohei Sasano, Hiroya Takamura, Manabu Okumura",
+        "title": "Controlling Output Length in Neural Encoder-Decoders",
+        "venue": "Proceedings of the 2016 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/D16-1140/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:xMZGxf1v-3YC",
+      "expected": {
+        "title": "ChatGPT MT: Competitive for High-(but not Low-) Resource Languages",
+        "year": 2023,
+        "venue": "WMT 2023",
+        "authors": "NR Robinson, P Ogayo, DR Mortensen, G Neubig"
+      },
+      "corrected": {
+        "authors": "Nathaniel Robinson, Perez Ogayo, David R. Mortensen, Graham Neubig",
+        "title": "ChatGPT MT: Competitive for High- (but Not Low-) Resource Languages",
+        "venue": "Proceedings of the Eighth Conference on Machine Translation"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2023.wmt-1.40/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:OlbiQ0ttILcC",
+      "expected": {
+        "title": "Rapid Adaptation of Neural Machine Translation to New Languages",
+        "year": 2018,
+        "venue": "EMNLP 2018",
+        "authors": "G Neubig, J Hu"
+      },
+      "corrected": {
+        "authors": "Graham Neubig, Junjie Hu",
+        "venue": "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/D18-1103/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:KYgttONoxcsC",
+      "expected": {
+        "title": "FlowSeq: Non-Autoregressive Conditional Sequence Generation with Generative Flow",
+        "year": 2019,
+        "venue": "EMNLP 2019",
+        "authors": "X Ma, C Zhou, X Li, G Neubig, E Hovy"
+      },
+      "corrected": {
+        "authors": "Xuezhe Ma, Chunting Zhou, Xian Li, Graham Neubig, Eduard Hovy",
+        "venue": "Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing ({EMNLP}-{IJCNLP})"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/D19-1437/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:-fu4zM_6qcIC",
+      "expected": {
+        "title": "Incorporating discrete translation lexicons into neural machine translation",
+        "year": 2016,
+        "venue": "EMNLP 2016",
+        "authors": "P Arthur, G Neubig, S Nakamura"
+      },
+      "corrected": {
+        "authors": "Philip Arthur, Graham Neubig, Satoshi Nakamura",
+        "title": "Incorporating Discrete Translation Lexicons into Neural Machine Translation",
+        "venue": "Proceedings of the 2016 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/D16-1162/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:G887dSk7Sz8C",
+      "expected": {
+        "title": "Neural Cross-Lingual Named Entity Recognition with Minimal Resources",
+        "year": 2018,
+        "venue": "EMNLP 2018",
+        "authors": "J Xie, Z Yang, G Neubig, NA Smith, J Carbonell"
+      },
+      "corrected": {
+        "authors": "Jiateng Xie, Zhilin Yang, Graham Neubig, Noah A. Smith, Jaime Carbonell",
+        "venue": "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/D18-1034/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:KPAPMsW7zc0C",
+      "expected": {
+        "title": "Generalized Data Augmentation for Low-Resource Translation",
+        "year": 2019,
+        "venue": "ACL 2019",
+        "authors": "M Xia, X Kong, A Anastasopoulos, G Neubig"
+      },
+      "corrected": {
+        "authors": "Mengzhou Xia, Xiang Kong, Antonios Anastasopoulos, Graham Neubig",
+        "venue": "Proceedings of the 57th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/P19-1579/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:6xXPb0EiZccC",
+      "expected": {
+        "title": "X-FACTR: Multilingual Factual Knowledge Retrieval from Pretrained Language Models",
+        "year": 2020,
+        "venue": "EMNLP 2020, 5943-5959",
+        "authors": "Z Jiang, A Anastasopoulos, J Araki, H Ding, G Neubig"
+      },
+      "corrected": {
+        "authors": "Zhengbao Jiang, Antonios Anastasopoulos, Jun Araki, Haibo Ding, Graham Neubig",
+        "venue": "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing ({EMNLP})"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue with verified DOI.",
+      "evidence_url": "https://aclanthology.org/2020.emnlp-main.479/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:EVUe1p4rgj0C",
+      "expected": {
+        "title": "Language models of code are few-shot commonsense learners",
+        "year": 2022,
+        "venue": "EMNLP 2022",
+        "authors": "A Madaan, S Zhou, U Alon, Y Yang, G Neubig"
+      },
+      "corrected": {
+        "authors": "Aman Madaan, Shuyan Zhou, Uri Alon, Yiming Yang, Graham Neubig",
+        "title": "Language Models of Code are Few-Shot Commonsense Learners",
+        "venue": "Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2022.emnlp-main.90/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:DwWRdx-KAo4C",
+      "expected": {
+        "title": "Cross-lingual word embeddings for low-resource language modeling",
+        "year": 2017,
+        "venue": "EACL 2017, 937-947",
+        "authors": "O Adams, A Makarucha, G Neubig, S Bird, T Cohn"
+      },
+      "corrected": {
+        "authors": "Oliver Adams, Adam Makarucha, Graham Neubig, Steven Bird, Trevor Cohn",
+        "title": "Cross-Lingual Word Embeddings for Low-Resource Language Modeling",
+        "venue": "Proceedings of the 15th Conference of the European Chapter of the Association for Computational Linguistics: Volume 1, Long Papers"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; DOI blank in reviewed official ACL BibTeX and page metadata.",
+      "evidence_url": "https://aclanthology.org/E17-1088/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:v6PuF9mNY3oC",
+      "expected": {
+        "title": "What Do Recurrent Neural Network Grammars Learn About Syntax?",
+        "year": 2017,
+        "venue": "EACL 2017",
+        "authors": "A Kuncoro, M Ballesteros, L Kong, C Dyer, G Neubig, NA Smith"
+      },
+      "corrected": {
+        "authors": "Adhiguna Kuncoro, Miguel Ballesteros, Lingpeng Kong, Chris Dyer, Graham Neubig, Noah A. Smith",
+        "venue": "Proceedings of the 15th Conference of the European Chapter of the Association for Computational Linguistics: Volume 1, Long Papers"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; DOI blank in reviewed official ACL BibTeX and page metadata.",
+      "evidence_url": "https://aclanthology.org/E17-1117/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:o0eFlWRwRSUC",
+      "expected": {
+        "title": "On Evaluation of Adversarial Perturbations for Sequence-to-Sequence Models",
+        "year": 2019,
+        "venue": "NAACL 2019",
+        "authors": "P Michel, X Li, G Neubig, JM Pino"
+      },
+      "corrected": {
+        "authors": "Paul Michel, Xian Li, Graham Neubig, Juan Pino",
+        "venue": "Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/N19-1314/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:Wqn_fehR_TUC",
+      "expected": {
+        "title": "MTNT: A Testbed for Machine Translation of Noisy Text",
+        "year": 2018,
+        "venue": "EMNLP 2018",
+        "authors": "P Michel, G Neubig"
+      },
+      "corrected": {
+        "authors": "Paul Michel, Graham Neubig",
+        "venue": "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/D18-1050/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:w9ZB08sdvuUC",
+      "expected": {
+        "title": "Guiding Neural Machine Translation with Retrieved Translation Pieces",
+        "year": 2018,
+        "venue": "NAACL 2018",
+        "authors": "J Zhang, M Utiyama, E Sumita, G Neubig, S Nakamura"
+      },
+      "corrected": {
+        "authors": "Jingyi Zhang, Masao Utiyama, Eiichro Sumita, Graham Neubig, Satoshi Nakamura",
+        "venue": "Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/N18-1120/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:0BSZZHtHo6cC",
+      "expected": {
+        "title": "Interpreting Language Models with Contrastive Explanations",
+        "year": 2022,
+        "venue": "EMNLP 2022",
+        "authors": "K Yin, G Neubig"
+      },
+      "corrected": {
+        "authors": "Kayo Yin, Graham Neubig",
+        "venue": "Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2022.emnlp-main.14/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:MSzX15-gZgkC",
+      "expected": {
+        "title": "Retrieval-Based Neural Code Generation",
+        "year": 2018,
+        "venue": "EMNLP 2018",
+        "authors": "SA Hayati, R Olivier, P Avvaru, P Yin, A Tomasic, G Neubig"
+      },
+      "corrected": {
+        "authors": "Shirley Anugrah Hayati, Raphael Olivier, Pravalika Avvaru, Pengcheng Yin, Anthony Tomasic, Graham Neubig",
+        "venue": "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/D18-1111/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:HkunuPqSaCsC",
+      "expected": {
+        "title": "Efficient Nearest Neighbor Language Models",
+        "year": 2021,
+        "venue": "EMNLP 2021",
+        "authors": "J He, G Neubig, T Berg-Kirkpatrick"
+      },
+      "corrected": {
+        "authors": "Junxian He, Graham Neubig, Taylor Berg-Kirkpatrick",
+        "venue": "Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2021.emnlp-main.461/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:pZ2CosqRuhkC",
+      "expected": {
+        "title": "Bilingual Lexicon Induction with Semi-supervision in Non-Isometric Embedding Spaces",
+        "year": 2019,
+        "venue": "ACL 2019, 184-193",
+        "authors": "B Patra, JRA Moniz, S Garg, MR Gormley, G Neubig"
+      },
+      "corrected": {
+        "authors": "Barun Patra, Joel Ruben Antony Moniz, Sarthak Garg, Matthew R. Gormley, Graham Neubig",
+        "venue": "Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/P19-1018/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:ewB7xoWXMOgC",
+      "expected": {
+        "title": "Mammoth-vl: Eliciting multimodal reasoning with instruction tuning at scale",
+        "year": 2025,
+        "venue": "Proceedings of the 63rd Annual Meeting of the Association for Computational …",
+        "authors": "J Guo, T Zheng, Y Li, Y Bai, B Li, Y Wang, K Zhu, G Neubig, W Chen, ..."
+      },
+      "corrected": {
+        "authors": "Jiawei Guo, Tianyu Zheng, Yizhi Li, Yuelin Bai, Bo Li, Yubo Wang, King Zhu, Graham Neubig, Wenhu Chen, Xiang Yue",
+        "title": "MAmmoTH-VL: Eliciting Multimodal Reasoning with Instruction Tuning at Scale",
+        "venue": "Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2025.acl-long.680/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:GDem9OnCwu8C",
+      "expected": {
+        "title": "Balancing Training for Multilingual Neural Machine Translation",
+        "year": 2020,
+        "venue": "ACL 2020",
+        "authors": "X Wang, Y Tsvetkov, G Neubig"
+      },
+      "corrected": {
+        "authors": "Xinyi Wang, Yulia Tsvetkov, Graham Neubig",
+        "venue": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2020.acl-main.754/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:q7LczdTNAjsC",
+      "expected": {
+        "title": "compare-mt: A Tool for Holistic Comparison of Language Generation Systems",
+        "year": 2019,
+        "venue": "NAACL 2019 Demo",
+        "authors": "G Neubig, ZY Dou, J Hu, P Michel, D Pruthi, X Wang"
+      },
+      "corrected": {
+        "authors": "Graham Neubig, Zi-Yi Dou, Junjie Hu, Paul Michel, Danish Pruthi, Xinyi Wang",
+        "venue": "Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics (Demonstrations)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/N19-4007/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:WgvcDLhf7hwC",
+      "expected": {
+        "title": "Stronger Baselines for Trustable Results in Neural Machine Translation",
+        "year": 2017,
+        "venue": "WNMT 2017",
+        "authors": "M Denkowski, G Neubig"
+      },
+      "corrected": {
+        "authors": "Michael Denkowski, Graham Neubig",
+        "venue": "Proceedings of the First Workshop on Neural Machine Translation"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/W17-3203/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:LiF7i2gyBHwC",
+      "expected": {
+        "title": "Testing the Ability of Language Models to Interpret Figurative Language",
+        "year": 2022,
+        "venue": "NAACL 2022",
+        "authors": "E Liu, C Cui, K Zheng, G Neubig"
+      },
+      "corrected": {
+        "authors": "Emmy Liu, Chenxuan Cui, Kenneth Zheng, Graham Neubig",
+        "venue": "Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2022.naacl-main.330/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:wUCFpcnEedwC",
+      "expected": {
+        "title": "TICO-19: the Translation Initiative for COvid-19",
+        "year": 2020,
+        "venue": "NLP COVID-19 Workshop 2020",
+        "authors": "A Anastasopoulos, A Cattelan, ZY Dou, M Federico, C Federman, ..."
+      },
+      "corrected": {
+        "authors": "Antonios Anastasopoulos, Alessandro Cattelan, Zi-Yi Dou, Marcello Federico, Christian Federmann, Dmitriy Genzel, Francisco Guzmán, Junjie Hu, Macduff Hughes, Philipp Koehn, Rosie Lazar, Will Lewis, Graham Neubig, Mengmeng Niu, Alp Öktem, Eric Paquin, Grace Tang, Sylwia Tur",
+        "venue": "Proceedings of the 1st Workshop on NLP for COVID-19 (Part 2) at EMNLP 2020"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2020.nlpcovid19-2.5/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:ns9cj8rnVeAC",
+      "expected": {
+        "title": "Adaptation data selection using neural language models: Experiments in machine translation",
+        "year": 2013,
+        "venue": "ACL 2013 2, 678-683",
+        "authors": "K Duh, G Neubig, K Sudoh, H Tsukada"
+      },
+      "corrected": {
+        "authors": "Kevin Duh, Graham Neubig, Katsuhito Sudoh, Hajime Tsukada",
+        "title": "Adaptation Data Selection using Neural Language Models: Experiments in Machine Translation",
+        "venue": "Proceedings of the 51st Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; DOI blank in reviewed official ACL BibTeX.",
+      "evidence_url": "https://aclanthology.org/P13-2119/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:vkDViGfkvYEC",
+      "expected": {
+        "title": "OmniTab: Pretraining with Natural and Synthetic Data for Few-shot Table-based Question Answering",
+        "year": 2022,
+        "venue": "NAACL 2022",
+        "authors": "Z Jiang, Y Mao, P He, G Neubig, W Chen"
+      },
+      "corrected": {
+        "authors": "Zhengbao Jiang, Yi Mao, Pengcheng He, Graham Neubig, Weizhu Chen",
+        "venue": "Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2022.naacl-main.68/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:vkz5F8TaVKkC",
+      "expected": {
+        "title": "Extreme Adaptation for Personalized Neural Machine Translation",
+        "year": 2018,
+        "venue": "ACL 2018",
+        "authors": "P Michel, G Neubig"
+      },
+      "corrected": {
+        "authors": "Paul Michel, Graham Neubig",
+        "venue": "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/P18-2050/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:-qpA3cGbmHsC",
+      "expected": {
+        "title": "Learning Language Representations for Typology Prediction",
+        "year": 2017,
+        "venue": "EMNLP 2017",
+        "authors": "C Malaviya, G Neubig, P Littell"
+      },
+      "corrected": {
+        "authors": "Chaitanya Malaviya, Graham Neubig, Patrick Littell",
+        "venue": "Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/D17-1268/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:QC-2xSqExF4C",
+      "expected": {
+        "title": "MasakhaNER 2.0: Africa-centric Transfer Learning for Named Entity Recognition",
+        "year": 2022,
+        "venue": "EMNLP 2022, arXiv: 2210.12391",
+        "authors": "D Ifeoluwa Adelani, G Neubig, S Ruder, S Rijhwani, M Beukman, ..."
+      },
+      "corrected": {
+        "authors": "David Ifeoluwa Adelani, Graham Neubig, Sebastian Ruder, Shruti Rijhwani, Michael Beukman, Chester Palen-Michel, Constantine Lignos, Jesujoba O. Alabi, Shamsuddeen H. Muhammad, Peter Nabende, Cheikh M. Bamba Dione, Andiswa Bukula, Rooweither Mabuya, Bonaventure F. P. Dossou, Blessing Sibanda, Happy Buzaaba, Jonathan Mukiibi, Godson Kalipe, Derguene Mbaye, Amelia Taylor, Fatoumata Kabore, Chris Chinenye Emezue, Anuoluwapo Aremu, Perez Ogayo, Catherine Gitau, Edwin Munkoh-Buabeng, Victoire Memdjokam Koagne, Allahsera Auguste Tapo, Tebogo Macucwa, Vukosi Marivate, Elvis Mboning, Tajuddeen Gwadabe, Tosin Adewumi, Orevaoghene Ahia, Joyce Nakatumba-Nabende, Neo L. Mokono, Ignatius Ezeani, Chiamaka Chukwuneke, Mofetoluwa Adeyemi, Gilles Q. Hacheme, Idris Abdulmumin, Odunayo Ogundepo, Oreen Yousuf, Tatiana Moteu Ngoli, Dietrich Klakow",
+        "venue": "Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2022.emnlp-main.298/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:QndmRo8phpgC",
+      "expected": {
+        "title": "Findings of the AmericasNLP 2021 Shared Task on Open Machine Translation for Indigenous Languages of the Americas",
+        "year": 2021,
+        "venue": "AmericasNLP 2021, 202-217",
+        "authors": "M Mager, A Oncevay, A Ebrahimi, J Ortega, AR Gonzales, A Fan, ..."
+      },
+      "corrected": {
+        "authors": "Manuel Mager, Arturo Oncevay, Abteen Ebrahimi, John Ortega, Annette Rios, Angela Fan, Ximena Gutierrez-Vasques, Luis Chiruzzo, Gustavo Giménez-Lugo, Ricardo Ramos, Ivan Vladimir Meza Ruiz, Rolando Coto-Solano, Alexis Palmer, Elisabeth Mager-Hois, Vishrav Chaudhary, Graham Neubig, Ngoc Thang Vu, Katharina Kann",
+        "venue": "Proceedings of the First Workshop on Natural Language Processing for Indigenous Languages of the Americas"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2021.americasnlp-1.23/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:-XtG2q47PdUC",
+      "expected": {
+        "title": "Quality-Aware Decoding for Neural Machine Translation",
+        "year": 2022,
+        "venue": "NAACL 2022",
+        "authors": "P Fernandes, A Farinhas, R Rei, JGC de Souza, P Ogayo, G Neubig, ..."
+      },
+      "corrected": {
+        "authors": "Patrick Fernandes, António Farinhas, Ricardo Rei, José G. C. de Souza, Perez Ogayo, Graham Neubig, Andre Martins",
+        "venue": "Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2022.naacl-main.100/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:ZpgFv6i7Z4gC",
+      "expected": {
+        "title": "StructVAE: Tree-structured Latent Variable Models for Semi-supervised Semantic Parsing",
+        "year": 2018,
+        "venue": "ACL 2018",
+        "authors": "P Yin, C Zhou, J He, G Neubig"
+      },
+      "corrected": {
+        "authors": "Pengcheng Yin, Chunting Zhou, Junxian He, Graham Neubig",
+        "venue": "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/P18-1070/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:K-tzbvM8PMoC",
+      "expected": {
+        "title": "Parameter Sharing Methods for Multilingual Self-Attentional Translation Models",
+        "year": 2018,
+        "venue": "WMT 2018",
+        "authors": "DS Sachan, G Neubig"
+      },
+      "corrected": {
+        "authors": "Devendra Sachan, Graham Neubig",
+        "venue": "Proceedings of the Third Conference on Machine Translation: Research Papers"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/W18-6327/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:43LB_KcVqeAC",
+      "expected": {
+        "title": "Improving Robustness of Machine Translation with Synthetic Noise",
+        "year": 2019,
+        "venue": "NAACL 2019",
+        "authors": "S Singh, C Stewart, G Neubig"
+      },
+      "corrected": {
+        "authors": "Vaibhav, Sumeet Singh, Craig Stewart, Graham Neubig",
+        "venue": "Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/N19-1190/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:SoGhKUJvMTQC",
+      "expected": {
+        "title": "Findings of the WMT 2020 Shared Task on Machine Translation Robustness",
+        "year": 2020,
+        "venue": "WMT 2020, 76-91",
+        "authors": "L Specia, Z Li, J Pino, V Chaudhary, F Guzmán, G Neubig, N Durrani, ..."
+      },
+      "corrected": {
+        "authors": "Lucia Specia, Zhenhao Li, Juan Pino, Vishrav Chaudhary, Francisco Guzmán, Graham Neubig, Nadir Durrani, Yonatan Belinkov, Philipp Koehn, Hassan Sajjad, Paul Michel, Xian Li",
+        "venue": "Proceedings of the Fifth Conference on Machine Translation"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2020.wmt-1.4/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "wlosgkoAAAAJ",
+      "author_pub_id": "wlosgkoAAAAJ:YIdQ7BAI8VoC",
+      "expected": {
+        "title": "Prompt consistency for zero-shot task generalization",
+        "year": 2022,
+        "venue": "Findings of the association for computational linguistics: EMNLP 2022, 2613-2626",
+        "authors": "C Zhou, J He, X Ma, T Berg-Kirkpatrick, G Neubig"
+      },
+      "corrected": {
+        "authors": "Chunting Zhou, Junxian He, Xuezhe Ma, Taylor Berg-Kirkpatrick, Graham Neubig",
+        "title": "Prompt Consistency for Zero-Shot Task Generalization",
+        "venue": "Findings of the Association for Computational Linguistics: EMNLP 2022"
+      },
+      "basis": "Official ACL Anthology record supplies full byline, title and proceedings venue; verified DOI.",
+      "evidence_url": "https://aclanthology.org/2022.findings-emnlp.192/",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:TQgYirikUcIC",
+      "expected": {
+        "title": "Minimum cost flows, MDPs, and ℓ1-regression in nearly linear time for dense instances",
+        "year": 2021,
+        "venue": "Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing …",
+        "authors": "J van den Brand, YT Lee, YP Liu, T Saranurak, A Sidford, Z Song, D Wang"
+      },
+      "corrected": {
+        "authors": "Jan van den Brand, Yin Tat Lee, Yang P. Liu, Thatchaphol Saranurak, Aaron Sidford, Zhao Song, Di Wang",
+        "venue": "Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3406325.3451108",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:mVmsd5A6BfQC",
+      "expected": {
+        "title": "Faster energy maximization for faster maximum flow",
+        "year": 2020,
+        "venue": "Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing …",
+        "authors": "YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Yang P. Liu, Aaron Sidford",
+        "venue": "Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3357713.3384247",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:kNdYIx-mwKoC",
+      "expected": {
+        "title": "Discrepancy minimization via a self-balancing walk",
+        "year": 2021,
+        "venue": "Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing …",
+        "authors": "R Alweiss, YP Liu, M Sawhney"
+      },
+      "corrected": {
+        "authors": "Ryan Alweiss, Yang P. Liu, Mehtaab Sawhney",
+        "venue": "Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3406325.3450994",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:dhFuZR0502QC",
+      "expected": {
+        "title": "Parallel reachability in almost linear work and square root depth",
+        "year": 2019,
+        "venue": "2019 IEEE 60th Annual Symposium on Foundations of Computer Science (FOCS …",
+        "authors": "A Jambulapati, YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Arun Jambulapati, Yang P. Liu, Aaron Sidford",
+        "venue": "2019 IEEE 60th Annual Symposium on Foundations of Computer Science (FOCS)"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1109/focs.2019.00098",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:vV6vV6tmYwMC",
+      "expected": {
+        "title": "Almost-linear time algorithms for decremental graphs: Min-cost flow and more via duality",
+        "year": 2024,
+        "venue": "2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS …",
+        "authors": "J Van Den Brand, L Chen, R Kyng, YP Liu, S Meierhans, MP Gutenberg, ..."
+      },
+      "corrected": {
+        "authors": "Jan Van Den Brand, Li Chen, Rasmus Kyng, Yang P. Liu, Simon Meierhans, Maximilian Probst Gutenberg, Sushant Sachdeva",
+        "venue": "2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS)"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1109/focs61266.2024.00120",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:iH-uZ7U-co4C",
+      "expected": {
+        "title": "Chaining, group leverage score overestimates, and fast spectral hypergraph sparsification",
+        "year": 2023,
+        "venue": "Proceedings of the 55th Annual ACM Symposium on Theory of Computing, 196-206",
+        "authors": "A Jambulapati, YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Arun Jambulapati, Yang P. Liu, Aaron Sidford"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3564246.3585136",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:W7OEmFMy1HYC",
+      "expected": {
+        "title": "Near-optimal approximate discrete and continuous submodular function minimization",
+        "year": 2020,
+        "venue": "Proceedings of the Fourteenth Annual ACM-SIAM Symposium on Discrete …",
+        "authors": "B Axelrod, YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Brian Axelrod, Yang P. Liu, Aaron Sidford",
+        "venue": "Proceedings of the Fourteenth Annual ACM-SIAM Symposium on Discrete Algorithms"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1137/1.9781611975994.51",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:NMxIlDl6LWMC",
+      "expected": {
+        "title": "Sparsifying sums of norms",
+        "year": 2023,
+        "venue": "2023 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS …",
+        "authors": "A Jambulapati, JR Lee, YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Arun Jambulapati, James R. Lee, Yang P. Liu, Aaron Sidford",
+        "venue": "2023 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS)"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1109/focs57990.2023.00119",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:j3f4tGmQtD8C",
+      "expected": {
+        "title": "Online edge coloring via tree recurrences and correlation decay",
+        "year": 2022,
+        "venue": "Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing …",
+        "authors": "J Kulkarni, YP Liu, A Sah, M Sawhney, J Tarnawski"
+      },
+      "corrected": {
+        "authors": "Janardhan Kulkarni, Yang P. Liu, Ashwin Sah, Mehtaab Sawhney, Jakub Tarnawski",
+        "venue": "Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3519935.3519986",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:_Qo2XoVZTnwC",
+      "expected": {
+        "title": "Improved iteration complexities for overconstrained p-norm regression",
+        "year": 2022,
+        "venue": "Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing …",
+        "authors": "A Jambulapati, YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Arun Jambulapati, Yang P. Liu, Aaron Sidford",
+        "venue": "Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3519935.3519971",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:r0BpntZqJG4C",
+      "expected": {
+        "title": "Optimal sublinear sampling of spanning trees and determinantal point processes via average-case entropic independence",
+        "year": 2025,
+        "venue": "SIAM Journal on Computing 54 (5), FOCS22-93-FOCS22-119",
+        "authors": "N Anari, YP Liu, TD Vuong"
+      },
+      "corrected": {
+        "authors": "Nima Anari, Yang P. Liu, Thuy-Duong Vuong"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1137/22m1524321",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:d1gkVwhDpl0C",
+      "expected": {
+        "title": "Reproducibility and pseudo-determinism in log-space",
+        "year": 2019,
+        "venue": "Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete …",
+        "authors": "O Grossman, YP Liu"
+      },
+      "corrected": {
+        "authors": "Ofer Grossman, Yang P. Liu",
+        "venue": "Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete Algorithms"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1137/1.9781611975482.38",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:GnPB-g6toBAC",
+      "expected": {
+        "title": "Sparsifying generalized linear models",
+        "year": 2024,
+        "venue": "Proceedings of the 56th Annual ACM Symposium on Theory of Computing, 1665-1675",
+        "authors": "A Jambulapati, JR Lee, YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Arun Jambulapati, James R. Lee, Yang P. Liu, Aaron Sidford"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3618260.3649684",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:hMod-77fHWUC",
+      "expected": {
+        "title": "Dynamic maxflow via dynamic interior point methods",
+        "year": 2023,
+        "venue": "Proceedings of the 55th Annual ACM Symposium on Theory of Computing, 1215-1228",
+        "authors": "J Van Den Brand, YP Liu, A Sidford"
+      },
+      "corrected": {
+        "authors": "Jan van den Brand, Yang P. Liu, Aaron Sidford"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3564246.3585135",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:5nxA0vEk-isC",
+      "expected": {
+        "title": "Constant girth approximation for directed graphs in subquadratic time",
+        "year": 2020,
+        "venue": "Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing …",
+        "authors": "S Chechik, YP Liu, O Rotem, A Sidford"
+      },
+      "corrected": {
+        "authors": "Shiri Chechik, Yang P. Liu, Omer Rotem, Aaron Sidford",
+        "venue": "Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3357713.3384330",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:9yKSN-GCB0IC",
+      "expected": {
+        "title": "An exponential separation between MA and AM proofs of proximity",
+        "year": 2021,
+        "venue": "computational complexity 30 (2), 12",
+        "authors": "T Gur, YP Liu, RD Rothblum"
+      },
+      "corrected": {
+        "authors": "Tom Gur, Yang P. Liu, Ron D. Rothblum"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1007/s00037-021-00212-3",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:WF5omc3nYNoC",
+      "expected": {
+        "title": "On the upper tail problem for random hypergraphs",
+        "year": 2021,
+        "venue": "Random Structures & Algorithms 58 (2), 179-220",
+        "authors": "YP Liu, Y Zhao"
+      },
+      "corrected": {
+        "authors": "Yang P. Liu, Yufei Zhao"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1002/rsa.20975",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:2osOgNQ5qMEC",
+      "expected": {
+        "title": "Short cycles via low-diameter decompositions",
+        "year": 2019,
+        "venue": "Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete …",
+        "authors": "YP Liu, S Sachdeva, Z Yu"
+      },
+      "corrected": {
+        "authors": "Yang P. Liu, Sushant Sachdeva, Zejun Yu",
+        "venue": "Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete Algorithms"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1137/1.9781611975482.161",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:35N4QoGY0k4C",
+      "expected": {
+        "title": "Quasipolynomial bounds for the corners theorem",
+        "year": 2025,
+        "venue": "2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS …",
+        "authors": "M Jaber, YP Liu, S Lovett, A Ostuni, M Sawhney"
+      },
+      "corrected": {
+        "authors": "Michael Jaber, Yang P. Liu, Shachar Lovett, Anthony Ostuni, Mehtaab Sawhney",
+        "venue": "2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS)"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1109/focs63196.2025.00108",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:RGFaLdJalmkC",
+      "expected": {
+        "title": "On approximate fully-dynamic matching and online matrix-vector multiplication",
+        "year": 2024,
+        "venue": "2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS …",
+        "authors": "YP Liu"
+      },
+      "corrected": {
+        "authors": "Yang P. Liu",
+        "venue": "2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS)"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1109/focs61266.2024.00006",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:70eg2SAEIzsC",
+      "expected": {
+        "title": "Parallel Repetition for 3-Player 𝘟𝘖𝘙 Games",
+        "year": 2025,
+        "venue": "Proceedings of the 57th Annual ACM Symposium on Theory of Computing, 104-110",
+        "authors": "A Bhangale, M Braverman, S Khot, Y Liu, D Minzer"
+      },
+      "corrected": {
+        "authors": "Amey Bhangale, Mark Braverman, Subhash Khot, Yang Liu, Dor Minzer"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3717823.3718190",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:NaGl4SEjCO4C",
+      "expected": {
+        "title": "On further questions regarding unit fractions",
+        "year": 2026,
+        "venue": "International Mathematics Research Notices 2026 (2), rnaf382",
+        "authors": "YP Liu, M Sawhney"
+      },
+      "corrected": {
+        "authors": "Yang P Liu, Mehtaab Sawhney"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1093/imrn/rnaf382",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:u-x6o8ySG0sC",
+      "expected": {
+        "title": "Bounded gaps between products of distinct primes",
+        "year": 2017,
+        "venue": "Research in Number Theory 3 (1), 26",
+        "authors": "Y Liu, PS Park, ZQ Song"
+      },
+      "corrected": {
+        "authors": "Yang Liu, Peter S. Park, Zhuo Qun Song"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1007/s40993-017-0089-3",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:u5HHmVD_uO8C",
+      "expected": {
+        "title": "The “Riemann Hypothesis” is true for period polynomials of almost all newforms",
+        "year": 2016,
+        "venue": "Research in the Mathematical Sciences 3 (1), 31",
+        "authors": "Y Liu, PS Park, ZQ Song"
+      },
+      "corrected": {
+        "authors": "Yang Liu, Peter S. Park, Zhuo Qun Song"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1186/s40687-016-0081-x",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "LrHm5cgAAAAJ",
+      "author_pub_id": "LrHm5cgAAAAJ:2P1L_qKh6hAC",
+      "expected": {
+        "title": "Incremental shortest paths in almost linear time via a modified interior point method",
+        "year": 2026,
+        "venue": "Proceedings of the 58th Annual ACM Symposium on Theory of Computing, 118-127",
+        "authors": "YP Liu"
+      },
+      "corrected": {
+        "authors": "Yang P. Liu"
+      },
+      "basis": "Reviewed publisher DOI metadata supplies the full byline, publication type and venue where corrected; row 8 author order follows the official IEEE PDF; rows 19 and 26 retain verified print issue years.",
+      "evidence_url": "https://doi.org/10.1145/3798129.3800733",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:IjCSPb-OGe4C",
+      "expected": {
+        "title": "Occupancy-driven energy management for smart building automation",
+        "year": 2010,
+        "venue": "Proceedings of the 2nd ACM workshop on embedded sensing systems for energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 2nd ACM Workshop on Embedded Sensing Systems for Energy-Efficiency in Building"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://api.crossref.org/works/10.1145%2F1878431.1878433",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:u-x6o8ySG0sC",
+      "expected": {
+        "title": "Wireless wakeups revisited: energy management for voip over wi-fi smartphones",
+        "year": 2007,
+        "venue": "Proceedings of the 5th international conference on Mobile systems …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 5th international conference on Mobile systems, applications and services"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.usenix.org/events/mobisys07/full_papers/p179.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:UeHWp8X0CEIC",
+      "expected": {
+        "title": "The energy dashboard: improving the visibility of energy consumption at a campus-wide scale",
+        "year": 2009,
+        "venue": "Proceedings of the First ACM Workshop on Embedded Sensing Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the First ACM Workshop on Embedded Sensing Systems for Energy-Efficiency in Buildings"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://mesl.ucsd.edu/pubs/Agarwal_ACMESS09.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:TQgYirikUcIC",
+      "expected": {
+        "title": "Zonepac: Zonal power estimation and control via hvac metering and occupant feedback",
+        "year": 2013,
+        "venue": "Proceedings of the 5th ACM Workshop on Embedded Systems For Energy-Efficient …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 5th ACM Workshop on Embedded Systems For Energy-Efficient Buildings"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.synergylabs.org/bharath/files/Balaji_BuildSys2013_ZonePAC.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:kNdYIx-mwKoC",
+      "expected": {
+        "title": "Managing plug-loads for demand response within buildings",
+        "year": 2011,
+        "venue": "Proceedings of the Third ACM Workshop on Embedded Sensing Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the Third ACM Workshop on Embedded Sensing Systems for Energy-Efficiency in Buildings"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.synergylabs.org/bharath/files/Weng_BuildSys2011_ManagingPlugLoads.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:c_xDhezhKKUC",
+      "expected": {
+        "title": "Why are they collecting my data? inferring the purposes of network traffic in mobile apps",
+        "year": 2018,
+        "venue": "Proceedings of the ACM on interactive, mobile, wearable and ubiquitous …",
+        "authors": "H Jin, M Liu, K Dodhia, Y Li, G Srivastava, M Fredrikson, Y Agarwal, ..."
+      },
+      "corrected": {
+        "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies",
+        "authors": "Haojian Jin, Minyi Liu, Kevan Dodhia, Yuanchun Li, Gaurav Srivastava, Matthew Fredrikson, Yuvraj Agarwal, Jason I. Hong"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://antprivacy.org/paper.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:M3ejUd6NZC8C",
+      "expected": {
+        "title": "Towards verifying android apps for the absence of {No-Sleep} energy bugs",
+        "year": 2012,
+        "venue": "2012 Workshop on Power-Aware Computing and Systems (HotPower 12)",
+        "authors": "P Vekris, R Jhala, S Lerner, Y Agarwal"
+      },
+      "corrected": {
+        "authors": "Panagiotis Vekris, Ranjit Jhala, Sorin Lerner, Yuvraj Agarwal"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.usenix.org/conference/hotpower12/workshop-program/presentation/vekris",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:R3hNpaxXUhUC",
+      "expected": {
+        "title": "Buildingdepot 2.0: An integrated management system for building analysis and control",
+        "year": 2013,
+        "venue": "Proceedings of the 5th ACM Workshop on Embedded Systems For Energy-Efficient …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 5th ACM Workshop on Embedded Systems For Energy-Efficient Buildings"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.synergylabs.org/yuvraj/docs/Weng_BuildSys2013_BuildingDepot-V2.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:4DMP91E08xMC",
+      "expected": {
+        "title": "Buildingdepot: an extensible and distributed architecture for building data storage, access and sharing",
+        "year": 2012,
+        "venue": "Proceedings of the Fourth ACM Workshop on Embedded Sensing Systems for …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the Fourth ACM Workshop on Embedded Sensing Systems for Energy-Efficiency in Buildings"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.synergylabs.org/yuvraj/docs/Agarwal_BuildSys12_BuildingDepot.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:WwIwg2wKZ0QC",
+      "expected": {
+        "title": "Capture: Centralized library management for heterogeneous {IoT} devices",
+        "year": 2021,
+        "venue": "30th USENIX Security Symposium (USENIX Security 21), 4187-4204",
+        "authors": "H Zhang, A Anilkumar, M Fredrikson, Y Agarwal"
+      },
+      "corrected": {
+        "authors": "Han Zhang, Abhijith Anilkumar, Matt Fredrikson, Yuvraj Agarwal"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.usenix.org/conference/usenixsecurity21/presentation/zhang-han",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:LGlY6t8CeOMC",
+      "expected": {
+        "title": "Scrabble: converting unstructured metadata into brick for many buildings",
+        "year": 2017,
+        "venue": "Proceedings of the 4th ACM International Conference on Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 4th ACM International Conference on Systems for Energy-Efficient Built Environments"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://jbkoh.github.io/pdf/buildsys2017_scrabbleposter.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:hGdtkIFZdKAC",
+      "expected": {
+        "title": "CharIoT: an end-user programming environment for the IoT",
+        "year": 2017,
+        "venue": "Proceedings of the Seventh International Conference on the Internet of …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the Seventh International Conference on the Internet of Things"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://pure.au.dk/portal/en/publications/chariot-an-end-user-programming-environment-for-the-iot",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:JP7YXuLIOvAC",
+      "expected": {
+        "title": "Dynamic data center load response to variability in private and public electricity costs",
+        "year": 2016,
+        "venue": "2016 IEEE International Conference on Smart Grid Communications …"
+      },
+      "corrected": {
+        "venue": "2016 IEEE International Conference on Smart Grid Communications (SmartGridComm)"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.synergylabs.org/publications/7778742/",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:9DLIHnF0jcYC",
+      "expected": {
+        "title": "Vista: spatial data representation for smart buildings",
+        "year": 2020,
+        "venue": "Proceedings of the 7th ACM International Conference on Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 7th ACM International Conference on Systems for Energy-Efficient Buildings, Cities, and Transportation"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://sudershanb.com/assets/publications/Vista_2020.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:m4fbC6XIj1kC",
+      "expected": {
+        "title": "Interactive building metadata normalization",
+        "year": 2019,
+        "venue": "Proceedings of the 6th ACM International Conference on Systems for Energy …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 6th ACM International Conference on Systems for Energy-Efficient Buildings, Cities, and Transportation"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://jbkoh.github.io/publication/plaster_poster/",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:I858iXPj1OkC",
+      "expected": {
+        "title": "Semantic Technologies in Practical Demand Response: An Information Requirement-based Roadmap",
+        "year": 2026,
+        "venue": "Proceedings of the 17th ACM International Conference on Future and …",
+        "authors": "OB Mulayim, AK Prakash, Y Agarwal, M Bergés, M Pritoni, D Supple, ..."
+      },
+      "corrected": {
+        "venue": "Proceedings of the 17th ACM International Conference on Future and Sustainable Energy Systems",
+        "authors": "Ozan Baris Mulayim, Anand Krishnan Prakash, Yuvraj Agarwal, Mario Bergés, Marco Pritoni, Derek Supple, Steve Schaefer, Mitali Shah"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://escholarship.org/uc/item/39z1x0vq",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "H4UeZ2MAAAAJ",
+      "author_pub_id": "H4UeZ2MAAAAJ:SAZ1SQo2q1kC",
+      "expected": {
+        "title": "Controlling Actuation in Central HVAC Systems in Buildings",
+        "year": 2015,
+        "venue": "Proceedings of the 2nd ACM International Conference on Embedded Systems for …"
+      },
+      "corrected": {
+        "venue": "Proceedings of the 2nd ACM International Conference on Embedded Systems for Energy-Efficient Built Environments"
+      },
+      "basis": "Exact saved Scholar owner citation plus source-backed full byline, year, venue and proceedings/article type; correct only the captured truncated fields.",
+      "evidence_url": "https://www.synergylabs.org/bharath/files/Koh_BuildSys2015_BuildingControlEngine.pdf",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:pqnbT2bcN3wC",
+      "expected": {
+        "title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+        "year": 2021,
+        "venue": "Science advances 7 (1), eabd5393",
+        "authors": "DB Larremore, B Wilder, E Lester, S Shehata, JM Burke, JA Hay, ..."
+      },
+      "corrected": {
+        "authors": "Daniel B. Larremore, Bryan Wilder, Evan Lester, Soraya Shehata, James M. Burke, James A. Hay, Milind Tambe, Michael J. Mina, Roy Parker",
+        "venue": "Science Advances 7(1), eabd5393"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/33219112/",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:Wp0gIr-vW9MC",
+      "expected": {
+        "title": "Melding the data-decisions pipeline: Decision-focused learning for combinatorial optimization",
+        "year": 2019,
+        "venue": "Proceedings of the AAAI conference on artificial intelligence 33 (01), 1658-1665",
+        "authors": "B Wilder, B Dilkina, M Tambe"
+      },
+      "corrected": {
+        "authors": "Bryan Wilder, Bistra Dilkina, Milind Tambe",
+        "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 33(01), 1658-1665"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://ojs.aaai.org/index.php/AAAI/article/view/3982",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:-f6ydRqryjwC",
+      "expected": {
+        "title": "SATNet: Bridging deep learning and logical reasoning using a differentiable satisfiability solver",
+        "year": 2019,
+        "venue": "International Conference on Machine Learning",
+        "authors": "PW Wang, PL Donti, B Wilder, Z Kolter"
+      },
+      "corrected": {
+        "authors": "Po-Wei Wang, Priya Donti, Bryan Wilder, Zico Kolter",
+        "venue": "Proceedings of the 36th International Conference on Machine Learning, PMLR 97:6545-6554"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://proceedings.mlr.press/v97/wang19e.html",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:M3NEmzRMIkIC",
+      "expected": {
+        "title": "Learning to complement humans",
+        "year": 2020,
+        "venue": "International Joint Conference on Artificial Intelligence",
+        "authors": "B Wilder, E Horvitz, E Kamar"
+      },
+      "corrected": {
+        "authors": "Bryan Wilder, Eric Horvitz, Ece Kamar",
+        "venue": "IJCAI 2020 main track, 1526-1533"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://ijcai.org/proceedings/2020/212",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:TQgYirikUcIC",
+      "expected": {
+        "title": "Mipaal: Mixed integer program as a layer",
+        "year": 2020,
+        "venue": "Proceedings of the AAAI conference on artificial intelligence 34 (02), 1504-1511",
+        "authors": "A Ferber, B Wilder, B Dilkina, M Tambe"
+      },
+      "corrected": {
+        "authors": "Aaron Ferber, Bryan Wilder, Bistra Dilkina, Milind Tambe",
+        "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 34(02), 1504-1511"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://ojs.aaai.org/index.php/AAAI/article/view/5509",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:hC7cP41nSMkC",
+      "expected": {
+        "title": "Group-fairness in influence maximization",
+        "year": 2019,
+        "venue": "International Joint Conference on Artificial Intelligence",
+        "authors": "A Tsang, B Wilder, E Rice, M Tambe, Y Zick"
+      },
+      "corrected": {
+        "authors": "Alan Tsang, Bryan Wilder, Eric Rice, Milind Tambe, Yair Zick",
+        "venue": "IJCAI 2019 special track, 5997-6005"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://ijcai.org/proceedings/2019/831",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:hFOr9nPyWt4C",
+      "expected": {
+        "title": "End to end learning and optimization on graphs",
+        "year": 2019,
+        "venue": "Advances in Neural Information Processing Systems",
+        "authors": "B Wilder, E Ewing, B Dilkina, M Tambe"
+      },
+      "corrected": {
+        "authors": "Bryan Wilder, Eric Ewing, Bistra Dilkina, Milind Tambe",
+        "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS 2019)"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://papers.nips.cc/paper/2019/hash/8bd39eae38511daad6152e84545e504d-Abstract.html",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:abG-DnoFyZgC",
+      "expected": {
+        "title": "Decision-focused learning without decision-making: Learning locally optimized decision losses",
+        "year": 2022,
+        "venue": "Advances in Neural Information Processing Systems 35, 1320-1332",
+        "authors": "S Shah, K Wang, B Wilder, A Perrault, M Tambe"
+      },
+      "corrected": {
+        "authors": "Sanket Shah, Kai Wang, Bryan Wilder, Andrew Perrault, Milind Tambe",
+        "venue": "Advances in Neural Information Processing Systems 35 (NeurIPS 2022)"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/0904c7edde20d7134a77fc7f9cd86ea2-Abstract-Conference.html",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:dhFuZR0502QC",
+      "expected": {
+        "title": "Maximizing influence in an unknown social network",
+        "year": 2018,
+        "venue": "AAAI Conference on Artificial Intelligence",
+        "authors": "B Wilder, N Immorlica, E Rice, M Tambe"
+      },
+      "corrected": {
+        "authors": "Bryan Wilder, Nicole Immorlica, Eric Rice, Milind Tambe",
+        "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 32(1)"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://ojs.aaai.org/index.php/AAAI/article/view/11585",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:70eg2SAEIzsC",
+      "expected": {
+        "title": "Modeling between-population variation in COVID-19 dynamics in Hubei, Lombardy, and New York City",
+        "year": 2020,
+        "venue": "Proceedings of the National Academy of Sciences 117 (41), 25904-25910",
+        "authors": "B Wilder, M Charpignon, JA Killian, HC Ou, A Mate, S Jabbari, A Perrault, ..."
+      },
+      "corrected": {
+        "authors": "Bryan Wilder, Marie Charpignon, Jackson A. Killian, Han-Ching Ou, Aditya Mate, Shahin Jabbari, Andrew Perrault, Angel N. Desai, Milind Tambe, Maimuna S. Majumder",
+        "venue": "Proceedings of the National Academy of Sciences, 2020"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7568285/",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "dQ0dT2sAAAAJ",
+      "author_pub_id": "dQ0dT2sAAAAJ:eQOLeE2rZwMC",
+      "expected": {
+        "title": "Inferring individual-level processes from population-level patterns in cultural evolution",
+        "year": 2017,
+        "venue": "Royal Society Open Science 4 (9), 170949",
+        "authors": "A Kandler, B Wilder, L Fortunato"
+      },
+      "corrected": {
+        "authors": "Anne Kandler, Bryan Wilder, Laura Fortunato",
+        "venue": "Royal Society Open Science 4(9), 170949"
+      },
+      "basis": "Reviewed exact publisher/proceedings source supplies full credited byline and venue; correct only captured display fields. Saved owner-linked citation identity, title and year guarded; known DOI/type transported in reviewed context.",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5627126/",
+      "verified_at": "2026-11-03"
+    },
+    {
+      "scholar_id": "YB8_6gkAAAAJ",
+      "author_pub_id": "YB8_6gkAAAAJ:u-x6o8ySG0sC",
+      "expected": {
+        "title": "A framework for robust subspace learning",
+        "year": 2003,
+        "venue": "International Journal of Computer Vision 54 (1), 117-142",
+        "authors": "F De La Torre, MJ Black"
+      },
+      "corrected": {
+        "authors": "Fernando De la Torre, Michael J. Black"
+      },
+      "basis": "Official exact DOI deposit supplies full credited byline. Guard captured title, year, venue and author display; DOI and type transported in reviewed context.",
+      "evidence_url": "https://api.crossref.org/works/10.1023/a%3A1023709501986",
+      "verified_at": "2026-11-08"
+    },
+    {
+      "scholar_id": "YB8_6gkAAAAJ",
+      "author_pub_id": "YB8_6gkAAAAJ:tzM49s52ZIMC",
+      "expected": {
+        "title": "Driver gaze tracking and eyes off the road detection system",
+        "year": 2015,
+        "venue": "IEEE Transactions on Intelligent Transportation Systems 16 (4), 2014-2027",
+        "authors": "F Vicente, Z Huang, X Xiong, F De la Torre, W Zhang, D Levi"
+      },
+      "corrected": {
+        "authors": "Francisco Vicente, Zehua Huang, Xuehan Xiong, Fernando De la Torre, Wende Zhang, Dan Levi"
+      },
+      "basis": "Official exact DOI deposit supplies full credited byline. Guard captured title, year, venue and author display; DOI and type transported in reviewed context.",
+      "evidence_url": "https://api.crossref.org/works/10.1109/tits.2015.2396031",
+      "verified_at": "2026-11-08"
+    },
+    {
+      "scholar_id": "YB8_6gkAAAAJ",
+      "author_pub_id": "YB8_6gkAAAAJ:Br1UauaknNIC",
+      "expected": {
+        "title": "Meshtalk: 3d face animation from speech using cross-modality disentanglement",
+        "year": 2021,
+        "venue": "2021 IEEE/CVF International Conference on Computer Vision (ICCV), 1153-1162",
+        "authors": "A Richard, M Zollhöfer, Y Wen, F De la Torre, Y Sheikh"
+      },
+      "corrected": {
+        "authors": "Alexander Richard, Michael Zollhofer, Yandong Wen, Fernando de la Torre, Yaser Sheikh"
+      },
+      "basis": "Official exact DOI deposit supplies full credited byline. Guard captured title, year, venue and author display; DOI and type transported in reviewed context.",
+      "evidence_url": "https://api.crossref.org/works/10.1109/iccv48922.2021.00121",
+      "verified_at": "2026-11-08"
+    },
+    {
+      "scholar_id": "YB8_6gkAAAAJ",
+      "author_pub_id": "YB8_6gkAAAAJ:LkGwnXOMwfcC",
+      "expected": {
+        "title": "Optimal feature selection for support vector machines",
+        "year": 2010,
+        "venue": "Pattern recognition 43 (3), 584-591",
+        "authors": "MH Nguyen, F de la Torre"
+      },
+      "corrected": {
+        "authors": "Minh Hoai Nguyen, Fernando de la Torre"
+      },
+      "basis": "Official exact DOI deposit supplies full credited byline. Guard captured title, year, venue and author display; DOI and type transported in reviewed context.",
+      "evidence_url": "https://api.crossref.org/works/10.1016/j.patcog.2009.09.003",
+      "verified_at": "2026-11-08"
+    },
+    {
+      "scholar_id": "YB8_6gkAAAAJ",
+      "author_pub_id": "YB8_6gkAAAAJ:isC4tDSrTZIC",
+      "expected": {
+        "title": "Joint segmentation and classification of human actions in video",
+        "year": 2011,
+        "venue": "CVPR 2011, 3265-3272",
+        "authors": "M Hoai, ZZ Lan, F De la Torre"
+      },
+      "corrected": {
+        "authors": "Minh Hoai, Zhen-Zhong Lan, Fernando De la Torre"
+      },
+      "basis": "Official exact DOI deposit supplies full credited byline. Guard captured title, year, venue and author display; DOI and type transported in reviewed context.",
+      "evidence_url": "https://api.crossref.org/works/10.1109/cvpr.2011.5995470",
+      "verified_at": "2026-11-08"
+    },
+    {
+      "scholar_id": "g4Au-T0AAAAJ",
+      "author_pub_id": "g4Au-T0AAAAJ:Tyk-4Ss8FVUC",
+      "expected": {
+        "title": "Improving WebIDE through Delightful Design and Gamification",
+        "year": 2013,
+        "venue": "California Polytechnic State University",
+        "authors": "M Hilton"
+      },
+      "corrected": {
+        "authors": "Michael Hilton"
+      },
+      "basis": "Official publisher/Crossref evidence supplies the full credited byline and, where Scholar is blank, the publication year.",
+      "evidence_url": "https://digitalcommons.calpoly.edu/theses/931/",
+      "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "g4Au-T0AAAAJ",
+      "author_pub_id": "g4Au-T0AAAAJ:u9iWguZQMMsC",
+      "expected": {
+        "title": "The ICSE 2026 Shadow PC: Training the Next Generation of Reviewers Through Deliberate Practice",
+        "year": 2026,
+        "venue": "ACM SIGSOFT Software Engineering Notes 51 (4), 40-46",
+        "authors": "C Kästner, M Hilton, J Bell, F Gomes de Oliveira Neto"
+      },
+      "corrected": {
+        "authors": "Christian Kästner, Michael Hilton, Jonathan Bell, Francisco Gomes de Oliveira Neto"
+      },
+      "basis": "Official publisher/Crossref evidence supplies the full credited byline and, where Scholar is blank, the publication year.",
+      "evidence_url": "https://doi.org/10.1145/3844691.3844701",
+      "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "g4Au-T0AAAAJ",
+      "author_pub_id": "g4Au-T0AAAAJ:WbkHhVStYXYC",
+      "expected": {
+        "title": "FlakeFighters: A Pytest Plugin to Detect Flaky Test Failures",
+        "year": 2026,
+        "venue": "Proceedings of the 41st IEEE/ACM International Conference on Automated …",
+        "authors": "M Foster, O Parry, M Hilton, GM Kapfhammer, P McMinn"
+      },
+      "corrected": {
+        "authors": "Michael Foster, Owain Parry, Michael Hilton, Gregory M. Kapfhammer, Phil McMinn"
+      },
+      "basis": "Official publisher/Crossref evidence supplies the full credited byline and, where Scholar is blank, the publication year.",
+      "evidence_url": "https://doi.org/10.1145/3832783.3834641",
+      "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "g4Au-T0AAAAJ",
+      "author_pub_id": "g4Au-T0AAAAJ:a0OBvERweLwC",
+      "expected": {
+        "title": "Best Practices for Hiring of Teaching Track Faculty Members",
+        "year": 2024,
+        "venue": "Proceedings of the 2024 on ACM Virtual Global Computing Education Conference …",
+        "authors": "J Campbell, P Conrad, V Dean, GL Herman, M Hilton"
+      },
+      "corrected": {
+        "authors": "Jennifer Campbell, Phill Conrad, Victoria Dean, Geoffrey L. Herman, Michael Hilton"
+      },
+      "basis": "Official publisher/Crossref evidence supplies the full credited byline and, where Scholar is blank, the publication year.",
+      "evidence_url": "https://doi.org/10.1145/3649409.3691075",
+      "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "g4Au-T0AAAAJ",
+      "author_pub_id": "g4Au-T0AAAAJ:_xSYboBqXhAC",
+      "expected": {
+        "title": "Secure and Useful Models are Reasonable: Aligning Code Models via Utility-Preserving Reasoning",
+        "year": null,
+        "venue": "",
+        "authors": "A Naik, A Xie, A Rao, A Agarwal, S Gandhi, M Hilton, C Rosé, ..."
+      },
+      "corrected": {
+        "authors": "Atharva Naik, Alex Xie, Abhinav Rao, Anmol Agarwal, Shubham Gandhi, Michael Hilton, Carolyn Rosé",
+        "year": 2025
+      },
+      "basis": "Official publisher/Crossref evidence supplies the full credited byline and, where Scholar is blank, the publication year.",
+      "evidence_url": "https://www.amazon.science/nova-ai-challenge/proceedings/secure-and-useful-models-are-reasonable-aligning-code-models-via-utility-preserving-reasoning",
+      "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "g4Au-T0AAAAJ",
+      "author_pub_id": "g4Au-T0AAAAJ:NaGl4SEjCO4C",
+      "expected": {
+        "title": "DREE 2022",
+        "year": null,
+        "venue": "",
+        "authors": "J Bell, M Hilton, D Hou, DC Shepherd, F Fronchetti"
+      },
+      "corrected": {
+        "title": "Proceedings of the First International Workshop on Designing and Running Project-Based Courses in Software Engineering Education",
+        "venue": "Proceedings of the First International Workshop on Designing and Running Project-Based Courses in Software Engineering Education (DREE 2022)",
+        "authors": "Jonathan Bell, Michael Hilton, Daqing Hou, David C. Shepherd, Felipe Fronchetti",
+        "year": 2022
+      },
+      "basis": "Official publisher/Crossref evidence supplies the full credited byline and, where Scholar is blank, the publication year.",
+      "evidence_url": "https://doi.org/10.1145/3524487",
+      "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "wkC9xHMAAAAJ",
+      "author_pub_id": "wkC9xHMAAAAJ:aqlVkmm33-oC",
+      "expected": {
+        "title": "Recovering the temporal structure of natural gesture",
+        "year": 1996,
+        "venue": "Proceedings of the Second International Conference on Automatic Face and …",
+        "authors": "AD Wilson, AF Bobick, J Cassell"
+      },
+      "corrected": {
+        "authors": "Andrew D. Wilson, Aaron F. Bobick, Justine Cassell",
+        "venue": "Proceedings of the Second International Conference on Automatic Face and Gesture Recognition"
+      },
+      "basis": "Microsoft Research supplies the full credited byline and complete IEEE conference venue for the exact title/year; DOI transported in reviewed context.",
+      "evidence_url": "https://www.microsoft.com/en-us/research/publication/recovering-temporal-structure-natural-gesture/",
+      "verified_at": "2026-11-15"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:738O_yMBCRsC",
+      "expected": {
+        "title": "Pac-learning recursive logic programs: Negative results",
+        "year": 1994,
+        "venue": "Journal of Artificial Intelligence Research 2, 541-573",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "year": 1995
+      },
+      "basis": "The JAIR masthead dates publication to May 1995 and submission to 1994. The deposited DOI identifies the same article, volume 2, pages 541–573.",
+      "evidence_url": "https://www.cs.cmu.edu/afs/cs/project/jair/pub/volume2/cohen95b.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:Tiz5es2fbqcC",
+      "expected": {
+        "title": "A structured wrapper induction system for extracting information from semi-structured documents",
+        "year": 2001,
+        "venue": "IJCAI-2001 Workshop on Adaptive Text Extraction and Mining",
+        "authors": "W Cohen"
+      },
+      "corrected": {
+        "authors": "Lee S. Jensen, William W. Cohen"
+      },
+      "basis": "Cohen's bibliographic record and the two authors' later chapter both credit Jensen and Cohen for the 2001 workshop paper. The captured byline omits Jensen. The later chapter cites the workshop paper in Jensen–Cohen order.",
+      "evidence_url": "https://www.cs.cmu.edu/~wcohen/postscript/ws-chap-2002.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:QIV2ME_5wuYC",
+      "expected": {
+        "title": "A computational model of how learner errors arise from weak prior knowledge",
+        "year": 2009,
+        "venue": "Proceedings of the Annual Conference of the Cognitive Science Society …",
+        "authors": "A Lee, WW Cohen, KR Koedinger"
+      },
+      "corrected": {
+        "authors": "Noboru Matsuda, Andrew Lee, William W. Cohen, Kenneth R. Koedinger"
+      },
+      "basis": "The published paper's first page credits Matsuda, Lee, Cohen, and Koedinger. The captured citation omits first author Noboru Matsuda.",
+      "evidence_url": "https://escholarship.org/content/qt08k9t92c/qt08k9t92c.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:blZQ8lPX3m0C",
+      "expected": {
+        "title": "Glomo: Unsupervised learning of transferable relational graphs",
+        "year": 2018,
+        "venue": "Advances in Neural Information Processing Systems 31",
+        "authors": "Z Yang, J Zhao, B Dhingra, K He, WW Cohen, RR Salakhutdinov, ..."
+      },
+      "corrected": {
+        "authors": "Zhilin Yang, Jake (Junbo) Zhao, Bhuwan Dhingra, Kaiming He, William W. Cohen, Ruslan Salakhutdinov, Yann LeCun"
+      },
+      "basis": "The camera-ready NeurIPS paper credits these seven authors in this order. The capture truncates the byline before Yann LeCun.",
+      "evidence_url": "https://proceedings.neurips.cc/paper_files/paper/2018/file/5dbc8390f17e019d300d5a162c3ce3bc-Paper.pdf",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:d1QmopYJ1igC",
+      "expected": {
+        "title": "Reprogramming Cells",
+        "year": 2007,
+        "venue": "A Computer Scientist's Guide to Cell Biology: A travelogue from a stranger …",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "venue": "A Computer Scientist's Guide to Cell Biology, pp. 59–69"
+      },
+      "basis": "Springer's first-edition table of contents gives the complete container title and chapter page range. The captured venue is truncated.",
+      "evidence_url": "https://link.springer.com/book/10.1007/978-0-387-48278-1",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:KgQn5aR88cEC",
+      "expected": {
+        "title": "Other Ways to Use Biology for Biological Experiments",
+        "year": 2007,
+        "venue": "A Computer Scientist's Guide to Cell Biology: A travelogue from a stranger …",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "venue": "A Computer Scientist's Guide to Cell Biology, pp. 71–81"
+      },
+      "basis": "Springer's first-edition table of contents gives the complete container title and chapter page range. The captured venue is truncated.",
+      "evidence_url": "https://link.springer.com/book/10.1007/978-0-387-48278-1",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8ys-38kAAAAJ",
+      "author_pub_id": "8ys-38kAAAAJ:gKLIUvgTho8C",
+      "expected": {
+        "title": "The Complexity of Living Things",
+        "year": 2007,
+        "venue": "A Computer Scientist's Guide to Cell Biology: A travelogue from a stranger …",
+        "authors": "WW Cohen"
+      },
+      "corrected": {
+        "venue": "A Computer Scientist's Guide to Cell Biology, pp. 19–36"
+      },
+      "basis": "Springer's first-edition table of contents gives the complete container title and chapter page range. The captured venue is truncated.",
+      "evidence_url": "https://link.springer.com/book/10.1007/978-0-387-48278-1",
+      "verified_at": "2026-11-28"
+    }
+  ]
+}

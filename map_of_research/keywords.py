@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import math
 import re
 from collections import Counter
 from typing import Any
+from urllib.parse import urlparse
 
+from .doi_aliases import ReviewedDoiAlias, _short_title_evidence_matches
 from .topic_labels import (
     TOPIC_LABEL_REVIEW_VERSION,
     apply_reviewed_labels,
     review_catalog,
 )
 
-KEYWORD_MODEL_VERSION = "hierarchical-visible-tsne-kmeans-ctfidf-reviewed-v4"
-REGION_AUDIT_VERSION = "low-information-semantic-region-v1"
+KEYWORD_MODEL_VERSION = "hierarchical-visible-tsne-kmeans-ctfidf-reviewed-v6"
+REGION_AUDIT_VERSION = "low-information-semantic-region-v3"
 DEFAULT_KEYWORD_COUNT = 30
 DEFAULT_DETAIL_KEYWORD_COUNT = 120
 MINIMUM_DETAIL_CLUSTER_SIZE = 50
@@ -24,6 +27,7 @@ MINIMUM_MISSING_YEAR_FRACTION = 0.15
 MINIMUM_UNCITED_FRACTION = 0.50
 MINIMUM_SHORT_TITLE_FRACTION = 0.30
 SHORT_TITLE_LENGTH = 30
+MINIMUM_DOCUMENTED_TITLE_WORDS = 5
 MINIMUM_CLUSTER_SUPPORT = 2
 MINIMUM_CLUSTER_COVERAGE = 0.01
 MINIMUM_EXTENSION_SUPPORT_RATIO = 0.65
@@ -315,13 +319,207 @@ def _merge_small_clusters(
     return numpy.asarray([remapping[int(label)] for label in merged], dtype=int)
 
 
-def exclude_low_information_regions(works: Any) -> Any:
+def _has_source_url(value: Any) -> bool:
+    if isinstance(value, str):
+        return bool(value.strip())
+    if hasattr(value, "tolist"):
+        value = value.tolist()
+    if not isinstance(value, (list, tuple)):
+        return False
+    return any(isinstance(url, str) and bool(url.strip()) for url in value)
+
+
+def _has_verified_native_source(row: Any) -> bool:
+    """Accept a dated primary-source record with a stable native identifier."""
+
+    source_types = row["source_types"]
+    native_ids = row["source_native_ids"]
+    verification_urls = row["source_verification_urls"]
+    if (
+        not isinstance(source_types, (list, tuple))
+        or not isinstance(native_ids, (list, tuple))
+        or not isinstance(verification_urls, (list, tuple))
+    ):
+        return False
+    if "curated_verified" not in source_types or not any(
+        isinstance(identifier, str)
+        and re.fullmatch(r"[a-z][a-z0-9-]*:[a-z0-9][a-z0-9._:/-]*", identifier)
+        for identifier in native_ids
+    ):
+        return False
+    try:
+        dt.date.fromisoformat(str(row["source_verified_at"]))
+    except ValueError:
+        return False
+    return any(
+        isinstance(url, str)
+        and (parsed := urlparse(url)).scheme == "https"
+        and bool(parsed.netloc)
+        for url in verification_urls
+    )
+
+
+def _reviewed_short_title_alias_matches(
+    row: Any,
+    aliases: dict[tuple[str, str], ReviewedDoiAlias],
+) -> bool:
+    """Apply a dated DOI review to its exact canonical Scholar work only."""
+
+    try:
+        year = int(row["year"])
+    except (TypeError, ValueError, OverflowError):
+        return False
+    if row["year"] != year:
+        return False
+    author_pub_ids = row.get("author_pub_ids")
+    scholar_ids = row.get("scholar_ids")
+    source_types = row.get("source_types")
+    verification_urls = row.get("source_verification_urls")
+    if any(
+        not isinstance(value, (list, tuple))
+        for value in (author_pub_ids, scholar_ids, source_types, verification_urls)
+    ):
+        return False
+    if "scholar" not in source_types:
+        return False
+    try:
+        verified_at = dt.date.fromisoformat(str(row.get("source_verified_at")))
+    except ValueError:
+        return False
+    for (scholar_id, author_pub_id), alias in aliases.items():
+        if (
+            alias.allow_short_title_region_override
+            and scholar_id in scholar_ids
+            and author_pub_id in author_pub_ids
+            and str(row["doi"]).casefold() == alias.doi
+            and str(row["title"]).strip().casefold() == alias.observed_title.casefold()
+            and year == alias.observed_year
+            and verified_at >= dt.date.fromisoformat(alias.verified_at)
+            and _short_title_evidence_matches(
+                alias.doi, alias.evidence_urls, verification_urls
+            )
+        ):
+            return True
+    return False
+
+
+REVIEWED_CHEM_AGU_PRESENTATIONS = {
+    "ILambBMAAAAJ:eflP2zaiRacC": (
+        "Old OA Never Die, They Just Fade Away",
+        2009,
+        "https://www.unols.org/sites/default/files/AGU_FM09_Scientific_Program.pdf",
+    ),
+    "ILambBMAAAAJ:r_AWSJRzSzQC": (
+        "The Lunatic is in the Grass",
+        2012,
+        "https://higherlogicdownload.s3.amazonaws.com/AGU/9e00c8ae-3b13-4947-9680-d0e3ffee4e16/UploadedImages/Atmospheric_Sciences_Newsletters/ASnewsletterVol6No4.pdf",
+    ),
+}
+
+
+def _reviewed_chem_presentation_matches(row: Any) -> bool:
+    """Keep only the two source-backed AGU presentations reviewed for Chemistry."""
+
+    if row.get("publication_type") != "conference_presentation":
+        return False
+    author_pub_ids = row.get("author_pub_ids")
+    evidence_urls = row.get("context_evidence_urls")
+    if not isinstance(author_pub_ids, (list, tuple)) or not isinstance(
+        evidence_urls, (list, tuple)
+    ):
+        return False
+    for author_pub_id, (
+        title,
+        year,
+        evidence_url,
+    ) in REVIEWED_CHEM_AGU_PRESENTATIONS.items():
+        if (
+            author_pub_ids == [author_pub_id]
+            and row.get("title") == title
+            and row.get("year") == year
+            and evidence_urls == [evidence_url]
+        ):
+            return True
+    return False
+
+
+def _documented_work_mask(
+    region: Any,
+    *,
+    doi_aliases: dict[tuple[str, str], ReviewedDoiAlias] | None = None,
+) -> Any:
+    """Find independently identifiable papers inside an otherwise weak region."""
+
+    import pandas
+
+    fields = {"doi", "year", "title", "authors", "venue", "source_urls"}
+    if not fields.issubset(region.columns):
+        return pandas.Series(False, index=region.index)
+    titles = region["title"].fillna("").astype(str).str.strip()
+    has_doi = region["doi"].fillna("").astype(str).str.match(r"^10\.\d{4,9}/\S+$")
+    has_verified_native_source = pandas.Series(False, index=region.index)
+    native_fields = {
+        "source_types",
+        "source_native_ids",
+        "source_verified_at",
+        "source_verification_urls",
+    }
+    if native_fields.issubset(region.columns):
+        has_verified_native_source = region.apply(_has_verified_native_source, axis=1)
+    has_reviewed_short_title = pandas.Series(False, index=region.index)
+    short_title_aliases = {
+        key: alias
+        for key, alias in (doi_aliases or {}).items()
+        if alias.allow_short_title_region_override
+    }
+    if short_title_aliases:
+        has_reviewed_short_title = region.apply(
+            _reviewed_short_title_alias_matches,
+            axis=1,
+            aliases=short_title_aliases,
+        )
+    has_reviewed_chem_presentation = pandas.Series(False, index=region.index)
+    if {"publication_type", "author_pub_ids", "context_evidence_urls"}.issubset(
+        region.columns
+    ):
+        has_reviewed_chem_presentation = region.apply(
+            _reviewed_chem_presentation_matches, axis=1
+        )
+    word_count = titles.str.split().str.len()
+    return (
+        (
+            (
+                (has_doi & word_count.ge(MINIMUM_DOCUMENTED_TITLE_WORDS))
+                | (has_verified_native_source & word_count.ge(4))
+            )
+            & titles.str.len().ge(SHORT_TITLE_LENGTH)
+            | has_reviewed_short_title
+        )
+        | has_reviewed_chem_presentation
+    ) & (
+        region["year"].notna()
+        & region["authors"].fillna("").astype(str).str.strip().ne("")
+        & region["venue"].fillna("").astype(str).str.strip().ne("")
+        & region["source_urls"].apply(_has_source_url)
+    )
+
+
+def exclude_low_information_regions(
+    works: Any,
+    *,
+    doi_aliases: dict[tuple[str, str], ReviewedDoiAlias] | None = None,
+    pending_placement_review_work_ids: frozenset[str] = frozenset(),
+) -> Any:
     """Withhold only large regions that fail several independent quality checks.
 
     The preliminary detailed topics expose diffuse catch-all regions that title-level
     rules cannot identify safely. A region is excluded only when it is simultaneously
     incoherent in embedding space, citation-poor, metadata-poor, and dominated by
-    short titles. Every row and its audit reason remain in the published dataset.
+    short titles. Individually documented papers remain visible even in such a
+    region when they have a DOI or a verified native source identifier; weaker
+    rows retain the region exclusion reason in the dataset. Exact new generic
+    source observations in an additive all-held placement review remain
+    candidates for that review; the later placement gate holds them off-map.
     """
 
     import numpy
@@ -330,6 +528,21 @@ def exclude_low_information_regions(works: Any) -> Any:
     output = works.copy()
     output["map_region_audit_version"] = REGION_AUDIT_VERSION
     output["map_region_outlier"] = False
+    output["map_region_documented_override"] = False
+    if pending_placement_review_work_ids:
+        if "work_id" not in output:
+            raise ValueError("Pending placement region review lacks work IDs")
+        if len(set(output["work_id"].astype(str))) != len(output):
+            raise ValueError("Pending placement region review has duplicate work IDs")
+        protected_rows = (
+            output["work_id"].astype(str).isin(pending_placement_review_work_ids)
+        )
+        if (
+            set(pending_placement_review_work_ids)
+            - set(output.loc[protected_rows, "work_id"].astype(str))
+            or not output.loc[protected_rows, "map_eligible"].all()
+        ):
+            raise ValueError("Pending placement region review has ineligible work IDs")
     included_mask = output["map_eligible"] & output["detail_keyword_id"].ne("")
     for _, region in output.loc[included_mask].groupby(
         "detail_keyword_id",
@@ -361,7 +574,14 @@ def exclude_low_information_regions(works: Any) -> Any:
         )
         if not should_exclude:
             continue
-        indices = region.index
+        documented = _documented_work_mask(region, doi_aliases=doi_aliases)
+        output.loc[region.index[documented], "map_region_documented_override"] = True
+        protected = (
+            region["work_id"].astype(str).isin(pending_placement_review_work_ids)
+            if pending_placement_review_work_ids
+            else pandas.Series(False, index=region.index)
+        )
+        indices = region.index[~documented & ~protected]
         output.loc[indices, "map_eligible"] = False
         output.loc[indices, "map_region_outlier"] = True
         output.loc[indices, "map_exclusion_reasons"] = output.loc[
@@ -371,6 +591,18 @@ def exclude_low_information_regions(works: Any) -> Any:
             lambda reasons: list(dict.fromkeys([*reasons, "low_information_region"]))
         )
     return output
+
+
+def _fit_topic_clusters(coordinates: Any, count: int, seed: int) -> Any:
+    """Keep native reductions stable while fitting a seeded topic partition."""
+
+    from sklearn.cluster import KMeans
+    from threadpoolctl import threadpool_limits
+
+    with threadpool_limits(limits=1):
+        return KMeans(n_clusters=count, n_init=10, random_state=seed).fit_predict(
+            coordinates
+        )
 
 
 def add_publication_keywords(
@@ -383,7 +615,6 @@ def add_publication_keywords(
     """Assign broad and detailed visible-region keywords without dropping works."""
 
     import numpy
-    from sklearn.cluster import KMeans
 
     if keyword_count < 1:
         raise ValueError("keyword_count must be positive")
@@ -421,11 +652,7 @@ def add_publication_keywords(
     if cluster_count == 1:
         labels = numpy.zeros(len(included), dtype=int)
     else:
-        labels = KMeans(
-            n_clusters=cluster_count,
-            n_init=10,
-            random_state=RANDOM_STATE,
-        ).fit_predict(coordinates)
+        labels = _fit_topic_clusters(coordinates, cluster_count, RANDOM_STATE)
 
     titles = [str(value) for value in included["title"]]
     extracted_labels_by_cluster = _cluster_keywords(
@@ -470,11 +697,9 @@ def add_publication_keywords(
         if allocation == 1:
             local_labels = numpy.zeros(len(positions), dtype=int)
         else:
-            local_labels = KMeans(
-                n_clusters=allocation,
-                n_init=10,
-                random_state=RANDOM_STATE + cluster_id + 1,
-            ).fit_predict(cluster_coordinates)
+            local_labels = _fit_topic_clusters(
+                cluster_coordinates, allocation, RANDOM_STATE + cluster_id + 1
+            )
             local_labels = _merge_small_clusters(
                 cluster_coordinates,
                 local_labels,

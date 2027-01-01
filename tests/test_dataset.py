@@ -1,3 +1,7 @@
+import json
+import os
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import numpy
@@ -6,8 +10,278 @@ import pytest
 
 import map_of_research.dataset as dataset
 from map_of_research.dataset import build_dataset_tables
+from map_of_research.doi_aliases import (
+    DEFAULT_DOI_ALIASES_PATH,
+    load_doi_aliases,
+    validate_doi_aliases,
+)
 from map_of_research.registry import load_registry
 from tests.registry_helpers import write_registry
+
+
+@pytest.mark.parametrize("include_published_version", [False, True])
+def test_reviewed_preprint_alias_keeps_scholar_source_and_one_work(
+    tmp_path, include_published_version
+) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {
+                "person_id": "person-walkington",
+                "display_name": "Noel J. Walkington",
+                "scholar_id": "CGSMDGwAAAAJ",
+            }
+        ],
+        memberships=[
+            {
+                "person_id": "person-walkington",
+                "department_id": "math",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://www.cmu.edu/math/people/faculty/walkington.html",
+                "verified_at": "2026-10-24",
+            }
+        ],
+        departments=[
+            {
+                "department_id": "math",
+                "school_id": "mcs",
+                "title": "Mathematical Sciences",
+                "directory_url": "https://www.cmu.edu/math/people/faculty/index.html",
+            }
+        ],
+        schools=[
+            {
+                "school_id": "mcs",
+                "title": "Mellon College of Science",
+                "directory_url": "https://www.cmu.edu/mcs/",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    alias = next(iter(load_doi_aliases(DEFAULT_DOI_ALIASES_PATH).values()))
+    base = {
+        "person_id": "person-walkington",
+        "display_name": "Noel J. Walkington",
+        "faculty": "Noel J. Walkington",
+        "department_ids": ["math"],
+        "memberships": [{"department_id": "math", "included": True}],
+        "title": alias.observed_title,
+        "authors": "GL Miller, NJ Walkington, AL Wang",
+        "citation_count": 6,
+        "embedding": [0.0, 1.0],
+        "external_coauthors": [],
+        "source_verified_at": "",
+        "source_verification_urls": [],
+    }
+    scholar = {
+        **base,
+        "source_type": "scholar",
+        "scholar_id": "CGSMDGwAAAAJ",
+        "author_pub_id": "CGSMDGwAAAAJ:SP6oXDckpogC",
+        "year": 2018,
+        "venue": "arXiv preprint arXiv:1812.02841, 2018",
+        "citation": "arXiv preprint arXiv:1812.02841, 2018",
+        "source_url": "https://scholar.google.com/citations?user=CGSMDGwAAAAJ",
+        "source_record_json": '{"pub_year":"2018"}',
+        "source_doi": "",
+        "fetched_at_utc": "2026-10-24T23:00:00+00:00",
+    }
+    rows = [scholar]
+    if include_published_version:
+        rows.append(
+            {
+                **base,
+                "source_type": "curated_verified",
+                "scholar_id": "",
+                "author_pub_id": "curated-doi:person-walkington:" + alias.doi,
+                "year": 2019,
+                "venue": "LIPIcs APPROX/RANDOM 2019",
+                "citation": "LIPIcs 145, article 8 (2019)",
+                "source_url": alias.evidence_urls[1],
+                "source_record_json": "{}",
+                "source_doi": alias.doi,
+                "source_verified_at": alias.verified_at,
+                "source_verification_urls": [alias.evidence_urls[1]],
+                "fetched_at_utc": "",
+            }
+        )
+    observations = pandas.DataFrame(rows)
+    tables = build_dataset_tables(
+        observations,
+        registry,
+        {},
+        {("CGSMDGwAAAAJ", "CGSMDGwAAAAJ:SP6oXDckpogC"): alias},
+    )
+    assert len(tables["profile_publications"]) == len(rows)
+    assert len(tables["works"]) == 1
+    assert len(tables["authorships"]) == len(rows)
+    assert tables["works"].iloc[0]["doi"] == alias.doi
+    assert tables["works"].iloc[0]["year"] == 2018
+    assert set(tables["works"].iloc[0]["source_verification_urls"]) == set(
+        alias.evidence_urls
+    )
+    normalized = tables["profile_publications"].iloc[0]
+    assert normalized["work_match_method"] == "reviewed_version_alias"
+    assert normalized["source_record_json"] == scholar["source_record_json"]
+    assert normalized["year"] == scholar["year"]
+    assert normalized["source_doi"] == ""
+    assert observations.iloc[0]["source_verified_at"] == ""
+
+
+@pytest.mark.parametrize(
+    ("scholar_id", "preprint_id", "published_id", "published_year"),
+    [
+        ("FmZaK1wAAAAJ", "roLk4NBRz8UC", "f2IySw72cVMC", 2015),
+        ("tWQsy4UAAAAJ", "nb7KW1ujOQ8C", "GnPB-g6toBAC", 2020),
+        ("FmZaK1wAAAAJ", "zA6iFVUQeVQC", "bFI3QPDXJZMC", 2015),
+        ("cAiedtsAAAAJ", "7PzlFSSx8tAC", "dhFuZR0502QC", 2023),
+        ("SHxT0AEAAAAJ", "pyW8ca7W8N0C", "g5m5HwL7SMYC", 2024),
+    ],
+)
+def test_reviewed_scholar_versions_retain_two_rows_and_one_published_work(
+    tmp_path, scholar_id, preprint_id, published_id, published_year
+) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {
+                "person_id": "person-math",
+                "display_name": "Math Person",
+                "scholar_id": scholar_id,
+            }
+        ],
+        memberships=[
+            {
+                "person_id": "person-math",
+                "department_id": "math",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://www.cmu.edu/math/people/faculty/index.html",
+                "verified_at": "2026-10-25",
+            }
+        ],
+        departments=[
+            {
+                "department_id": "math",
+                "school_id": "mcs",
+                "title": "Mathematical Sciences",
+                "directory_url": "https://www.cmu.edu/math/people/faculty/index.html",
+            }
+        ],
+        schools=[
+            {
+                "school_id": "mcs",
+                "title": "Mellon College of Science",
+                "directory_url": "https://www.cmu.edu/mcs/",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    all_aliases = load_doi_aliases(DEFAULT_DOI_ALIASES_PATH)
+    keys = [
+        (scholar_id, f"{scholar_id}:{pub_id}") for pub_id in (preprint_id, published_id)
+    ]
+    aliases = {key: all_aliases[key] for key in keys}
+    base = {
+        "person_id": "person-math",
+        "display_name": "Math Person",
+        "faculty": "Math Person",
+        "department_ids": ["math"],
+        "memberships": [{"department_id": "math", "included": True}],
+        "authors": "Math Person and collaborators",
+        "citation_count": 5,
+        "embedding": [0.0, 1.0],
+        "external_coauthors": [],
+        "source_type": "scholar",
+        "scholar_id": scholar_id,
+        "source_url": f"https://scholar.google.com/citations?user={scholar_id}",
+        "source_record_json": "{}",
+        "source_doi": "",
+        "source_verified_at": "",
+        "source_verification_urls": [],
+        "fetched_at_utc": "2026-10-24T23:00:00+00:00",
+    }
+    preprint = aliases[keys[0]]
+    published = aliases[keys[1]]
+    observations = pandas.DataFrame(
+        [
+            {
+                **base,
+                "author_pub_id": keys[0][1],
+                "title": preprint.observed_title,
+                "year": preprint.observed_year,
+                "venue": "arXiv preprint",
+                "citation": "arXiv preprint",
+            },
+            {
+                **base,
+                "author_pub_id": keys[1][1],
+                "title": published.observed_title,
+                "year": published.observed_year,
+                "venue": "Published journal",
+                "citation": "Published journal",
+            },
+        ]
+    )
+    validation_frame = observations[
+        ["source_type", "scholar_id", "author_pub_id", "title", "year", "source_doi"]
+    ]
+    validate_doi_aliases(validation_frame, aliases, {})
+    tables = build_dataset_tables(observations, registry, {}, aliases)
+    normalized = tables["profile_publications"]
+    assert len(normalized) == 2
+    assert normalized["work_id"].nunique() == 1
+    assert normalized["year"].tolist() == [
+        preprint.observed_year,
+        published_year,
+    ]
+    assert normalized["source_doi"].tolist() == ["", ""]
+    assert len(tables["authorships"]) == 2
+    work = tables["works"].iloc[0]
+    assert work["doi"] == published.doi
+    assert work["year"] == published_year
+    assert work["venue"] == "Published journal"
+    assert set(work["author_pub_ids"]) == {key[1] for key in keys}
+    assert set(work["source_verification_urls"]) == set(published.evidence_urls)
+    assert observations["source_verified_at"].tolist() == ["", ""]
+
+
+def test_reviewed_preprint_alias_rejects_conflicting_source_doi(tmp_path) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[{"person_id": "person-one", "display_name": "One"}],
+        memberships=[
+            {
+                "person_id": "person-one",
+                "department_id": "ece",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://example.test/one",
+                "verified_at": "2026-10-24",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    alias = next(iter(load_doi_aliases(DEFAULT_DOI_ALIASES_PATH).values()))
+    rows = pandas.DataFrame(
+        [
+            {
+                "source_type": "scholar",
+                "scholar_id": "CGSMDGwAAAAJ",
+                "person_id": "person-one",
+                "author_pub_id": "CGSMDGwAAAAJ:SP6oXDckpogC",
+                "source_doi": "10.1000/conflicting",
+            }
+        ]
+    )
+    with pytest.raises(ValueError, match="conflicts with a source DOI"):
+        build_dataset_tables(
+            rows,
+            registry,
+            {},
+            {("CGSMDGwAAAAJ", "CGSMDGwAAAAJ:SP6oXDckpogC"): alias},
+        )
 
 
 def test_dataset_retains_observations_while_deduplicating_exact_work(tmp_path) -> None:
@@ -44,6 +318,31 @@ def test_dataset_retains_observations_while_deduplicating_exact_work(tmp_path) -
                 "verified_at": "2026-07-17",
             }
             for person_id in ("person-one", "person-two")
+        ]
+        + [
+            {
+                "person_id": "person-one",
+                "department_id": "s3d",
+                "role": "faculty",
+                "included": "true",
+                "legacy_label": "One Person",
+                "source_url": "https://example.test/s3d",
+                "verified_at": "2026-10-24",
+            }
+        ],
+        departments=[
+            {
+                "department_id": "ece",
+                "school_id": "engineering",
+                "title": "Electrical & Computer Engineering",
+                "directory_url": "https://example.test/ece",
+            },
+            {
+                "department_id": "s3d",
+                "school_id": "scs",
+                "title": "Software and Societal Systems Department",
+                "directory_url": "https://example.test/s3d",
+            },
         ],
     )
     registry = load_registry(people_path, memberships_path, departments_path)
@@ -68,8 +367,21 @@ def test_dataset_retains_observations_while_deduplicating_exact_work(tmp_path) -
                 "person_id": person_id,
                 "display_name": display_name,
                 "faculty": display_name,
-                "department_ids": ["ece"],
-                "memberships": memberships,
+                "department_ids": ["ece", "s3d"]
+                if person_id == "person-one"
+                else ["ece"],
+                "memberships": memberships
+                + (
+                    [
+                        {
+                            "department_id": "s3d",
+                            "role": "faculty",
+                            "included": True,
+                        }
+                    ]
+                    if person_id == "person-one"
+                    else []
+                ),
                 "author_pub_id": f"{scholar_id}:paper",
                 "title": "The Same Paper!",
                 "authors": "One Person and Two Person",
@@ -102,6 +414,465 @@ def test_dataset_retains_observations_while_deduplicating_exact_work(tmp_path) -
         "twoAAAAJ:paper",
     }
     assert person["mapped_work_count"] == 1
+    assert person["included_school_ids"] == ["engineering", "scs"]
+    assert person["primary_department_id"] == ""
+    assert person["primary_department_basis"] == "unresolved"
+    assert person["primary_academic_home_type"] == "unresolved"
+    assert person["primary_academic_home_id"] == ""
+    assert work["school_ids"] == ["engineering", "scs"]
+    assert work["school_titles"] == [
+        "College of Engineering",
+        "School of Computer Science",
+    ]
+    authorship = tables["authorships"].set_index("person_id").loc["person-one"]
+    assert authorship["school_ids"] == [
+        "engineering",
+        "scs",
+    ]
+
+
+def test_curated_doi_reconciles_later_scholar_rows_without_losing_provenance(
+    tmp_path,
+) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {
+                "person_id": "person-one",
+                "display_name": "One Person",
+                "scholar_id": "oneAAAAJ",
+            }
+        ],
+        memberships=[
+            {
+                "person_id": "person-one",
+                "department_id": "ece",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://example.test/faculty",
+                "verified_at": "2026-10-24",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    membership = {
+        "department_id": "ece",
+        "role": "faculty",
+        "included": True,
+    }
+    base = {
+        "person_id": "person-one",
+        "display_name": "One Person",
+        "faculty": "One Person",
+        "department_ids": ["ece"],
+        "memberships": [membership],
+        "title": "A Verified Paper",
+        "authors": "One Person and External Example",
+        "year": 1995,
+        "venue": "Journal",
+        "citation": "Journal 1995",
+        "citation_count": 0,
+        "source_url": "",
+        "source_record_json": "{}",
+        "embedding": [0.0, 1.0],
+        "source_doi": "",
+        "source_verified_at": "",
+        "source_verification_urls": [],
+        "external_coauthors": [],
+    }
+    external = {
+        "person_id": "external-example",
+        "display_name": "External Example",
+        "source_url": "https://example.test/author",
+    }
+    curated = {
+        **base,
+        "scholar_id": "",
+        "author_pub_id": "curated-doi:10.1000/example",
+        "source_type": "curated_verified",
+        "source_doi": "10.1000/example",
+        "source_url": "https://example.test/publisher",
+        "source_verified_at": "2026-10-24",
+        "source_verification_urls": ["https://example.test/publisher"],
+        "external_coauthors": [external],
+        "fetched_at_utc": "",
+    }
+    scholar_doi = {
+        **base,
+        "scholar_id": "oneAAAAJ",
+        "author_pub_id": "one:doi",
+        "source_type": "scholar",
+        "source_doi": "10.1000/example",
+        "fetched_at_utc": "2026-11-01T12:00:00+00:00",
+    }
+    scholar_title = {
+        **base,
+        "scholar_id": "oneAAAAJ",
+        "author_pub_id": "one:no-doi",
+        "source_type": "scholar",
+        "fetched_at_utc": "2026-11-02T12:00:00+00:00",
+    }
+    conflicting_doi = {
+        **scholar_title,
+        "author_pub_id": "one:other-doi",
+        "source_doi": "10.1000/other",
+    }
+    tables = build_dataset_tables(
+        pandas.DataFrame([curated, scholar_doi, scholar_title, conflicting_doi]),
+        registry,
+    )
+    observations = tables["profile_publications"].set_index("author_pub_id")
+    assert observations.loc["one:no-doi", "work_match_method"] == "curated_title_year"
+    assert observations.loc["one:other-doi", "doi"] == "10.1000/other"
+    works = tables["works"].set_index("doi")
+    assert len(works) == 2
+    merged = works.loc["10.1000/example"]
+    assert merged["observation_count"] == 3
+    assert merged["source_types"] == ["curated_verified", "scholar"]
+    assert merged["source_verified_at"] == "2026-10-24"
+    assert merged["source_verification_urls"] == ["https://example.test/publisher"]
+    assert merged["external_coauthor_ids"] == ["external-example"]
+    assert merged["last_fetched_at_utc"] == "2026-11-02T12:00:00+00:00"
+    assert merged["scholar_ids"] == ["oneAAAAJ"]
+    person = tables["people"].iloc[0]
+    assert person["scholar_observation_count"] == 3
+    assert person["curated_observation_count"] == 1
+    assert person["publication_observation_count"] == 4
+
+
+def test_verified_native_id_reconciles_one_exact_doi_free_scholar_row(
+    tmp_path,
+) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {"person_id": "person-one", "display_name": "One", "scholar_id": "one"}
+        ],
+        memberships=[
+            {
+                "person_id": "person-one",
+                "department_id": "ece",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://example.test/faculty",
+                "verified_at": "2026-10-24",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    base = {
+        "person_id": "person-one",
+        "display_name": "One",
+        "faculty": "One",
+        "department_ids": ["ece"],
+        "memberships": [{"department_id": "ece", "included": True}],
+        "title": "A Conference Abstract",
+        "authors": "One and Two",
+        "year": 2012,
+        "venue": "Meeting",
+        "citation": "Meeting 2012",
+        "citation_count": 0,
+        "source_url": "https://example.test/abstract",
+        "source_record_json": "{}",
+        "source_doi": "",
+        "source_native_id": "",
+        "source_verified_at": "",
+        "source_verification_urls": [],
+        "external_coauthors": [],
+        "embedding": [0.0, 1.0],
+    }
+    curated = {
+        **base,
+        "scholar_id": "",
+        "author_pub_id": "curated-native:person-one:egu2012:abstract-1",
+        "source_type": "curated_verified",
+        "source_native_id": "egu2012:abstract-1",
+        "source_verified_at": "2026-10-24",
+        "source_verification_urls": ["https://example.test/abstract"],
+        "fetched_at_utc": "",
+    }
+    scholar = {
+        **base,
+        "scholar_id": "one",
+        "author_pub_id": "one:later",
+        "source_type": "scholar",
+        "fetched_at_utc": "2026-11-01T12:00:00+00:00",
+    }
+    tables = build_dataset_tables(pandas.DataFrame([curated, scholar]), registry)
+    observations = tables["profile_publications"].set_index("author_pub_id")
+    assert observations.loc["one:later", "work_match_method"] == (
+        "curated_native_title_year"
+    )
+    assert (
+        observations.loc["one:later", "work_id"]
+        == observations.loc[curated["author_pub_id"], "work_id"]
+    )
+    assert len(tables["works"]) == 1
+    work = tables["works"].iloc[0]
+    assert work["doi"] == ""
+    assert work["source_native_ids"] == ["egu2012:abstract-1"]
+    assert work["source_types"] == ["curated_verified", "scholar"]
+    assert work["observation_count"] == 2
+
+    # A DOI mentioned elsewhere in the provenance does not rekey a
+    # source-native work that has no verified source_doi field.
+    incidental_doi = {
+        **curated,
+        "source_record_json": '{"related_url":"https://example.test/10.1000/other"}',
+    }
+    incidental = build_dataset_tables(
+        pandas.DataFrame([incidental_doi, scholar]), registry
+    )
+    assert len(incidental["works"]) == 1
+    assert incidental["works"].iloc[0]["source_native_ids"] == ["egu2012:abstract-1"]
+
+    other_curated = {
+        **curated,
+        "author_pub_id": "curated-native:person-one:agu2012:other",
+        "source_native_id": "agu2012:other",
+    }
+    ambiguous = build_dataset_tables(
+        pandas.DataFrame([curated, other_curated, scholar]), registry
+    )
+    assert len(ambiguous["works"]) == 3
+    scholar_row = (
+        ambiguous["profile_publications"].set_index("author_pub_id").loc["one:later"]
+    )
+    assert scholar_row["work_match_method"] == "normalized_title_year"
+
+    doi_curated = {
+        **curated,
+        "author_pub_id": "curated-doi:person-one:10.1000/article",
+        "source_native_id": "",
+        "source_doi": "10.1000/article",
+    }
+    mixed_identifiers = build_dataset_tables(
+        pandas.DataFrame([curated, doi_curated, scholar]), registry
+    )
+    assert len(mixed_identifiers["works"]) == 3
+    scholar_row = (
+        mixed_identifiers["profile_publications"]
+        .set_index("author_pub_id")
+        .loc["one:later"]
+    )
+    assert scholar_row["work_match_method"] == "normalized_title_year"
+
+
+def test_scholar_fields_win_when_a_verified_doi_record_matches(tmp_path) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {"person_id": "person-one", "display_name": "One", "scholar_id": "one"}
+        ],
+        memberships=[
+            {
+                "person_id": "person-one",
+                "department_id": "ece",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://example.test/faculty",
+                "verified_at": "2026-10-24",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    base = {
+        "person_id": "person-one",
+        "display_name": "One",
+        "faculty": "One",
+        "department_ids": ["ece"],
+        "memberships": [{"department_id": "ece", "included": True}],
+        "source_doi": "10.1000/example",
+        "source_record_json": "{}",
+        "embedding": [0.0, 1.0],
+        "source_verification_urls": [],
+        "external_coauthors": [],
+    }
+    curated = {
+        **base,
+        "scholar_id": "",
+        "author_pub_id": "curated:example",
+        "source_type": "curated_verified",
+        "title": "A Longer Publisher Title for Graph Models of Research Collaboration",
+        "authors": "One, Two, and Three Researchers",
+        "year": 1996,
+        "venue": "Publisher Journal of Graph Models",
+        "citation": "Publisher Journal of Graph Models, 1996",
+        "citation_count": 12,
+        "source_url": "https://example.test/publisher",
+        "source_verified_at": "2026-10-24",
+        "source_verification_urls": ["https://example.test/publisher"],
+        "fetched_at_utc": "",
+    }
+    scholar = {
+        **base,
+        "scholar_id": "one",
+        "author_pub_id": "one:example",
+        "source_type": "scholar",
+        "title": "Graph Models of Research Collaboration",
+        "authors": "One and Two",
+        "year": 1995,
+        "venue": "Graph Journal",
+        "citation": "",
+        "citation_count": 4,
+        "source_url": "https://scholar.google.com/citations?view_op=view_citation",
+        "source_verified_at": "",
+        "fetched_at_utc": "2026-10-24T12:00:00+00:00",
+    }
+    tables = build_dataset_tables(pandas.DataFrame([curated, scholar]), registry)
+    work = tables["works"].iloc[0]
+    assert work["title"] == scholar["title"]
+    assert work["authors"] == scholar["authors"]
+    assert work["year"] == scholar["year"]
+    assert work["venue"] == scholar["venue"]
+    assert work["citation_count"] == scholar["citation_count"]
+    assert work["citation"] == curated["citation"]  # Scholar field is empty.
+    assert set(work["title_variants"]) == {curated["title"], scholar["title"]}
+    assert work["source_types"] == ["curated_verified", "scholar"]
+    assert work["source_verification_urls"] == ["https://example.test/publisher"]
+
+    # Pandas uses a nullable scalar for absent Scholar years in a full snapshot.
+    scholar_without_year = {**scholar, "year": pandas.NA}
+    missing_year_tables = build_dataset_tables(
+        pandas.DataFrame([curated, scholar_without_year]), registry
+    )
+    missing_year_work = missing_year_tables["works"].iloc[0]
+    assert missing_year_work["title"] == scholar["title"]
+    assert missing_year_work["year"] == curated["year"]
+
+
+def test_ambiguous_curated_title_year_does_not_guess_a_doi(tmp_path) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {"person_id": "person-one", "display_name": "One", "scholar_id": "one"}
+        ],
+        memberships=[
+            {
+                "person_id": "person-one",
+                "department_id": "ece",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://example.test/faculty",
+                "verified_at": "2026-10-24",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    base = {
+        "person_id": "person-one",
+        "display_name": "One",
+        "faculty": "One",
+        "department_ids": ["ece"],
+        "memberships": [{"department_id": "ece", "included": True}],
+        "title": "Same Title",
+        "authors": "One",
+        "year": 1995,
+        "venue": "Journal",
+        "citation": "",
+        "citation_count": 0,
+        "source_url": "",
+        "source_record_json": "{}",
+        "embedding": [0.0, 1.0],
+        "source_verified_at": "",
+        "source_verification_urls": [],
+        "external_coauthors": [],
+        "fetched_at_utc": "",
+    }
+    rows = [
+        {
+            **base,
+            "scholar_id": "",
+            "author_pub_id": f"curated:{doi}",
+            "source_type": "curated_verified",
+            "source_doi": doi,
+        }
+        for doi in ("10.1000/one", "10.1000/two")
+    ]
+    rows.append(
+        {
+            **base,
+            "scholar_id": "one",
+            "author_pub_id": "one:no-doi",
+            "source_type": "scholar",
+            "source_doi": "",
+            "fetched_at_utc": "2026-10-24T12:00:00+00:00",
+        }
+    )
+    tables = build_dataset_tables(pandas.DataFrame(rows), registry)
+    assert len(tables["works"]) == 3
+    scholar = (
+        tables["profile_publications"].set_index("author_pub_id").loc["one:no-doi"]
+    )
+    assert scholar["work_match_method"] == "normalized_title_year"
+
+
+def test_dataset_rejects_conflicting_external_coauthor_evidence(tmp_path) -> None:
+    paths = write_registry(
+        tmp_path / "registry",
+        people=[
+            {"person_id": "person-one", "display_name": "One", "scholar_id": "one"}
+        ],
+        memberships=[
+            {
+                "person_id": "person-one",
+                "department_id": "ece",
+                "role": "faculty",
+                "included": "true",
+                "source_url": "https://example.test/faculty",
+                "verified_at": "2026-10-24",
+            }
+        ],
+    )
+    registry = load_registry(*paths)
+    row = {
+        "scholar_id": "",
+        "person_id": "person-one",
+        "display_name": "One",
+        "faculty": "One",
+        "department_ids": ["ece"],
+        "memberships": [{"department_id": "ece", "included": True}],
+        "author_pub_id": "curated:one",
+        "source_type": "curated_verified",
+        "source_doi": "10.1000/one",
+        "title": "One Work",
+        "authors": "One and External",
+        "year": 1995,
+        "venue": "Journal",
+        "citation": "",
+        "citation_count": 0,
+        "source_url": "",
+        "source_record_json": "{}",
+        "embedding": [0.0, 1.0],
+        "source_verified_at": "2026-10-24",
+        "source_verification_urls": ["https://example.test/work"],
+        "external_coauthors": [
+            {
+                "person_id": "external-one",
+                "display_name": "External One",
+                "source_url": "https://example.test/author",
+            }
+        ],
+        "fetched_at_utc": "",
+    }
+    with pytest.raises(ValueError, match="must be an object"):
+        build_dataset_tables(
+            pandas.DataFrame([{**row, "external_coauthors": ["bad"]}]), registry
+        )
+    different = {
+        **row,
+        "author_pub_id": "curated:two",
+        "external_coauthors": [
+            {**row["external_coauthors"][0], "display_name": "Different Name"}
+        ],
+    }
+    with pytest.raises(ValueError, match="Conflicting external"):
+        build_dataset_tables(pandas.DataFrame([row, different]), registry)
+
+    # A malformed curator row cannot serve as an exact title/year DOI anchor.
+    no_doi = {**row, "source_doi": "", "author_pub_id": "curated:no-doi"}
+    result = build_dataset_tables(pandas.DataFrame([no_doi]), registry)
+    assert result["works"].iloc[0]["doi"] == ""
 
 
 def test_dataset_retains_quality_exclusions_and_prefers_an_eligible_observation(
@@ -205,7 +976,7 @@ def test_dataset_retains_quality_exclusions_and_prefers_an_eligible_observation(
     assert works.loc["10.1000/shared", "map_exclusion_reasons"] == []
     assert works.loc["10.1000/shared", "title"] == "A substantive research paper"
     assert works.loc["10.1000/shared", "embedding"] == [0.5, 0.5]
-    assert person["unique_work_count"] == 2
+    assert person["unique_work_count"] == 1
     assert person["mapped_work_count"] == 1
 
 
@@ -258,8 +1029,27 @@ def test_variant_selection_has_stable_tie_breaks() -> None:
         "Alpha",
         "beta",
     ]
+    assert dataset._variants(["Nature geoscience", "Nature Geoscience"]) == [
+        "Nature Geoscience",
+        "Nature geoscience",
+    ]
     assert dataset._mode_year([None, "bad"]) is None
     assert dataset._mode_year([2025, "2024", 2024, 2025]) == 2024
+
+
+@pytest.mark.parametrize("hash_seed", ["0", "1", "7"])
+def test_variant_case_ties_are_stable_across_processes(hash_seed: str) -> None:
+    output = subprocess.check_output(
+        [
+            sys.executable,
+            "-c",
+            "import json; from map_of_research.dataset import _variants; "
+            "print(json.dumps(_variants(['Nature geoscience', 'Nature Geoscience'])))",
+        ],
+        env={**os.environ, "PYTHONHASHSEED": hash_seed},
+        text=True,
+    )
+    assert json.loads(output) == ["Nature Geoscience", "Nature geoscience"]
 
 
 def test_membership_normalization_handles_strings_and_rejects_scalars() -> None:
@@ -358,5 +1148,5 @@ def test_dataset_keeps_excluded_memberships_and_people_without_observations(
     assert people.loc["person-unobserved", "publication_observation_count"] == 0
     assert people.loc["person-unobserved", "unique_work_count"] == 0
     assert dataset.table_summary(tables) == (
-        '{"authorships": 1, "people": 2, "profile_publications": 1, "works": 1}'
+        '{"authorships": 0, "people": 2, "profile_publications": 1, "works": 1}'
     )
