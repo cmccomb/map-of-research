@@ -135,10 +135,10 @@
       "state": "released",
       "expected_source_rows": 195,
       "cache_sha256": "6aef47e58f366c94308e0260e45e9e29b80525a41047e4d9b4284a0de101ea00",
-      "reason": "Complete Scholar capture is source-bound; one exact Chemistry-reviewed observation remains under provisional hold while remaining rows pass normal quality review.",
+      "reason": "Complete 195-row visible Scholar profile verified. Retain the existing multi-group signatory hold and hold the undated Cor-Ciencia archive observation pending original type, date, and byline evidence. Nineteen separately reviewed exclusions remain bound.",
       "reviewed_at": "2026-10-25",
-      "expected_provisional_hold_rows": 1,
-      "provisional_hold_ids_sha256": "c6e21900b5f9655e79f8435025ad0dd77eb4ffd0fdc70e20809fb16c719d8fc2"
+      "expected_provisional_hold_rows": 2,
+      "provisional_hold_ids_sha256": "588e710eb31b968c7e6402d8593a92cc337f2e7a4c605fa6cc3e43cec7fc3eef"
     },
     {
       "person_id": "person-mariakurnikova-215a60c6",
