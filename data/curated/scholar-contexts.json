@@ -20501,6 +20501,32 @@
       "reason": "Springer's 2007 first edition credits William W. Cohen as sole author and places this chapter at pages 19–36. The publisher assigns the chapter its own DOI.",
       "evidence_url": "https://link.springer.com/chapter/10.1007/978-0-387-48278-1_2",
       "verified_at": "2026-11-28"
+    },
+    {
+      "scholar_id": "8AqWr_4AAAAJ",
+      "author_pub_id": "8AqWr_4AAAAJ:XvxMoLDsR5gC",
+      "publication_type": "preprint",
+      "expected_title": "Toward a resolution of the NN controversy",
+      "expected_year": 2021,
+      "verified_doi": "10.48550/arxiv.2112.04569",
+      "map_eligible": true,
+      "collaboration_eligible": true,
+      "reason": "The exact arXiv record names the captured faculty author and assigns 10.48550/arxiv.2112.04569 to this preprint. Its spatial placement remains under review.",
+      "evidence_url": "https://arxiv.org/abs/2112.04569",
+      "verified_at": "2027-01-01"
+    },
+    {
+      "scholar_id": "JbSQsXAAAAAJ",
+      "author_pub_id": "JbSQsXAAAAAJ:2osOgNQ5qMEC",
+      "publication_type": "preprint",
+      "expected_title": "LGBT+ inclusivity in physics and astronomy: A best practices guide",
+      "expected_year": 2018,
+      "verified_doi": "10.48550/arxiv.1804.08406",
+      "map_eligible": true,
+      "collaboration_eligible": true,
+      "reason": "The exact arXiv record names the captured faculty author and assigns 10.48550/arxiv.1804.08406 to this preprint. Its spatial placement remains under review.",
+      "evidence_url": "https://arxiv.org/abs/1804.08406",
+      "verified_at": "2027-01-01"
     }
   ]
 }
