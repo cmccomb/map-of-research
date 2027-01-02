@@ -53,6 +53,8 @@ jobs:
         run: python scripts/validate_dylan_source_review.py
       - name: Require evidenced primary homes for included Scholar profiles
         run: python scripts/validate_primary_homes.py
+      - name: Validate held Noha Abdelghany source review
+        run: python scripts/validate_noha_source_review.py
       - name: Audit installed dependencies
         run: python -m pip_audit --local
       - name: Compile package and migration tools

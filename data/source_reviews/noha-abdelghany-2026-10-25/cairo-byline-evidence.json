@@ -1,0 +1,32 @@
+{
+  "observed_date": "2027-01-01",
+  "elgarem_sources": [
+    {
+      "candidate_id": "elgarem-2015-springer",
+      "author": "Noha ElGarem",
+      "affiliation": "Cairo University",
+      "source_url": "https://link.springer.com/chapter/10.1007/978-3-319-17296-5_18"
+    },
+    {
+      "candidate_id": "elgarem-2013-2016-anglisticum",
+      "author": "Noha ElGarem",
+      "affiliation": "Cairo University",
+      "source_url": "https://anglisticum.org.mk/index.php/IJLLIS/article/download/698/840#page=1"
+    }
+  ],
+  "elgarem_same_correspondence_address": true,
+  "abdelghany_conference_context": {
+    "conference": "Noncommutative Rings and their Applications IV",
+    "presenter": "Noha Abdelghany",
+    "affiliation": "Cairo University",
+    "coauthor_in_abstract": "N. Megahed",
+    "title_as_programmed": "Checkable Codes from Group Algebras to Group Rings",
+    "talk_date": "2015-06-11",
+    "program_url": "https://leroy.perso.math.cnrs.fr/Congres%202015/2015Conference.html",
+    "abstract_url": "https://leroy.perso.math.cnrs.fr/Congres%202015/ABSTRACTS2015.pdf#page=2",
+    "talk_url": "https://leroy.perso.math.cnrs.fr/Congres%202015/TALKS/LensNoha.pdf#page=1",
+    "related_article_doi": "10.13069/jacodesmath.284939"
+  },
+  "alias_attribution": "unresolved",
+  "graph_eligible": false
+}
